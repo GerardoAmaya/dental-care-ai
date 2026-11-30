@@ -1,0 +1,21 @@
+# Postgres local para desarrollo y pruebas. En preview y producción la base es
+# Neon (ADR 0004). Solo escucha en 127.0.0.1.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dental
+      POSTGRES_PASSWORD: dental
+      POSTGRES_DB: dental
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - dental-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dental -d dental']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  dental-db:

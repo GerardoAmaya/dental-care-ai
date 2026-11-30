@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 11 bloquea los scripts de instalación: solo corren los que hacen falta.
+# Prisma descarga su motor de migraciones; el resto trae binarios precompilados
+# como dependencias opcionales.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  '@parcel/watcher': false
+  '@swc/core': false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false

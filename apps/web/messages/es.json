@@ -1,0 +1,28 @@
+{
+  "Metadata": {
+    "title": "Dental Care AI",
+    "titleTemplate": "%s · Dental Care AI",
+    "description": "El plan de tratamiento que el paciente entiende, firma y paga desde su celular."
+  },
+  "Layout": {
+    "skipToContent": "Saltar al contenido",
+    "disclaimer": "Proyecto de portafolio. Todos los datos de pacientes son ficticios."
+  },
+  "Header": {
+    "home": "Dental Care AI, inicio",
+    "themeToDark": "Cambiar a tema oscuro",
+    "themeToLight": "Cambiar a tema claro",
+    "language": "Idioma",
+    "switchTo": "English"
+  },
+  "Home": {
+    "title": "Del sillón al plan firmado",
+    "lead": "La consulta se convierte en un plan de tratamiento que el paciente entiende, firma y paga desde su celular.",
+    "status": "Fase 0: fundaciones en construcción."
+  },
+  "NotFound": {
+    "title": "Esta página no existe",
+    "lead": "Puede que el enlace esté mal escrito o que la página se haya movido.",
+    "cta": "Volver al inicio"
+  }
+}

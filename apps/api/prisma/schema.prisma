@@ -1,0 +1,16 @@
+// Esquema de Dental Care AI (Prisma 7). La URL de conexión vive en
+// prisma.config.ts.
+//
+// Los modelos llegan en la fase 0, bloque 3 (Clinic, User, RefreshToken,
+// AuditLog), con RLS desde la primera migración (docs/adr/0003).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

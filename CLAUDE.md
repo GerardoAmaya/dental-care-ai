@@ -1,0 +1,135 @@
+# CLAUDE.md
+
+Contexto del proyecto para Claude Code. `PLAN.md` es la fuente de verdad del
+alcance y las fases; este archivo dice cómo se trabaja y qué ya está decidido.
+Si se contradicen, gana `PLAN.md`.
+
+## Qué es
+
+Software para clínicas dentales: la consulta se convierte en un plan de
+tratamiento que el paciente entiende, firma y paga desde su celular. Proyecto
+de portafolio a nivel producción. Datos de pacientes siempre ficticios.
+
+Principio que no se negocia: **la IA propone y el doctor confirma.** Nada que
+salga del modelo se guarda en el expediente sin una confirmación explícita.
+
+## Acuerdos de trabajo
+
+- Explicar el plan antes de escribir código y esperar aprobación en todo lo
+  que no sea un cambio pequeño y obvio.
+- Todo el código en inglés: variables, funciones, archivos, rutas, tablas y
+  commits. Los comentarios del código van en español.
+- Nunca rayas largas (em dash) en textos de la interfaz ni en la documentación:
+  comas, dos puntos, paréntesis o punto.
+- Commits convencionales en inglés que dicen qué cambia para quien usa el
+  sistema (`feat(odontogram): ...`, `fix(auth): ...`). Nada de commit ni push
+  sin que el dueño lo pida.
+- Una decisión con alternativas lleva su ADR en `docs/adr/` (plantilla en
+  `docs/adr/0000-template.md`). Si se revierte una decisión, que sea con un
+  motivo nuevo y quede escrito.
+- Las decisiones se respaldan con lo medido, no con lo supuesto.
+
+## Secretos
+
+- Se pueden usar valores reales de secretos cuando la tarea lo requiera, pero
+  **nunca se imprimen**: ni en la terminal, ni en logs, ni en archivos
+  versionados, ni en mensajes. Para comprobar una llave se compara su huella
+  (`shasum`) o su formato, nunca el valor.
+- Todo `.env` real va en `.gitignore`; solo `.env.example` se versiona, con
+  nombres de variables y valores de ejemplo. Cada variable nueva se documenta
+  ahí.
+- En producción la fuente de verdad es Secret Manager.
+- Los scripts cargan el `.env` de la raíz en tiempo de ejecución
+  (`process.loadEnvFile`), sin imprimirlo.
+
+## Stack
+
+- Monorepo pnpm 11 + Turborepo, Node 22 o superior.
+- `apps/web`: Next.js 16 (App Router, `proxy.ts`), next-intl, React 19.
+  Antes de tocar Next, leer la guía en `node_modules/next/dist/docs/`: esta
+  versión cambia APIs respecto a lo conocido.
+- `apps/api`: NestJS 12 + Prisma 7 (cliente generado en `src/generated/`).
+- `packages/shared`: esquemas Zod, tipos y catálogo FDI. Se compila antes de
+  usarse (`pnpm build` o `pnpm dev` lo hacen).
+- `packages/ui`: tokens de diseño y tema.
+- PostgreSQL 17: Docker en local y en CI, Neon en preview y producción.
+- GCP (proyecto `dental-care-ai`): Cloud Run, Cloud Storage, Secret Manager.
+  Terraform en `infra/`. Solo niveles gratuitos.
+
+## Estructura
+
+```
+apps/web/            Next.js: app del dentista y ruta pública del paciente
+apps/web/messages/   es.json y en.json, con exactamente las mismas llaves
+apps/api/            NestJS + Prisma (prisma/ con el esquema y migraciones)
+packages/shared/     Zod, tipos y catálogo FDI compartidos
+packages/ui/         tokens.css y utilidades de tema
+docs/adr/            decisiones de arquitectura
+infra/               Terraform (fase 0, bloque 5)
+help-files/          material de origen del plan (no se versiona)
+```
+
+## Dominio
+
+- Numeración FDI 11 a 48, cinco superficies por pieza. El catálogo vive en
+  `packages/shared` y es la única lista válida: la API y la IA se validan
+  contra él.
+- Los hallazgos son eventos inmutables (`FindingEvent`). Nunca se hace UPDATE
+  ni DELETE sobre un evento; se agrega uno nuevo. El estado se proyecta.
+- Rojo y azul quedan reservados para el odontograma (rojo pendiente, azul
+  realizado). La interfaz usa el color de marca.
+
+## Seguridad
+
+- Aislamiento por clínica con RLS (ADR 0003). Toda consulta de datos de una
+  clínica pasa por el cliente con alcance de clínica, que abre una transacción
+  y fija `app.clinic_id` con `SET LOCAL`. La API se conecta con un rol sin
+  privilegios de dueño; las tablas usan `FORCE ROW LEVEL SECURITY`.
+- Cada categoría de OWASP Top 10 y OWASP API Top 10 tiene un control y un test
+  en CI, mapeados en `SECURITY.md`.
+- El link del paciente usa un token opaco guardado como hash, con expiración,
+  revocación, límite por IP y límite de intentos por token.
+- Errores al cliente sin detalles internos; logs sin datos clínicos ni secretos.
+
+## i18n
+
+- next-intl con rutas `/es` y `/en`. Español es el idioma por defecto.
+- Ningún texto fijo en componentes: todo en `apps/web/messages/es.json` y
+  `en.json`, con las mismas llaves (lo revisa `pnpm --filter @dental/web lint`).
+  Incluye alt, aria-label y metadatos.
+- Precios, fechas y números con los formateadores de next-intl.
+
+## Diseño
+
+- Colores, tipografía, espaciado, radios y sombras se definen una vez en
+  `packages/ui/src/tokens.css`. Prohibido usar valores sueltos en componentes
+  (lo revisa `scripts/check-tokens.mjs`). Para transparencias,
+  `color-mix(in srgb, var(--token) N%, transparent)`.
+- Claro y oscuro salen de los mismos tokens: `<html data-theme="light|dark">`,
+  elección guardada primero y luego `prefers-color-scheme`, fijado por un
+  script en `<head>` antes de pintar. Contraste AA en ambos.
+- Prohibidos los tics de IA: gradientes morados, fondo crema con acento
+  terracota, emojis como íconos, tarjetas idénticas con la misma sombra,
+  etiquetas en mayúsculas sobre cada título.
+- Mobile primero desde 320 px, áreas táctiles de al menos 44 px, sin scroll
+  horizontal.
+- Toda pantalla nueva se revisa con capturas en escritorio y móvil, en ambos
+  temas, antes de darla por terminada.
+- La dirección visual definitiva se elige en la fase 0 (bloque design
+  system). Hasta entonces los tokens son provisionales y neutros.
+
+## 3D (desde la fase 2)
+
+- GLB con Meshopt (`EXT_meshopt_compression`) y texturas WebP. Nunca Draco: su
+  decodificador se descarga de un tercero y obliga a abrir la CSP (ADR 0006).
+- Menos de 3 MB de modelos en total y respaldo 2D sin WebGL.
+- Todo recurso de terceros lleva su crédito en `CREDITS.md`.
+
+## Comandos
+
+| Comando                                      | Para qué                                  |
+| -------------------------------------------- | ----------------------------------------- |
+| `pnpm dev`                                   | Web en :3000 y API en :4000               |
+| `pnpm build`                                 | Compila todo con Turborepo                |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad, en todo el monorepo              |
+| `pnpm db:up` / `pnpm db:down`                | Postgres local en Docker (127.0.0.1:5435) |

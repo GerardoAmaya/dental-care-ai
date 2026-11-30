@@ -1,0 +1,26 @@
+{
+  "name": "dental-care-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dental Care AI: plan de tratamiento que el paciente entiende, firma y paga desde su celular. Proyecto de portafolio.",
+  "type": "module",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13"
+  }
+}

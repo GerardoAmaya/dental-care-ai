@@ -1,0 +1,91 @@
+/*
+ * Tokens de diseño: la única fuente de colores, tipografía, espaciado, radios
+ * y sombras. Ningún componente usa valores sueltos (scripts/check-tokens.mjs).
+ *
+ * PROVISIONALES: paleta neutra hasta elegir la dirección visual en la fase 0
+ * (bloque design system). Los nombres de los tokens se mantienen; cambian los
+ * valores. tokens.spec.ts comprueba el contraste AA de cada par en ambos temas.
+ *
+ * Rojo y azul quedan reservados para el odontograma (pendiente y realizado):
+ * la interfaz usa --color-brand.
+ */
+
+:root {
+  /* Tipografía: next/font publica --font-body-loaded y --font-mono-loaded. */
+  --font-body: var(--font-body-loaded, system-ui), system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded, ui-monospace), ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Espaciado en escala de 4 px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-full: 999px;
+
+  /* Área táctil mínima (PLAN.md, definición de terminado). */
+  --touch-target: 44px;
+
+  --focus-width: 3px;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Tema claro */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-surface: #f3f4f6;
+  --color-border: #d4d7dd;
+  --color-text: #15171a;
+  --color-text-muted: #5a6069;
+  --color-brand: #1f2328;
+  --color-on-brand: #ffffff;
+  --color-focus: #1f2328;
+  --color-danger: #b42318;
+  --color-odontogram-pending: #c62828;
+  --color-odontogram-done: #1565c0;
+  --shadow-raised: 0 1px 2px color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+/* Tema oscuro */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #0f1113;
+  --color-surface: #181b1f;
+  --color-border: #2f343b;
+  --color-text: #eceef0;
+  --color-text-muted: #a0a7b0;
+  --color-brand: #eceef0;
+  --color-on-brand: #0f1113;
+  --color-focus: #eceef0;
+  --color-danger: #ff7a6e;
+  --color-odontogram-pending: #ff6b6b;
+  --color-odontogram-done: #6aa9ff;
+  --shadow-raised: 0 1px 2px color-mix(in srgb, #000000 50%, transparent);
+}

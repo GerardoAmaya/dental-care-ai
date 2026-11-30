@@ -1,0 +1,53 @@
+# Dental Care AI
+
+Software for dental clinics that turns a consultation into a treatment plan the
+patient understands, signs and pays for from their phone.
+
+> Portfolio project built to production standards. All patient data is
+> fictitious. Interface in Spanish and English.
+
+**Status:** phase 0 (foundations) in progress. See [PLAN.md](PLAN.md).
+
+## What it does
+
+- **2D + 3D odontogram:** the dentist charts findings in 2D; the 3D view is
+  generated from the same state.
+- **AI dictation:** voice to findings, plan and clinical note. The AI proposes,
+  the dentist confirms.
+- **Patient link:** the patient sees their mouth in 3D, each treatment
+  explained in plain language with its price.
+- **Staged consent and payment:** accept, sign and pay stage by stage.
+- **Timeline and clinic dashboard:** how the mouth evolved, plan acceptance
+  and money pending.
+
+Out of scope on purpose: e-invoicing, inventory, accounting, complex
+scheduling, AR, generative smile simulation, generic chatbot, WhatsApp
+Business API and real payment gateways.
+
+## Stack
+
+pnpm + Turborepo monorepo: Next.js 16 (`apps/web`), NestJS 12 + Prisma 7
+(`apps/api`), shared Zod schemas and FDI catalog (`packages/shared`), design
+tokens (`packages/ui`). PostgreSQL on Neon with row level security, Cloud Run,
+Terraform.
+
+Architecture decisions: [docs/adr](docs/adr). Security controls and tests:
+[SECURITY.md](SECURITY.md).
+
+## Run it locally
+
+Requires Node 22+, pnpm 11 and Docker.
+
+```bash
+pnpm install
+cp .env.example .env     # fill in the values you need
+pnpm db:up               # Postgres on 127.0.0.1:5435
+pnpm dev                 # web on :3000, API on :4000
+```
+
+| Command          | What it does                           |
+| ---------------- | -------------------------------------- |
+| `pnpm build`     | Build every package                    |
+| `pnpm lint`      | Lint, design tokens and message checks |
+| `pnpm typecheck` | Strict TypeScript everywhere           |
+| `pnpm test`      | Unit and API tests                     |

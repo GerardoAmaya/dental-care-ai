@@ -1,0 +1,286 @@
+# Dental Care AI: plan del proyecto
+
+Fuente de verdad del alcance y las fases. `CLAUDE.md` dice cómo se trabaja; si
+los dos se contradicen, gana este archivo.
+
+Origen: `help-files/Dental Care AI plan del proyecto.docx` (29 de noviembre de
+2026), con las decisiones del 29 de noviembre de 2026 ya aplicadas. Cada
+decisión con alternativas tiene su ADR en `docs/adr/`.
+
+## Resumen
+
+Dental Care AI es un software para clínicas dentales que convierte la consulta
+en un plan de tratamiento que el paciente entiende, firma y paga desde su
+celular. Es un proyecto de portafolio construido a nivel producción: alcance
+pequeño, ejecutado sin atajos.
+
+La historia que cuenta: datos clínicos bien modelados, IA que propone y el
+doctor confirma, 3D al servicio de una decisión real del paciente, y firma y
+pagos como los que se usan en sistemas de gobierno.
+
+El criterio para cada decisión: hacerlo bien desde el inicio, no "después lo
+mejoro". Cada fase termina desplegada, probada y documentada.
+
+## Alcance
+
+Entran siete módulos; todo lo demás queda fuera de forma explícita.
+
+| Módulo                           | Para quién       | Qué resuelve                                             |
+| -------------------------------- | ---------------- | -------------------------------------------------------- |
+| Odontograma 2D + 3D              | Dentista         | Registrar hallazgos rápido y verlos en 3D                |
+| Dictado con IA                   | Dentista         | Voz a odontograma, plan y nota clínica, con confirmación |
+| Plan y presupuesto               | Dentista         | Precios automáticos desde el plan                        |
+| Link del paciente                | Paciente         | Ver su boca en 3D y entender cada tratamiento            |
+| Consentimiento y pago por etapas | Paciente         | Aceptar, firmar y pagar por tratamiento                  |
+| Línea de tiempo entre visitas    | Ambos            | Ver cómo evolucionó la boca                              |
+| Panel de la clínica              | Dueño de clínica | Aceptación de planes y dinero pendiente                  |
+
+**Fuera de alcance** (y se dice en el README): facturación electrónica,
+inventario, contabilidad, agenda compleja, realidad aumentada, simulación de
+sonrisa con IA generativa, chatbot genérico, la API de WhatsApp Business y
+pasarelas de pago reales. Saber qué dejar fuera también es criterio.
+
+## Arquitectura y stack
+
+El navegador nunca habla directo con la IA ni con el proveedor de pagos: todo
+pasa por la API, que valida y audita.
+
+```
+App del dentista (Next.js, odontograma 2D y 3D) ─┐
+                                                  ├─> API NestJS ─┬─> PostgreSQL (Neon, con RLS)
+Link del paciente (Next.js, /p/[token])  ─────────┘   auth y roles ├─> Cloud Storage (GLB y consentimientos)
+                                                      hallazgos    ├─> Speech-to-Text y Claude
+                                                      planes       ├─> PaymentProvider (Stripe en modo prueba)
+                                                      firma y pago └─> Links wa.me (sin API)
+                                                      auditoría
+```
+
+Todo corre en Cloud Run; la infraestructura vive en Terraform.
+
+Monorepo con pnpm y Turborepo:
+
+- `apps/web`: Next.js (App Router), app del dentista y ruta pública del paciente.
+- `apps/api`: NestJS.
+- `packages/shared`: esquemas Zod, tipos y catálogo FDI compartidos.
+- `packages/odontogram`: componente 2D y 3D aislado y reutilizable (nace en la fase 1).
+- `packages/ui`: design system (tokens, tema claro y oscuro).
+
+Datos e infraestructura: PostgreSQL en **Neon** con Prisma (una rama de base
+por PR), Cloud Run, Cloud Storage y Secret Manager. Proyecto de GCP:
+`dental-care-ai`. Solo niveles gratuitos; el único gasto variable es la API de
+Claude. Todo el entorno se levanta con Terraform.
+
+Cloud Tasks queda fuera hasta que exista un trabajo de fondo real: el dictado
+responde en vivo por streaming (ADR 0009).
+
+## Dominio y modelo de datos
+
+Los hallazgos se guardan como eventos que nunca se sobrescriben; el estado de
+la boca en cualquier visita se calcula a partir de ellos. Esa única decisión
+habilita la línea de tiempo, la auditoría y el deshacer (ADR 0002).
+
+### Reglas del dominio
+
+- Numeración FDI (11 a 48) y cinco superficies por pieza: oclusal o incisal,
+  mesial, distal, vestibular, lingual o palatino.
+- Cada hallazgo tiene estado: diagnóstico, plan, realizado o existente.
+  Convención visual: rojo pendiente, azul realizado.
+- Condiciones por superficie (caries, resina, sellante) y por pieza
+  (endodoncia, corona, extracción, ausente, implante).
+
+### Entidades núcleo
+
+| Entidad                 | Para qué                                                 |
+| ----------------------- | -------------------------------------------------------- |
+| Clinic, User            | Multi-clínica con roles: dueño, dentista, asistente      |
+| Patient, Visit          | Paciente y cada consulta                                 |
+| FindingEvent            | Alta, cambio o baja de un hallazgo, con autor y visita   |
+| Treatment, PriceList    | Catálogo y precios por clínica                           |
+| TreatmentPlan, PlanItem | Plan versionado; cada ítem con estado de aceptación      |
+| ShareLink               | Link del paciente: token con hash, expiración, revocable |
+| Consent                 | Consentimiento firmado por ítem o por etapa              |
+| PaymentIntent, Payment  | Pago por etapas, idempotente                             |
+| AuditLog                | Quién vio o cambió qué expediente                        |
+
+El estado actual de cada pieza vive además en una proyección (tabla de
+lectura) para que el odontograma cargue rápido sin recalcular todos los eventos.
+
+## Módulos clave
+
+### Odontograma 2D + 3D
+
+El dentista trabaja en 2D y el 3D se genera del mismo estado: una sola fuente
+de verdad, dos vistas.
+
+- 2D en SVG: clic por superficie, atajos de teclado (C, R, S, E, O, X, A, I),
+  flechas entre piezas, deshacer.
+- 3D en React Three Fiber con modelos GLB por pieza, cada corona dividida en
+  cinco mallas (una por superficie), comprimidos con **Meshopt y texturas
+  WebP** (ADR 0006).
+- Tres vistas 3D: clínica (colores y encía transparente), hoy (realista) y
+  después del plan.
+- Sincronía en ambos sentidos y modo presentación para explicar en el sillón.
+- Presupuesto de rendimiento: menos de 3 MB de modelos y respaldo 2D si el
+  dispositivo no soporta WebGL.
+
+### Dictado con IA
+
+La IA propone y el doctor confirma; nada se aplica sin revisión.
+
+- Voz a texto con Google Speech-to-Text (60 minutos gratis al mes).
+- Texto a hallazgos con Claude y salida estructurada, validada con Zod contra
+  el catálogo FDI.
+- Respuesta en vivo por streaming, sin cola (ADR 0009).
+- Vista de diferencias: qué se agregará, con casillas para descartar ítems.
+- Nota clínica redactada desde el odontograma final, no desde el audio.
+
+### Link del paciente
+
+El paciente recibe por WhatsApp un link a su boca en 3D, con cada tratamiento
+resaltado, explicado en lenguaje simple y con su precio.
+
+- El envío es un link `wa.me` que abre el WhatsApp del dentista con el mensaje
+  ya escrito; no hay API de Meta (ADR 0007).
+- Token opaco aleatorio guardado como hash, con expiración y revocable.
+- Verificación ligera (fecha de nacimiento) antes de mostrar datos clínicos,
+  con límite de intentos por token y bloqueo temporal, además del límite por IP.
+- Recorrido guiado igual al modo presentación del doctor.
+
+### Consentimiento y pago por etapas
+
+El paciente acepta tratamiento por tratamiento, firma y paga por etapas.
+
+- El dentista agrupa el plan en etapas (por ejemplo: urgente, restauración,
+  implante).
+- Consentimiento informado por etapa, firmado en el celular. El PDF final se
+  sella en el servidor con una firma PAdES propia (`pdf-lib` + `@signpdf`) y
+  el certificado de la clínica guardado en Secret Manager (ADR 0008). El README
+  aclara que una firma con validez legal plena requiere un proveedor acreditado.
+- Pagos detrás de una interfaz `PaymentProvider` con un adaptador de Stripe en
+  modo prueba, idempotencia por intento y webhooks verificados. Wompi queda
+  fuera: exige registrarse como comercio con cuenta del Banco Agrícola.
+- El estado de cada ítem (propuesto, aceptado, pagado, realizado) se ve en
+  tiempo real en la app del dentista.
+
+### Línea de tiempo entre visitas
+
+Un deslizador recorre las visitas y el 2D y el 3D muestran la boca como estaba
+en cada una.
+
+- Calculada desde los eventos de hallazgos, sin duplicar datos.
+- Comparación lado a lado entre dos visitas.
+- Historial por pieza: qué se hizo, cuándo y quién.
+
+### Panel de la clínica
+
+Tres métricas que un dueño de clínica revisa cada semana.
+
+- Tasa de aceptación de planes (ítems aceptados entre ítems propuestos).
+- Dinero en tratamientos aceptados pero no realizados.
+- Pacientes con plan pendiente sin cita en 30 días, con recordatorio por
+  WhatsApp de un clic (link `wa.me`).
+
+## Seguridad
+
+La seguridad es el diferenciador del proyecto: se prueba en CI, no solo se
+promete en el README.
+
+- Autenticación con refresh tokens rotativos y detección de reuso, y control
+  de acceso por rol (dueño, dentista, asistente).
+- Aislamiento por clínica con Row Level Security en PostgreSQL, además de la
+  validación en la API (ADR 0003).
+- Tests automatizados de BOLA entre clínicas y pacientes, inyección SQL,
+  enumeración de links y rate limiting del link público.
+- Cifrado en tránsito y en reposo; secretos en Secret Manager, nunca en el
+  repositorio.
+- AuditLog de lectura y escritura de expedientes.
+- Reporte de seguridad generado en cada PR, enlazado desde el README.
+
+Base obligatoria: OWASP Top 10 y OWASP API Security Top 10, en su versión
+vigente, más el checklist de ciberseguridad GOES donde aplique. Cada categoría
+tiene al menos un control en el código y un test en CI. `SECURITY.md` mapea
+cada categoría al control y al test que la cubre.
+
+## Calidad y definición de terminado
+
+Una funcionalidad está terminada solo cuando cumple las ocho condiciones; si
+falta una, no se pasa a la siguiente.
+
+1. TypeScript estricto y validación Zod compartida entre front y back.
+2. Tests: unitarios (Vitest), de API (Supertest) y e2e del flujo (Playwright).
+3. Estados de carga, vacío y error diseñados, no improvisados.
+4. Mobile bien hecho: diseñado primero para celular (desde 320 px), áreas
+   táctiles de al menos 44 px, sin scroll horizontal y probado en un teléfono
+   real, no solo en el emulador.
+5. Modo claro y oscuro: los dos salen de los mismos tokens, respetan la
+   preferencia del sistema, tienen selector manual y cumplen contraste AA.
+6. Accesible: navegación con teclado, foco visible y lectores de pantalla en
+   lo básico.
+7. Pasa los tests de seguridad del pipeline (OWASP).
+8. Documentada: README actualizado y un ADR si hubo una decisión con
+   alternativas.
+
+Desde el día 1: CI en GitHub Actions, preview desplegado por PR, commits
+convencionales, observabilidad con OpenTelemetry y Sentry, datos semilla con
+pacientes ficticios e interfaz en español e inglés.
+
+## Fases
+
+Siete fases en 10 a 14 semanas; ninguna empieza hasta que la anterior está
+desplegada, probada y documentada.
+
+| Fase                         | Duración      | Entrega                                                                              |
+| ---------------------------- | ------------- | ------------------------------------------------------------------------------------ |
+| 0 Fundaciones                | 1 a 2 semanas | Documento de diseño, ADRs, monorepo, CI/CD, Terraform, autenticación y design system |
+| 1 Núcleo clínico             | 2 a 3 semanas | Pacientes, hallazgos como eventos, odontograma 2D, catálogo, plan y presupuesto      |
+| 2 3D y link del paciente     | 2 semanas     | Visor 3D sincronizado, modelos optimizados, link seguro y modo presentación          |
+| 3 Dictado con IA             | 1 a 2 semanas | Voz a hallazgos, vista de diferencias y nota clínica redactada                       |
+| **4 Consentimiento y pagos** | 2 semanas     | Etapas del plan, consentimiento firmado, pago idempotente y estado en tiempo real    |
+| 5 Línea de tiempo y panel    | 1 a 2 semanas | Deslizador entre visitas, comparación, métricas de aceptación y recordatorios        |
+| 6 Cierre                     | 1 semana      | Auditoría de seguridad y rendimiento, caso de estudio y video de 90 segundos         |
+
+La fase 4 es el diferenciador del portafolio: firma y pagos reales en su flujo,
+no simulados en la interfaz.
+
+### Fase 0 en detalle
+
+| Bloque                     | Contenido                                                                       | Estado    |
+| -------------------------- | ------------------------------------------------------------------------------- | --------- |
+| Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho     |
+| Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho     |
+| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Pendiente |
+| CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | Pendiente |
+| Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Pendiente |
+| Observabilidad             | OpenTelemetry + Sentry                                                          | Pendiente |
+| Design system              | Dirección visual elegida, tokens finales, selector de tema                      | Pendiente |
+
+**Verificación de la fase 0:** desde un teléfono real se abre la URL
+desplegada, se entra con el usuario de demo, se cambia idioma y tema; el CI
+está en verde con el test de BOLA corriendo; `terraform apply` levanta el
+entorno desde cero.
+
+## Herramientas para Claude Code
+
+- Una sola skill de diseño: frontend-design (oficial) o Impeccable, no las dos.
+- shadcn MCP y skill, para componentes reales del registro.
+- Playwright MCP, para abrir el sitio, tomar capturas y corregir lo que se ve.
+- Figma queda fuera: el diseño se lleva directo a código con tokens.
+
+## Presentación y extra opcional
+
+El proyecto se presenta en tres piezas, en inglés:
+
+- Demo en vivo con usuario de prueba de un clic y datos ficticios.
+- Caso de estudio: problema, decisiones y alternativas descartadas, métricas
+  (tiempo de carga del 3D, cobertura de tests, resultado del reporte de
+  seguridad).
+- Video de 90 segundos: el dentista dicta, el odontograma se llena, el
+  paciente abre el link en el celular, firma y paga la primera etapa.
+
+Extra opcional, solo si todo lo anterior quedó impecable: radiografía con IA
+(fase 7, 2 a 3 semanas). Primero un banco de pruebas: panorámicas sintéticas
+generadas desde el odontograma con caries ocultas al azar, analizadas con
+Claude, con un puntaje de aciertos, piezas ocultas encontradas y falsas
+alarmas. Después, si hay tiempo, un modelo propio entrenado con un dataset
+público de panorámicas, con sus métricas reales en el caso de estudio. Siempre
+presentada como sugerencia, nunca como diagnóstico.

@@ -1,0 +1,37 @@
+# Dependencias y builds
+node_modules/
+dist/
+.next/
+out/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Cliente de Prisma generado
+apps/api/src/generated/
+
+# Pruebas
+test-results/
+playwright-report/
+
+# Secretos: solo .env.example se versiona
+.env
+.env.*
+!.env.example
+
+# Terraform
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfvars
+!infra/**/*.tfvars.example
+
+# Material de origen del plan (ver PLAN.md)
+help-files/
+
+# Sistema y editor
+.DS_Store
+.vscode/
+.idea/
+*.log

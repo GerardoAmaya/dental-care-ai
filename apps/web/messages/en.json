@@ -1,0 +1,28 @@
+{
+  "Metadata": {
+    "title": "Dental Care AI",
+    "titleTemplate": "%s · Dental Care AI",
+    "description": "The treatment plan the patient understands, signs and pays for from their phone."
+  },
+  "Layout": {
+    "skipToContent": "Skip to content",
+    "disclaimer": "Portfolio project. All patient data is fictitious."
+  },
+  "Header": {
+    "home": "Dental Care AI, home",
+    "themeToDark": "Switch to dark theme",
+    "themeToLight": "Switch to light theme",
+    "language": "Language",
+    "switchTo": "Español"
+  },
+  "Home": {
+    "title": "From the chair to a signed plan",
+    "lead": "The consultation becomes a treatment plan the patient understands, signs and pays for from their phone.",
+    "status": "Phase 0: foundations under construction."
+  },
+  "NotFound": {
+    "title": "This page does not exist",
+    "lead": "The link may be mistyped or the page may have moved.",
+    "cta": "Back to home"
+  }
+}
