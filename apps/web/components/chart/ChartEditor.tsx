@@ -146,7 +146,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
         setError(t('saveError'));
       }
     },
-    [load, visit, patientId, o, t, where],
+    [load, visit, patientId, o, t, where, locale],
   );
 
   const apply = useCallback(
