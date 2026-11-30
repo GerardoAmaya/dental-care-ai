@@ -17,6 +17,7 @@ describe('parseEnv', () => {
         cookieSecure: false,
         refreshCookiePath: '/api/v1/auth',
         demoEnabled: true,
+        proxySharedSecret: null,
         demoEmail: 'demo@dentalcare.test',
       },
     });
@@ -47,6 +48,20 @@ describe('parseEnv', () => {
       expect(String(error)).toMatch(/JWT_SECRET/);
       expect(String(error)).not.toContain('corto-y-secreto');
     }
+  });
+
+  it('la demo falla cerrado: apagada en producción salvo que se pida', () => {
+    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' } as const;
+    expect(parseEnv(prod).auth.demoEnabled).toBe(false);
+    expect(parseEnv({ ...prod, DEMO_ENABLED: 'true' }).auth.demoEnabled).toBe(true);
+    expect(parseEnv({ JWT_SECRET: SECRET }).auth.demoEnabled).toBe(true);
+  });
+
+  it('exige una llave de proxy de al menos 32 caracteres si se da', () => {
+    expect(() => parseEnv({ JWT_SECRET: SECRET, PROXY_SHARED_SECRET: 'corta' })).toThrow(/PROXY_SHARED_SECRET/);
+    expect(parseEnv({ JWT_SECRET: SECRET, PROXY_SHARED_SECRET: 'p'.repeat(32) }).auth.proxySharedSecret).toBe(
+      'p'.repeat(32),
+    );
   });
 
   it('normaliza WEB_ORIGIN al origen, sin barra final', () => {

@@ -22,7 +22,7 @@ export class AuthController {
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @RateLimit({ limit: 5, windowMs: 60_000, by: 'ip+email' })
+  @RateLimit({ limit: 5, windowMs: 60_000, by: 'ip+email', perIpLimit: 30 })
   async login(@Body() body: unknown, @Res({ passthrough: true }) response: Response): Promise<SessionUser> {
     const input = parseInput(loginRequestSchema, body);
     return this.startSession(response, await this.auth.login(input.email, input.password));

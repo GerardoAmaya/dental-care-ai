@@ -1,0 +1,35 @@
+# Contexto de build de las imágenes (apps/api/Dockerfile y apps/web/Dockerfile
+# se construyen desde la raíz del monorepo).
+
+# Secretos: nunca entran a una imagen (llegan como variables al ejecutar).
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds locales: la imagen instala y compila lo suyo.
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+**/next-env.d.ts
+apps/api/src/generated
+
+# Pruebas, infraestructura y material que no va en ninguna imagen.
+**/test-results
+**/playwright-report
+**/*.log
+.git
+.github
+.claude
+.vscode
+.idea
+**/.DS_Store
+docs
+infra
+help-files
+docker
+docker-compose.yml
+**/Dockerfile
+.dockerignore

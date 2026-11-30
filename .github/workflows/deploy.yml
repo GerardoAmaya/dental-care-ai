@@ -1,0 +1,96 @@
+name: deploy
+
+# Despliega main en Cloud Run cuando el CI termina en verde. Sin llaves
+# guardadas: GitHub obtiene credenciales cortas de GCP con Workload Identity
+# Federation (infra/iam.tf). Hasta que existan las variables del repositorio
+# (GCP_WORKLOAD_IDENTITY_PROVIDER y GCP_DEPLOYER_SA, salidas de Terraform), el
+# job se salta sin fallar.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGION: us-east1
+  PROJECT_ID: dental-care-ai
+  REPOSITORY: us-east1-docker.pkg.dev/dental-care-ai/dental
+
+jobs:
+  deploy:
+    if: >-
+      vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Imágenes de la API y la web
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          TAG="$(git rev-parse --short=12 HEAD)"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          docker build -f apps/api/Dockerfile -t "${REPOSITORY}/api:${TAG}" .
+          docker build -f apps/web/Dockerfile -t "${REPOSITORY}/web:${TAG}" .
+          docker push "${REPOSITORY}/api:${TAG}"
+          docker push "${REPOSITORY}/web:${TAG}"
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Migraciones en Neon (rol dueño) y login de dental_app
+        # Los secretos se enmascaran antes de usarse: nunca aparecen en el log.
+        run: |
+          OWNER_URL="$(gcloud secrets versions access latest --secret=database-owner-url)"
+          APP_PASSWORD="$(gcloud secrets versions access latest --secret=database-app-password)"
+          echo "::add-mask::${OWNER_URL}"
+          echo "::add-mask::${APP_PASSWORD}"
+          pnpm install --frozen-lockfile --filter @dental/api...
+          pnpm --filter @dental/shared build
+          DATABASE_OWNER_URL="${OWNER_URL}" DATABASE_APP_PASSWORD="${APP_PASSWORD}" pnpm --filter @dental/api db:migrate
+          DATABASE_OWNER_URL="${OWNER_URL}" DATABASE_APP_PASSWORD="${APP_PASSWORD}" pnpm --filter @dental/api db:app-role
+
+      - name: Desplegar en Cloud Run
+        run: |
+          gcloud run deploy api --region "${REGION}" --image "${REPOSITORY}/api:${TAG}" --update-env-vars "APP_VERSION=${TAG}" --quiet
+          gcloud run deploy web --region "${REGION}" --image "${REPOSITORY}/web:${TAG}" --quiet
+
+      - name: Prueba de humo
+        run: |
+          API_URL="$(gcloud run services describe api --region "${REGION}" --format='value(status.url)')"
+          WEB_URL="$(gcloud run services describe web --region "${REGION}" --format='value(status.url)')"
+          for i in 1 2 3 4 5; do
+            STATUS="$(curl -sf --max-time 30 "${API_URL}/health" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["status"], d["version"])' || true)"
+            [ "${STATUS}" = "ok ${TAG}" ] && break
+            sleep 6
+          done
+          echo "API: ${STATUS}"
+          [ "${STATUS}" = "ok ${TAG}" ]
+          curl -sf --max-time 30 -o /dev/null "${WEB_URL}/es"
+          # La web reenvía a la API: sin sesión, /api/v1/auth/me responde 401.
+          [ "$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' "${WEB_URL}/api/v1/auth/me")" = "401" ]
+          echo "Web: ${WEB_URL}"

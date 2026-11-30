@@ -1,0 +1,49 @@
+# Secretos de la API. Los valores viven en Secret Manager; Terraform los genera
+# o los recibe de variables sensibles, nunca de un archivo versionado. Nota: el
+# estado de Terraform los contiene, por eso vive en un bucket privado.
+
+resource "random_password" "jwt" {
+  length  = 64
+  special = false
+}
+
+# Contraseña del rol dental_app. La migración crea el rol sin login; el deploy
+# la activa con scripts/db-app-role.mjs (igual que en local). El rol se crea por
+# SQL y no por la API de Neon: los roles de la API de Neon son miembros de
+# neon_superuser.
+resource "random_password" "db_app" {
+  length  = 40
+  special = false
+}
+
+# Llave compartida entre la web y la API: solo con ella la API cree la IP del
+# visitante que manda el proxy de la web (apps/api/src/common/client-ip.ts).
+resource "random_password" "proxy" {
+  length  = 48
+  special = false
+}
+
+locals {
+  secrets = {
+    "proxy-shared-secret"   = random_password.proxy.result
+    "jwt-secret"            = random_password.jwt.result
+    "database-app-password" = random_password.db_app.result
+    "database-url"          = "postgresql://dental_app:${random_password.db_app.result}@${var.neon_pooler_host}/${var.database_name}?sslmode=require"
+    "database-owner-url"    = "postgresql://dental_owner:${var.neon_owner_password}@${var.neon_pooler_host}/${var.database_name}?sslmode=require"
+  }
+}
+
+resource "google_secret_manager_secret" "api" {
+  for_each  = local.secrets
+  secret_id = each.key
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_secret_manager_secret_version" "api" {
+  for_each    = local.secrets
+  secret      = google_secret_manager_secret.api[each.key].id
+  secret_data = each.value
+}

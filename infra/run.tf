@@ -1,0 +1,144 @@
+# Servicios de Cloud Run. Terraform crea el servicio y su configuración; las
+# imágenes las despliega el CI (por eso se ignora el cambio de imagen). La
+# primera vez arrancan con la imagen de ejemplo de Google.
+
+locals {
+  placeholder_image = "us-docker.pkg.dev/cloudrun/container/hello"
+}
+
+resource "google_cloud_run_v2_service" "api" {
+  name                = "api"
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_protection = false
+
+  template {
+    service_account                  = google_service_account.api.email
+    max_instance_request_concurrency = 80
+    timeout                          = "60s"
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = var.max_instances
+    }
+
+    containers {
+      image = local.placeholder_image
+      resources {
+        limits   = { cpu = "1", memory = "512Mi" }
+        cpu_idle = true
+      }
+      env {
+        name  = "NODE_ENV"
+        value = "production"
+      }
+      env {
+        name  = "WEB_ORIGIN"
+        value = local.web_url
+      }
+      # Un salto: el balanceador de Cloud Run agrega la IP real al final de
+      # X-Forwarded-For (llamadas directas a la API).
+      env {
+        name  = "TRUST_PROXY"
+        value = "1"
+      }
+      # La demo es parte del portafolio; en producción hay que pedirla.
+      env {
+        name  = "DEMO_ENABLED"
+        value = "true"
+      }
+      env {
+        name = "PROXY_SHARED_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.api["proxy-shared-secret"].secret_id
+            version = "latest"
+          }
+        }
+      }
+      env {
+        name = "DATABASE_URL"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.api["database-url"].secret_id
+            version = "latest"
+          }
+        }
+      }
+      env {
+        name = "JWT_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.api["jwt-secret"].secret_id
+            version = "latest"
+          }
+        }
+      }
+      startup_probe {
+        http_get {
+          path = "/health"
+        }
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
+  }
+
+  depends_on = [google_secret_manager_secret_iam_member.api_reads]
+}
+
+resource "google_cloud_run_v2_service" "web" {
+  name                = "web"
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_protection = false
+
+  template {
+    service_account                  = google_service_account.web.email
+    max_instance_request_concurrency = 80
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = var.max_instances
+    }
+
+    containers {
+      image = local.placeholder_image
+      resources {
+        limits   = { cpu = "1", memory = "512Mi" }
+        cpu_idle = true
+      }
+      env {
+        name  = "API_URL"
+        value = local.api_url
+      }
+      env {
+        name = "PROXY_SHARED_SECRET"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.api["proxy-shared-secret"].secret_id
+            version = "latest"
+          }
+        }
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
+  }
+
+  depends_on = [google_secret_manager_secret_iam_member.web_reads]
+}
+
+# La web es pública. La API también lo es por ahora (la web la llama por su
+# URL pública); su exposición se revisa con los hallazgos del pentest.
+resource "google_cloud_run_v2_service_iam_member" "public" {
+  for_each = { api = google_cloud_run_v2_service.api.name, web = google_cloud_run_v2_service.web.name }
+  name     = each.value
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = "allUsers"
+}

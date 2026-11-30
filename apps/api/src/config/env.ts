@@ -38,9 +38,13 @@ const envSchema = z
     // Ruta de la cookie del refresh token: solo viaja al refrescar o salir.
     // Vista desde el navegador, la API está detrás de /api en la web.
     REFRESH_COOKIE_PATH: z.string().startsWith('/').default('/api/v1/auth'),
-    // Usuario de la demo de un clic (datos ficticios, prisma/seed.ts).
-    DEMO_ENABLED: z.enum(['true', 'false']).default('true'),
+    // Demo de un clic (datos ficticios, prisma/seed.ts). Falla cerrado: en
+    // producción solo se activa si se pide explícitamente (Terraform lo hace).
+    DEMO_ENABLED: z.enum(['true', 'false']).optional(),
     DEMO_USER_EMAIL: z.email().default('demo@dentalcare.test'),
+    // Llave compartida con el servidor de la web. Solo con ella la API cree la
+    // cabecera x-client-ip que pone el proxy de la web (common/client-ip.ts).
+    PROXY_SHARED_SECRET: z.string().min(32, 'mínimo 32 caracteres').optional(),
     // Versión desplegada (commit), para /health. La pone el CI.
     APP_VERSION: z.string().min(1).default('dev'),
   })
@@ -65,7 +69,8 @@ const envSchema = z
         jwtSecret: env.JWT_SECRET,
         cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',
         refreshCookiePath: env.REFRESH_COOKIE_PATH,
-        demoEnabled: env.DEMO_ENABLED === 'true',
+        demoEnabled: env.DEMO_ENABLED ? env.DEMO_ENABLED === 'true' : env.NODE_ENV !== 'production',
+        proxySharedSecret: env.PROXY_SHARED_SECRET ?? null,
         demoEmail: env.DEMO_USER_EMAIL.toLowerCase(),
       },
     };

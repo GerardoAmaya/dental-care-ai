@@ -48,14 +48,39 @@ Tests: `apps/api/test/auth.e2e-spec.ts` (auth), `apps/api/test/bola.e2e-spec.ts`
 | A09 Logging and Alerting Failures         | AuditLog de login, demo, lectura de expediente y reuso de refresh; solo INSERT y SELECT                                                                  | bola: abrir un expediente deja registro; UPDATE y DELETE denegados | Parcial: OpenTelemetry y Sentry en el bloque 6           |
 | A10 Mishandling of Exceptional Conditions | Filtro global de errores, RLS falla cerrado sin contexto                                                                                                 | app: errores sin detalles internos; bola: sin contexto 0 filas     | Cubierto                                                 |
 
+## Pentest del 29 de noviembre de 2026
+
+Caja negra contra la web y la API en local (proxy, redirecciones, divulgación,
+métodos, CORS, bypass de middleware) y revisión de caja blanca independiente
+del código de autenticación, RLS, el proxy y el CI.
+
+| ID   | Severidad | Hallazgo                                                                                                                                                                                     | Estado                                                                                                                                                                                             | Prueba                                                    |
+| ---- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| P-01 | Media     | La demo quedaba activa por defecto también en producción: si se desplegaba sin la variable, cualquiera tenía una sesión de dentista                                                          | Corregido: en producción la demo está apagada salvo `DEMO_ENABLED=true` explícito (Terraform lo pone)                                                                                              | env.spec: la demo falla cerrado                           |
+| P-02 | Media     | Con 10 000 llaves vivas en el mapa del límite de peticiones, toda llave nueva recibía 429: correos inventados bloqueaban el login de todos                                                   | Corregido: se descartan las llaves más viejas en vez de fallar cerrado                                                                                                                             | rate-limit.spec: mapa lleno                               |
+| P-03 | Media     | Cambiar de correo en cada intento evadía el límite de login: cada intento cuesta un argon2 de 19 MiB (DoS de memoria y CPU)                                                                  | Corregido: tope adicional de 30 intentos por minuto por IP                                                                                                                                         | proxy-ip.e2e-spec; rate-limit.spec                        |
+| P-04 | Media     | Detrás del proxy de la web, la API veía a todos los visitantes con la IP de la web (un usuario podía bloquear el login de otro) o, con `trust proxy`, aceptaba `X-Forwarded-For` falsificado | Corregido: la web manda la IP del balanceador de Cloud Run en `x-client-ip` con una llave compartida; la API solo la cree con esa llave, y las cabeceras del cliente con esos nombres se descartan | proxy-ip.e2e-spec; client-ip.spec                         |
+| P-05 | Media     | La contraseña por defecto de la semilla está en el repositorio: sembrar Neon con ella dejaba cuentas de dueño con contraseña pública                                                         | Corregido: fuera de localhost la semilla exige `SEED_USER_PASSWORD` de 16 caracteres o más                                                                                                         | Manual: la semilla rechaza una URL de Neon sin contraseña |
+| P-06 | Baja      | Cerrar sesión revoca el refresh token pero el access token sigue valiendo hasta 15 minutos                                                                                                   | Aceptado: es el costo de un JWT corto sin lista de revocación; las cookies se borran en el navegador                                                                                               | auth: logout revoca el refresh                            |
+| P-07 | Info      | `/health` sin sesión muestra el commit desplegado y el tiempo encendido                                                                                                                      | Aceptado: el código es público; ayuda a verificar despliegues                                                                                                                                      |                                                           |
+| P-08 | Info      | `TRACE` a la web responde 500 (Next rechaza el método); no hace eco ni filtra datos                                                                                                          | Aceptado: se bloquea en el borde si llega a molestar en Sentry                                                                                                                                     |                                                           |
+| P-09 | Info      | La revisión de origen deja pasar peticiones sin `Origin` ni `Sec-Fetch-Site`                                                                                                                 | Aceptado: solo clientes que no son navegador; las cookies `SameSite=Strict` cubren el CSRF real                                                                                                    | auth: CSRF desde otro origen da 403                       |
+
+Revisado sin hallazgos: funciones `SECURITY DEFINER` con `search_path` fijo y
+argumentos acotados; `app.clinic_id` fijado con parámetro desde el JWT
+verificado (sin inyección de GUC); rotación atómica del refresh token; login
+de tiempo constante; normalización de rutas en el proxy (sin SSRF ni
+redirecciones abiertas); sin source maps, `.env` ni `.git` expuestos; el CI
+solo imprime nombres de archivo y usa credenciales desechables.
+
 ## Pendientes conocidos
 
 - **Límite de peticiones por instancia.** Vive en memoria: con N instancias de
   Cloud Run el límite real es N veces el configurado. Se resuelve con un
   almacén compartido o con el WAF al desplegar.
-- **IP real detrás de la web.** El navegador llega a la API a través de la web
-  (`/api/v1`). Al desplegar hay que fijar `TRUST_PROXY` según los saltos reales
-  para que el límite por IP use la IP del visitante y no la de la web.
+- **IP real en Cloud Run.** P-04 asume que el balanceador de Cloud Run agrega la
+  IP del visitante al final de `X-Forwarded-For`. Se verifica con el primer
+  despliegue (dos visitantes distintos, dos cupos distintos).
 
 - **`unsafe-inline` en `script-src` de la web.** Next inyecta scripts en línea y,
   con Cache Components, no admite nonces. Riesgo residual bajo: no hay sinks de

@@ -12,8 +12,9 @@ export const WEB_ORIGIN = 'http://localhost:3000';
 
 // La app completa, con la misma configuración HTTP que producción, contra
 // dental_test y conectada como dental_app.
-export async function createTestApp(): Promise<INestApplication> {
+export async function createTestApp(extraEnv: Record<string, string> = {}): Promise<INestApplication> {
   const config = parseEnv({
+    ...extraEnv,
     NODE_ENV: 'test',
     DATABASE_URL: testUrls().app,
     JWT_SECRET: TEST_JWT_SECRET,

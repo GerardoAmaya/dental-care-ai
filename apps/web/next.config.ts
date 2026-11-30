@@ -42,6 +42,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Solo la imagen de Docker (apps/web/Dockerfile) construye con
+  // BUILD_STANDALONE=1: .next/standalone con un server.js mínimo.
+  ...(process.env.BUILD_STANDALONE === '1' ? { output: 'standalone' as const } : {}),
   // Valores por defecto de la plantilla oficial de Next 16.4.
   cacheComponents: true,
   partialPrefetching: true,

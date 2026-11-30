@@ -1,0 +1,41 @@
+variable "project_id" {
+  description = "Proyecto de GCP."
+  type        = string
+  default     = "dental-care-ai"
+}
+
+variable "region" {
+  description = "Región de Cloud Run y Artifact Registry. us-east1 queda junto a Neon (aws-us-east-1) y entra en el nivel gratuito."
+  type        = string
+  default     = "us-east1"
+}
+
+variable "github_repository" {
+  description = "Repositorio que puede desplegar con Workload Identity Federation (dueño/nombre)."
+  type        = string
+  default     = "GerardoAmaya/dental-care-ai"
+}
+
+# Neon (docs/adr/0004). Los llena scripts/tf.sh desde la API de Neon; nunca se
+# escriben en un archivo versionado.
+variable "neon_pooler_host" {
+  description = "Host con pooler de la rama production de Neon."
+  type        = string
+}
+
+variable "neon_owner_password" {
+  description = "Contraseña de dental_owner en Neon (migraciones)."
+  type        = string
+  sensitive   = true
+}
+
+variable "database_name" {
+  type    = string
+  default = "dental"
+}
+
+variable "max_instances" {
+  description = "Tope de instancias por servicio: acota el costo si alguien abusa de la demo."
+  type        = number
+  default     = 2
+}

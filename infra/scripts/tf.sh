@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Corre Terraform con la cuenta personal y con los datos de Neon leídos de su
+# API (host con pooler y contraseña del dueño), sin imprimirlos ni escribirlos
+# en disco. Uso: infra/scripts/tf.sh plan | apply | output ...
+source "$(dirname "$0")/env.sh"
+cd "$(dirname "$0")/.."
+
+ROOT_ENV="../.env"
+read_env() { grep -E "^$1=" "$ROOT_ENV" | head -1 | cut -d= -f2- | tr -d '"\r '; }
+NEON_API_KEY="$(read_env NEON_API_KEY)"
+NEON_PROJECT_ID="$(read_env NEON_PROJECT_ID)"
+if [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then
+  echo "Faltan NEON_API_KEY o NEON_PROJECT_ID en .env" >&2
+  exit 1
+fi
+
+neon() { curl -sf -H "Authorization: Bearer ${NEON_API_KEY}" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}$1"; }
+BRANCH_ID="$(neon /branches | python3 -c 'import json,sys; print(next(b["id"] for b in json.load(sys.stdin)["branches"] if b.get("default")))')"
+ENDPOINT_HOST="$(neon "/branches/${BRANCH_ID}/endpoints" | python3 -c 'import json,sys; print(next(e["host"] for e in json.load(sys.stdin)["endpoints"] if e["type"]=="read_write"))')"
+# El host con pooler agrega "-pooler" al primer segmento.
+export TF_VAR_neon_pooler_host="${ENDPOINT_HOST/./-pooler.}"
+export TF_VAR_neon_owner_password="$(neon "/branches/${BRANCH_ID}/roles/dental_owner/reveal_password" | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')"
+
+terraform init -input=false -reconfigure -backend-config="bucket=${STATE_BUCKET}" >/dev/null
+terraform "$@"

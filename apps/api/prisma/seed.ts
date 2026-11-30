@@ -115,7 +115,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('Falta DATABASE_OWNER_URL.');
     process.exit(1);
   }
-  await runSeed(ownerUrl, process.env.SEED_USER_PASSWORD ?? 'dental-dev-password');
+  // La contraseña por defecto está en este repositorio: solo vale contra una
+  // base local. Contra Neon hay que dar una propia (pentest 2026-11-29).
+  const host = new URL(ownerUrl).hostname;
+  const isLocal = host === '127.0.0.1' || host === 'localhost';
+  const password = process.env.SEED_USER_PASSWORD ?? (isLocal ? 'dental-dev-password' : undefined);
+  if (!password || (!isLocal && password.length < 16)) {
+    console.error('Fuera de localhost, SEED_USER_PASSWORD es obligatoria y debe tener al menos 16 caracteres.');
+    process.exit(1);
+  }
+  await runSeed(ownerUrl, password);
   const users = SEED_CLINICS.flatMap((clinic) => clinic.users).length;
   const patients = SEED_CLINICS.flatMap((clinic) => clinic.patients).length;
   console.log(`Semilla: ${SEED_CLINICS.length} clínicas, ${users} usuarios, ${patients} pacientes (todos ficticios).`);
