@@ -191,5 +191,52 @@
     "error": "No se guardaron los precios. Vuelve a intentarlo.",
     "loadError": "No se pudo cargar la lista de precios.",
     "retry": "Reintentar"
+  },
+  "Share": {
+    "title": "Enviar al paciente",
+    "lead": "Un link para que vea su odontograma y su presupuesto en el celular. Vence en 7 días y le pide su fecha de nacimiento.",
+    "create": "Crear link",
+    "created": "Link creado. Cópialo o mándalo por WhatsApp ahora: por seguridad no se vuelve a mostrar.",
+    "copy": "Copiar link",
+    "copied": "Link copiado.",
+    "copyFailed": "No se pudo copiar. Selecciona el link y cópialo a mano.",
+    "whatsapp": "Mandar por WhatsApp",
+    "whatsappText": "Hola, {clinic} te comparte tu plan de tratamiento: {url} Para abrirlo, ten a mano tu fecha de nacimiento.",
+    "links": "Links enviados",
+    "none": "Todavía no hay links.",
+    "active": "Activo, vence el {date}",
+    "opened": "abierto el {date}",
+    "revoked": "Revocado",
+    "expired": "Vencido",
+    "revoke": "Revocar",
+    "error": "No se pudo completar la acción. Vuelve a intentarlo."
+  },
+  "PatientLink": {
+    "title": "Tu plan de tratamiento",
+    "verifyLead": "Para proteger tus datos, confirma tu fecha de nacimiento.",
+    "birthDate": "Fecha de nacimiento",
+    "open": "Ver mi plan",
+    "wrong": "La fecha no coincide. Revísala y vuelve a intentarlo.",
+    "locked": "Demasiados intentos. Espera unos minutos o pide un link nuevo a tu clínica.",
+    "gone": "Este link venció o la clínica lo cerró. Pide uno nuevo a tu clínica.",
+    "invalid": "Este link no es válido. Revisa que lo hayas copiado completo.",
+    "generic": "No se pudo abrir tu plan. Vuelve a intentarlo.",
+    "hello": "Hola, {name}",
+    "from": "Plan de {clinic}",
+    "chartLabel": "Tu odontograma, con lo que la dentista encontró.",
+    "treatmentsTitle": "Lo que te recomienda tu dentista",
+    "noTreatments": "No tienes tratamientos pendientes.",
+    "on": "En la pieza {tooth}",
+    "total": "Total del plan",
+    "missingPrice": "Tu clínica te dirá el precio de este tratamiento.",
+    "note": "Los precios son los de la clínica y pueden ajustarse en la consulta. Si tienes dudas, pregunta a tu dentista.",
+    "explain": {
+      "resin": "Se quita la caries y se rellena el diente con resina del mismo color. Suele hacerse en una cita, con anestesia local.",
+      "sealant": "Se cubren las fisuras del diente con una capa fina que evita que entre la caries. No duele y es rápido.",
+      "root_canal": "Se limpia el interior del diente cuando el nervio está dañado, para salvarlo y quitar el dolor. Suele llevar una o dos citas.",
+      "crown": "Una funda a la medida que cubre y protege un diente debilitado. Se prepara el diente y se coloca en dos citas.",
+      "extraction": "Se saca un diente que no se puede salvar. Se hace con anestesia local.",
+      "implant": "Un tornillo de titanio reemplaza la raíz de un diente que falta y sostiene un diente nuevo. Lleva varias citas a lo largo de unos meses."
+    }
   }
 }

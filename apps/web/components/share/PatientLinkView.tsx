@@ -1,0 +1,150 @@
+'use client';
+
+import { Odontogram } from '@dental/odontogram';
+import { patientViewSchema, shareTokenSchema, surfaceName, type PatientView } from '@dental/shared';
+import { Button } from '@dental/ui';
+import { useLocale, useTranslations } from 'next-intl';
+import { type FormEvent, useState, useSyncExternalStore } from 'react';
+import { ApiRequestError, apiFetch } from '@/lib/api';
+import { formatCents } from '@/lib/format';
+import styles from './patient.module.css';
+
+// El token vive en el fragmento de la URL; se lee en el navegador.
+function readToken(): string | null {
+  const raw = window.location.hash.slice(1);
+  return shareTokenSchema.safeParse(raw).success ? raw : null;
+}
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+};
+
+type Problem = 'wrong' | 'locked' | 'gone' | 'invalid' | 'generic';
+
+// Lo que ve el paciente: confirma su fecha de nacimiento y después su
+// odontograma, cada tratamiento en palabras simples, el precio y el total.
+export function PatientLinkView() {
+  const t = useTranslations('PatientLink');
+  const o = useTranslations('Odontogram');
+  const locale = useLocale();
+  const token = useSyncExternalStore(subscribe, readToken, () => undefined);
+  const [view, setView] = useState<PatientView | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!token) return;
+    const birthDate = String(new FormData(event.currentTarget).get('birthDate') ?? '');
+    setBusy(true);
+    setProblem(null);
+    try {
+      setView(
+        await apiFetch('/public/links/verify', patientViewSchema, {
+          method: 'POST',
+          body: JSON.stringify({ token, birthDate }),
+        }),
+      );
+    } catch (caught) {
+      const status = caught instanceof ApiRequestError ? caught.status : 0;
+      setProblem(
+        status === 401
+          ? 'wrong'
+          : status === 429
+            ? 'locked'
+            : status === 410
+              ? 'gone'
+              : status === 404 || status === 400
+                ? 'invalid'
+                : 'generic',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (token === undefined) return <div className={styles.page} aria-busy="true" />;
+
+  if (!view) {
+    return (
+      <div className={styles.page}>
+        <h1 className={styles.title}>{t('title')}</h1>
+        {token === null ? (
+          <p className={styles.problem} role="alert">
+            {t('invalid')}
+          </p>
+        ) : (
+          <form className={styles.verify} onSubmit={(event) => void onSubmit(event)}>
+            <p className={styles.lead}>{t('verifyLead')}</p>
+            <label className={styles.label} htmlFor="birthDate">
+              {t('birthDate')}
+            </label>
+            <input
+              className={styles.input}
+              id="birthDate"
+              name="birthDate"
+              type="date"
+              required
+              autoComplete="bday"
+              aria-describedby={problem ? 'link-problem' : undefined}
+            />
+            <p id="link-problem" className={styles.problem} role="alert">
+              {problem ? t(problem) : ''}
+            </p>
+            <Button type="submit" variant="primary" size="large" busy={busy}>
+              {t('open')}
+            </Button>
+          </form>
+        )}
+      </div>
+    );
+  }
+
+  const where = (item: PatientView['quote']['items'][number]) =>
+    item.finding.scope === 'surface'
+      ? `${t('on', { tooth: item.finding.tooth })}, ${o(`surfaces.${surfaceName(item.finding.tooth, item.finding.surface)}`)}`
+      : t('on', { tooth: item.finding.tooth });
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <p className={styles.from}>{t('from', { clinic: view.clinicName })}</p>
+        <h1 className={styles.title}>{t('hello', { name: view.firstName })}</h1>
+      </header>
+
+      <div className={styles.chart}>
+        <Odontogram findings={view.findings} label={t('chartLabel')} />
+      </div>
+
+      <section aria-labelledby="treatments-title" className={styles.treatments}>
+        <h2 id="treatments-title" className={styles.subtitle}>
+          {t('treatmentsTitle')}
+        </h2>
+        {view.quote.items.length === 0 ? (
+          <p className={styles.lead}>{t('noTreatments')}</p>
+        ) : (
+          <ol className={styles.list}>
+            {view.quote.items.map((item) => (
+              <li key={item.key} className={styles.item}>
+                <div className={styles.itemHead}>
+                  <h3 className={styles.itemTitle}>{o(`treatments.${item.treatment}`)}</h3>
+                  <span className={styles.price}>
+                    {item.priceCents === null ? '' : formatCents(item.priceCents, locale)}
+                  </span>
+                </div>
+                <p className={styles.where}>{where(item)}</p>
+                <p className={styles.explain}>{t(`explain.${item.treatment}`)}</p>
+                {item.priceCents === null ? <p className={styles.where}>{t('missingPrice')}</p> : null}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className={styles.total}>
+          <span>{t('total')}</span>
+          <span className={styles.price}>{formatCents(view.quote.totalCents, locale)}</span>
+        </p>
+        <p className={styles.note}>{t('note')}</p>
+      </section>
+    </div>
+  );
+}

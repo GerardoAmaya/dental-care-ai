@@ -182,3 +182,47 @@ test('la dueña cambia un precio y queda guardado', async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel('Sellante')).toHaveValue('27.50');
 });
+
+test('la dentista manda el link y la paciente lo abre en otro navegador', async ({ page, browser }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByRole('link', { name: /Sofía Hernández/ }).click();
+  await page.getByRole('button', { name: 'Crear link' }).click();
+  const linkField = page.getByRole('textbox', { name: 'Copiar link' });
+  await expect(linkField).toHaveValue(/\/es\/p#[A-Za-z0-9_-]{43}$/);
+  const url = await linkField.inputValue();
+  // El mensaje de WhatsApp lleva el link y la clínica, sin datos clínicos.
+  const whatsapp = await page.getByRole('link', { name: 'Mandar por WhatsApp' }).getAttribute('href');
+  expect(decodeURIComponent(whatsapp!)).toContain(url);
+  expect(decodeURIComponent(whatsapp!)).not.toMatch(/caries|implante|Sofía/);
+
+  // La paciente, en su propio navegador y sin sesión.
+  const patientContext = await browser.newContext();
+  const patient = await patientContext.newPage();
+  await patient.goto(url);
+  await patient.getByLabel('Fecha de nacimiento').fill('2000-01-01');
+  await patient.getByRole('button', { name: 'Ver mi plan' }).click();
+  await expect(patient.getByText('La fecha no coincide.')).toBeVisible();
+  await patient.getByLabel('Fecha de nacimiento').fill('1991-04-12');
+  await patient.getByRole('button', { name: 'Ver mi plan' }).click();
+  await expect(patient.getByRole('heading', { level: 1 })).toHaveText('Hola, Sofía');
+  await expect(patient.getByText('Plan de Clínica Dental Los Volcanes')).toBeVisible();
+  await expect(patient.getByRole('heading', { name: 'Implante' })).toBeVisible();
+  await expect(patient.getByText('Total del plan')).toBeVisible();
+  await patientContext.close();
+});
+
+test('un link incompleto lo dice sin pedir la fecha', async ({ page }) => {
+  await page.goto('/es/p#incompleto');
+  await expect(page.getByText('Este link no es válido.')).toBeVisible();
+  await expect(page.getByLabel('Fecha de nacimiento')).toHaveCount(0);
+});
+
+test('cambiar de idioma en el link del paciente conserva el token', async ({ page }) => {
+  const token = 'a'.repeat(43);
+  await page.goto(`/es/p#${token}`);
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/p#${token}$`));
+  await expect(page.getByLabel('Birth date')).toBeVisible();
+});

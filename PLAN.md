@@ -309,6 +309,10 @@ vista en el sillón (modo presentación).
 | Modo presentación  | Recorrido guiado tratamiento por tratamiento, el mismo en el sillón y en el link                                                                                                                                                                              |
 | Pruebas            | Enumeración de links (OWASP API6), fuerza bruta de la fecha de nacimiento, link vencido y revocado, BOLA del link contra otra clínica; e2e del paciente en el celular                                                                                         |
 
+**Estado:** link del paciente (API e interfaz), envío por WhatsApp y vista del
+paciente con su presupuesto: hechos, con pruebas. Faltan el visor 3D y el modo
+presentación.
+
 **Verificación de la fase 2:** en producción, la dentista manda el link por
 WhatsApp, el paciente lo abre en un teléfono real, verifica su fecha de
 nacimiento, ve su boca en 3D y el total coincide con el presupuesto.

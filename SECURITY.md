@@ -96,6 +96,10 @@ solo imprime nombres de archivo y usa credenciales desechables.
   desde una IP. La configuración la rechaza con `NODE_ENV=production`, y un
   test lo comprueba.
 
+- **Token del link en el fragmento.** `/es/p#token`: el navegador no manda el
+  fragmento al servidor, así el token no queda en los logs de Cloud Run ni en
+  el `Referer`. La página del paciente además pide `no-referrer` y no se indexa.
+
 ## Secretos
 
 - Ningún secreto en el repositorio: solo `.env.example` con nombres de

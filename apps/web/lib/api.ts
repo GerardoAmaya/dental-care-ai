@@ -56,7 +56,8 @@ export async function apiFetch<T extends z.ZodType>(
     });
 
   let response = await request();
-  if (response.status === 401 && !NO_REFRESH.has(path)) {
+  // Las rutas públicas del paciente no usan la sesión de clínica.
+  if (response.status === 401 && !NO_REFRESH.has(path) && !path.startsWith('/public/')) {
     if (await refreshSession()) response = await request();
   }
   if (!response.ok) throw await toError(response);

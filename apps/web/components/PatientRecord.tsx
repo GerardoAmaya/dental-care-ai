@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { ageOn, cachedPatient } from '@/lib/patients-cache';
 import { ChartEditor } from './chart/ChartEditor';
+import { ShareLinks } from './share/ShareLinks';
 import styles from './app.module.css';
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; patient: PatientSummary };
@@ -115,6 +116,8 @@ function RecordView({ patient, back }: { patient: PatientSummary; back: ReactNod
         </h2>
         <ChartEditor patientId={patient.id} patientName={patient.fullName} />
       </section>
+
+      <ShareLinks patientId={patient.id} />
     </div>
   );
 }

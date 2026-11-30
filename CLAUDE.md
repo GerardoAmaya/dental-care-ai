@@ -89,7 +89,9 @@ help-files/          material de origen del plan (no se versiona)
 - Cada categoría de OWASP Top 10 y OWASP API Top 10 tiene un control y un test
   en CI, mapeados en `SECURITY.md`.
 - El link del paciente usa un token opaco guardado como hash, con expiración,
-  revocación, límite por IP y límite de intentos por token.
+  revocación, límite por IP y límite de intentos por token. El token viaja en
+  el fragmento de la URL (`/es/p#token`), nunca en la ruta ni en la query: el
+  navegador no lo manda al servidor, así no queda en logs ni en el Referer.
 - Errores al cliente sin detalles internos; logs sin datos clínicos ni secretos.
 
 ### Base de datos y roles

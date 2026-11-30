@@ -191,5 +191,52 @@
     "error": "The prices were not saved. Try again.",
     "loadError": "The price list could not be loaded.",
     "retry": "Try again"
+  },
+  "Share": {
+    "title": "Send to the patient",
+    "lead": "A link to see their odontogram and quote on their phone. It expires in 7 days and asks for their birth date.",
+    "create": "Create link",
+    "created": "Link created. Copy it or send it by WhatsApp now: for security it is not shown again.",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "whatsapp": "Send by WhatsApp",
+    "whatsappText": "Hi, {clinic} is sharing your treatment plan: {url} To open it, have your birth date at hand.",
+    "links": "Sent links",
+    "none": "No links yet.",
+    "active": "Active, expires on {date}",
+    "opened": "opened on {date}",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "revoke": "Revoke",
+    "error": "That did not work. Try again."
+  },
+  "PatientLink": {
+    "title": "Your treatment plan",
+    "verifyLead": "To protect your data, confirm your birth date.",
+    "birthDate": "Birth date",
+    "open": "See my plan",
+    "wrong": "The date does not match. Check it and try again.",
+    "locked": "Too many attempts. Wait a few minutes or ask your clinic for a new link.",
+    "gone": "This link expired or the clinic closed it. Ask your clinic for a new one.",
+    "invalid": "This link is not valid. Check that you copied all of it.",
+    "generic": "Your plan could not be opened. Try again.",
+    "hello": "Hello, {name}",
+    "from": "Plan from {clinic}",
+    "chartLabel": "Your odontogram, with what the dentist found.",
+    "treatmentsTitle": "What your dentist recommends",
+    "noTreatments": "You have no pending treatments.",
+    "on": "On tooth {tooth}",
+    "total": "Plan total",
+    "missingPrice": "Your clinic will tell you the price of this treatment.",
+    "note": "Prices are the clinic’s and may be adjusted at your visit. If you have questions, ask your dentist.",
+    "explain": {
+      "resin": "The decay is removed and the tooth is filled with tooth-colored resin. Usually one visit, with local anesthesia.",
+      "sealant": "The grooves of the tooth are covered with a thin layer that keeps decay out. It is quick and painless.",
+      "root_canal": "The inside of the tooth is cleaned when the nerve is damaged, to save the tooth and stop the pain. Usually one or two visits.",
+      "crown": "A custom cap that covers and protects a weakened tooth. The tooth is prepared and the crown placed over two visits.",
+      "extraction": "A tooth that cannot be saved is removed, with local anesthesia.",
+      "implant": "A titanium post replaces the root of a missing tooth and holds a new tooth. It takes several visits over a few months."
+    }
   }
 }
