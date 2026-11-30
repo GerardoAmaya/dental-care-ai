@@ -244,15 +244,21 @@ no simulados en la interfaz.
 
 ### Fase 0 en detalle
 
-| Bloque                     | Contenido                                                                       | Estado                                                    |
-| -------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho                                                     |
-| Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho                                                     |
-| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Hecho                                                     |
-| CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | Hecho; preview por PR pendiente del despliegue            |
-| Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Listo; falta `apply` con la cuenta personal y facturación |
-| Observabilidad             | OpenTelemetry + Sentry                                                          | Hecho; Sentry espera el DSN                               |
-| Design system              | Dirección visual elegida, tokens finales, selector de tema                      | Hecho: dirección A, Porcelana                             |
+| Bloque                     | Contenido                                                                       | Estado                             |
+| -------------------------- | ------------------------------------------------------------------------------- | ---------------------------------- |
+| Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho                              |
+| Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho                              |
+| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Hecho                              |
+| CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | Hecho; preview por PR pendiente    |
+| Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Hecho: aplicado el 30 de noviembre |
+| Observabilidad             | OpenTelemetry + Sentry                                                          | Hecho; Sentry espera el DSN        |
+| Design system              | Dirección visual elegida, tokens finales, selector de tema                      | Hecho: dirección A, Porcelana      |
+
+**Desplegada el 30 de noviembre de 2026:** https://web-548809583346.us-east1.run.app
+(API en https://api-548809583346.us-east1.run.app). Verificado en producción:
+salud de la API con la base, demo, pacientes, refresco silencioso, salida,
+cookies `Secure` y `HttpOnly`, cabeceras de seguridad y la IP real del
+visitante detrás del proxy. Falta la prueba en un teléfono real.
 
 **Verificación de la fase 0:** desde un teléfono real se abre la URL
 desplegada, se entra con el usuario de demo, se cambia idioma y tema; el CI

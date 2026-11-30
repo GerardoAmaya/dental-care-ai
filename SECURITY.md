@@ -78,9 +78,13 @@ solo imprime nombres de archivo y usa credenciales desechables.
 - **Límite de peticiones por instancia.** Vive en memoria: con N instancias de
   Cloud Run el límite real es N veces el configurado. Se resuelve con un
   almacén compartido o con el WAF al desplegar.
-- **IP real en Cloud Run.** P-04 asume que el balanceador de Cloud Run agrega la
-  IP del visitante al final de `X-Forwarded-For`. Se verifica con el primer
-  despliegue (dos visitantes distintos, dos cupos distintos).
+- **IP real en Cloud Run: verificado el 30 de noviembre de 2026.** En
+  producción, diez peticiones a la demo por la web con un `X-Forwarded-For`
+  falso distinto cada vez agotaron el mismo cupo (la IP inventada no cuenta), y
+  una llamada directa a la API cayó en ese mismo cupo (la web manda la IP real
+  del visitante, no la suya de salida).
+- **Cookie de idioma sin `Secure`.** `NEXT_LOCALE` la pone next-intl con
+  `SameSite=Lax` y sin `Secure`. Solo guarda `es` o `en`; riesgo aceptado.
 
 - **`unsafe-inline` en `script-src` de la web.** Next inyecta scripts en línea y,
   con Cache Components, no admite nonces. Riesgo residual bajo: no hay sinks de

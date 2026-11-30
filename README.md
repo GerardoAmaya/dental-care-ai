@@ -6,9 +6,11 @@ patient understands, signs and pays for from their phone.
 > Portfolio project built to production standards. All patient data is
 > fictitious. Interface in Spanish and English.
 
-**Status:** phase 0 (foundations) almost done: auth with row level security,
-CI, pentest and observability are in place; the first Cloud Run deploy is next.
-See [PLAN.md](PLAN.md).
+**Live demo:** https://web-548809583346.us-east1.run.app (tap "Probar la demo";
+all data is fictitious).
+
+**Status:** phase 0 (foundations) deployed on Cloud Run with Neon: auth with
+row level security, CI, pentest fixes and observability. See [PLAN.md](PLAN.md).
 
 ## What it does
 
