@@ -13,6 +13,16 @@ export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const ISSUER = 'dental-care-ai';
 const AUDIENCE = 'dental-care-ai-api';
+const PATIENT_AUDIENCE = 'dental-care-ai-patient';
+export const PATIENT_VIEW_TTL_SECONDS = 30 * 60;
+
+export interface PatientViewClaims {
+  linkId: string;
+  clinicId: string;
+  patientId: string;
+}
+
+const patientClaimsSchema = z.object({ sub: z.uuid(), cid: z.uuid(), pid: z.uuid() });
 
 const claimsSchema = z.object({
   sub: z.uuid(),
@@ -50,6 +60,33 @@ export class TokenService {
       });
       const claims = claimsSchema.parse(payload);
       return { userId: claims.sub, clinicId: claims.cid, role: claims.role };
+    } catch {
+      return null;
+    }
+  }
+
+  // Sesión del paciente con su link: sirve solo para ver ese link (audiencia
+  // propia; un token de clínica no la abre ni al revés).
+  signPatientView(view: PatientViewClaims): Promise<string> {
+    return new SignJWT({ cid: view.clinicId, pid: view.patientId })
+      .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+      .setSubject(view.linkId)
+      .setIssuer(ISSUER)
+      .setAudience(PATIENT_AUDIENCE)
+      .setIssuedAt()
+      .setExpirationTime(`${PATIENT_VIEW_TTL_SECONDS}s`)
+      .sign(this.key);
+  }
+
+  async verifyPatientView(token: string): Promise<PatientViewClaims | null> {
+    try {
+      const { payload } = await jwtVerify(token, this.key, {
+        issuer: ISSUER,
+        audience: PATIENT_AUDIENCE,
+        algorithms: ['HS256'],
+      });
+      const claims = patientClaimsSchema.parse(payload);
+      return { linkId: claims.sub, clinicId: claims.cid, patientId: claims.pid };
     } catch {
       return null;
     }

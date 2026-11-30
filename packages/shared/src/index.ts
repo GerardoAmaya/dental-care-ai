@@ -7,3 +7,4 @@ export * from './patients.js';
 export * from './chart.js';
 export * from './treatments.js';
 export * from './dates.js';
+export * from './share.js';

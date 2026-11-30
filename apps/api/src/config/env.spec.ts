@@ -17,6 +17,7 @@ describe('parseEnv', () => {
         jwtSecret: SECRET,
         cookieSecure: false,
         refreshCookiePath: '/api/v1/auth',
+        patientCookiePath: '/api/v1/public',
         demoEnabled: true,
         proxySharedSecret: null,
         demoEmail: 'demo@dentalcare.test',

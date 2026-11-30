@@ -294,6 +294,25 @@ hallazgos con el teclado en escritorio y con el dedo en un teléfono, deshace
 uno, y el presupuesto coincide con la lista de precios de su clínica; la
 historia del paciente muestra cada evento con su autor.
 
+### Fase 2 en detalle
+
+**Objetivo:** el paciente recibe un link seguro, abre su boca en 3D en el
+celular y entiende cada tratamiento con su precio. La dentista usa la misma
+vista en el sillón (modo presentación).
+
+| Bloque             | Contenido                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Link del paciente  | `ShareLink`: token opaco de 256 bits guardado como hash, expiración, revocación; verificación con la fecha de nacimiento, límite por IP y bloqueo por token tras varios intentos; auditoría de cada apertura. Ruta pública `/p/[token]` sin sesión de clínica |
+| Envío por WhatsApp | Botón que arma el link `wa.me` con el mensaje en el idioma del paciente, sin datos clínicos (ADR 0007)                                                                                                                                                        |
+| Vista del paciente | Su odontograma, cada tratamiento pendiente explicado en palabras simples, el precio y el total; mobile primero                                                                                                                                                |
+| Visor 3D           | React Three Fiber con piezas generadas por código (ADR 0014): cada corona con sus cinco superficies, coloreadas desde el mismo estado que el 2D; tres vistas (clínica, hoy y después del plan); respaldo 2D sin WebGL; menos de 3 MB                          |
+| Modo presentación  | Recorrido guiado tratamiento por tratamiento, el mismo en el sillón y en el link                                                                                                                                                                              |
+| Pruebas            | Enumeración de links (OWASP API6), fuerza bruta de la fecha de nacimiento, link vencido y revocado, BOLA del link contra otra clínica; e2e del paciente en el celular                                                                                         |
+
+**Verificación de la fase 2:** en producción, la dentista manda el link por
+WhatsApp, el paciente lo abre en un teléfono real, verifica su fecha de
+nacimiento, ve su boca en 3D y el total coincide con el presupuesto.
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.

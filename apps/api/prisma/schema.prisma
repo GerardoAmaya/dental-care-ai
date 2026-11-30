@@ -59,6 +59,7 @@ model User {
   refreshTokens RefreshToken[]
   visits        Visit[]
   findingEvents FindingEvent[]
+  shareLinks    ShareLink[]
 
   @@index([clinicId])
   @@map("user")
@@ -96,6 +97,7 @@ model Patient {
   clinic        Clinic         @relation(fields: [clinicId], references: [id])
   visits        Visit[]
   findingStates FindingState[]
+  shareLinks    ShareLink[]
 
   @@unique([id, clinicId], map: "patient_id_clinic_key")
   @@index([clinicId])
@@ -203,4 +205,26 @@ model Price {
 
   @@id([clinicId, treatment])
   @@map("price")
+}
+
+// Link del paciente (fase 2). Solo el hash del token; el token se muestra una
+// vez al crearlo. RLS y el acceso público sin sesión: migración share_links.
+model ShareLink {
+  id             String    @id @default(uuid()) @db.Uuid
+  clinicId       String    @map("clinic_id") @db.Uuid
+  patientId      String    @map("patient_id") @db.Uuid
+  tokenHash      String    @unique @map("token_hash")
+  createdById    String    @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(3)
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastOpenedAt   DateTime? @map("last_opened_at") @db.Timestamptz(3)
+
+  patient   Patient @relation(fields: [patientId, clinicId], references: [id, clinicId], map: "share_link_patient_fkey", onDelete: NoAction, onUpdate: NoAction)
+  createdBy User    @relation(fields: [createdById], references: [id], map: "share_link_created_by_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([patientId])
+  @@map("share_link")
 }

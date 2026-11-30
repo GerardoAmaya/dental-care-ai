@@ -38,6 +38,8 @@ const envSchema = z
     // Ruta de la cookie del refresh token: solo viaja al refrescar o salir.
     // Vista desde el navegador, la API está detrás de /api en la web.
     REFRESH_COOKIE_PATH: z.string().startsWith('/').default('/api/v1/auth'),
+    // Ruta de la cookie del paciente con su link: solo viaja a las rutas públicas.
+    PATIENT_COOKIE_PATH: z.string().startsWith('/').default('/api/v1/public'),
     // Demo de un clic (datos ficticios, prisma/seed.ts). Falla cerrado: en
     // producción solo se activa si se pide explícitamente (Terraform lo hace).
     DEMO_ENABLED: z.enum(['true', 'false']).optional(),
@@ -78,6 +80,7 @@ const envSchema = z
         jwtSecret: env.JWT_SECRET,
         cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',
         refreshCookiePath: env.REFRESH_COOKIE_PATH,
+        patientCookiePath: env.PATIENT_COOKIE_PATH,
         demoEnabled: env.DEMO_ENABLED ? env.DEMO_ENABLED === 'true' : env.NODE_ENV !== 'production',
         proxySharedSecret: env.PROXY_SHARED_SECRET ?? null,
         demoEmail: env.DEMO_USER_EMAIL.toLowerCase(),

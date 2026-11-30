@@ -16,6 +16,20 @@ export type ClinicTx = Prisma.TransactionClient;
 export class ClinicDb {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Acceso del paciente con su link: la transacción solo ve la fila de
+  // share_link cuyo hash coincide (política share_link_access). Quien la usa
+  // fija después app.clinic_id con setClinic para leer el resto.
+  runForShareToken<T>(tokenHash: string, work: (tx: ClinicTx) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.share_token_hash', ${tokenHash}, true)`;
+      return work(tx);
+    });
+  }
+
+  static async setClinic(tx: ClinicTx, clinicId: string): Promise<void> {
+    await tx.$executeRaw`SELECT set_config('app.clinic_id', ${clinicId}, true)`;
+  }
+
   run<T>(scope: ClinicScope, work: (tx: ClinicTx) => Promise<T>): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('app.clinic_id', ${scope.clinicId}, true)`;

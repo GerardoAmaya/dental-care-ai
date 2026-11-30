@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
 import { ClinicalModule } from './clinical/clinical.module.js';
+import { ShareModule } from './share/share.module.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
 import { RateLimitGuard } from './common/rate-limit.js';
 import { RequestGuard } from './common/request.guard.js';
@@ -15,7 +16,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 // corren en orden: primero el límite de peticiones (barato), luego origen,
 // sesión y rol.
 @Module({
-  imports: [ConfigModule, PrismaModule, AuthModule, HealthModule, PatientsModule, ClinicalModule],
+  imports: [ConfigModule, PrismaModule, AuthModule, HealthModule, PatientsModule, ClinicalModule, ShareModule],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
     { provide: APP_GUARD, useClass: RateLimitGuard },
