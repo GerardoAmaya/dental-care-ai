@@ -3,7 +3,7 @@
 import { patientSummarySchema, type PatientSummary } from '@dental/shared';
 import { Button, buttonClass, Icon } from '@dental/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useState, ViewTransition } from 'react';
+import { type ReactNode, useEffect, useState, ViewTransition } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { ageOn, cachedPatient } from '@/lib/patients-cache';
@@ -19,7 +19,6 @@ type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { k
 export function PatientRecord({ id }: { id: string }) {
   const t = useTranslations('Patient');
   const a = useTranslations('App');
-  const format = useFormatter();
   const router = useRouter();
   const [state, setState] = useState<State>(() => {
     const cached = cachedPatient(id);
@@ -62,6 +61,7 @@ export function PatientRecord({ id }: { id: string }) {
     return (
       <div className={styles.page}>
         {back}
+        <h1 className={styles.recordName}>{t('title')}</h1>
         <div className={styles.state} role="alert">
           <p>{state.kind === 'missing' ? t('notFound') : t('error')}</p>
           {state.kind === 'error' ? (
@@ -80,6 +80,22 @@ export function PatientRecord({ id }: { id: string }) {
   }
 
   const { patient } = state;
+  return <RecordView patient={patient} back={back} />;
+}
+
+// Vista del expediente. El título de la pestaña lleva el nombre del paciente,
+// así se distinguen varias pestañas y el anunciador de rutas no queda viejo.
+function RecordView({ patient, back }: { patient: PatientSummary; back: ReactNode }) {
+  const t = useTranslations('Patient');
+  const a = useTranslations('App');
+  const format = useFormatter();
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${patient.fullName} · Dental Care AI`;
+    return () => {
+      document.title = previous;
+    };
+  }, [patient.fullName]);
   const born = format.dateTime(new Date(`${patient.birthDate}T00:00:00Z`), { dateStyle: 'long', timeZone: 'UTC' });
   return (
     <div className={styles.page}>

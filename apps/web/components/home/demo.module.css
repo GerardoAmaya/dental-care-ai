@@ -78,8 +78,7 @@
   color: var(--color-text-muted);
 }
 
-/* Dictado: lo que la dentista dijo, en el orden en que lo dijo. La altura
-   queda reservada para que el panel no salte mientras se llena. */
+/* Dictado: lo que la dentista dijo, en el orden en que lo dijo. */
 .dictation {
   margin: 0;
   padding: 0;
@@ -89,7 +88,6 @@
   gap: var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  min-height: 11.5rem;
 }
 
 .dictation li {
@@ -112,12 +110,6 @@
 
 .dotDone {
   background: var(--color-odontogram-done);
-}
-
-.planBox {
-  display: grid;
-  align-content: start;
-  min-height: 11.5rem;
 }
 
 .plan {
@@ -154,13 +146,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
-}
-
-.empty {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  padding: var(--space-2) 0;
 }
 
 .line {
@@ -210,4 +195,15 @@
   .line {
     animation: none;
   }
+}
+
+/* Filas que todavía no se dictan: ocupan su lugar pero no se ven. */
+.hidden {
+  visibility: hidden;
+}
+
+/* "Ver de nuevo" mientras la consulta se arma: visible pero en espera. */
+.waiting {
+  opacity: 0.55;
+  cursor: default;
 }

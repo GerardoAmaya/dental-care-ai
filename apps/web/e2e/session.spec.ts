@@ -100,3 +100,21 @@ test('con movimiento reducido la consulta aparece completa de inmediato', async 
   await page.goto('/es');
   await expect(page.getByText('$1,540')).toBeVisible({ timeout: 1_500 });
 });
+
+test('repetir la consulta con el teclado no pierde el foco', async ({ page }) => {
+  await page.goto('/es');
+  const replay = page.getByRole('button', { name: 'Ver de nuevo' });
+  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 10_000 });
+  await replay.focus();
+  await page.keyboard.press('Enter');
+  await expect(replay).toBeFocused();
+  await expect(replay).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('el buscador anuncia cuántos pacientes coinciden', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByLabel('Buscar paciente').fill('a');
+  await expect(page.getByRole('status')).toHaveText(/^\d+ de 8$/);
+});

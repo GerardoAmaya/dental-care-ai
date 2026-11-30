@@ -46,6 +46,7 @@ function Home() {
             </li>
           ))}
         </ol>
+        <p className={styles.roadmap}>{t('roadmap')}</p>
       </section>
     </>
   );

@@ -47,7 +47,7 @@ export function DemoButton({
         {t('demo')}
       </Button>
       {onError ? null : (
-        <p className={styles.inlineError} role="alert" aria-live="polite">
+        <p className={styles.inlineError} role="alert">
           {error}
         </p>
       )}

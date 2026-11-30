@@ -3,6 +3,7 @@
 import { buttonClass } from '@dental/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
+import styles from './site.module.css';
 
 // Cambia al otro idioma en la misma página.
 export function LocaleSwitcher() {
@@ -19,7 +20,10 @@ export function LocaleSwitcher() {
       hrefLang={other}
       lang={other}
     >
-      {t('switchTo')}
+      <span className={styles.labelLong}>{t('switchTo')}</span>
+      <span className={styles.labelShort} aria-hidden="true">
+        {t('switchToShort')}
+      </span>
     </Link>
   );
 }
@@ -30,8 +34,18 @@ export function LocaleSwitcherFallback() {
   const locale = useLocale();
   const other = locale === 'es' ? 'en' : 'es';
   return (
-    <Link href="/" locale={other} className={buttonClass({ variant: 'secondary' })} hrefLang={other} lang={other}>
-      {t('switchTo')}
+    <Link
+      href="/"
+      locale={other}
+      className={buttonClass({ variant: 'secondary' })}
+      hrefLang={other}
+      lang={other}
+      aria-label={t('switchTo')}
+    >
+      <span className={styles.labelLong}>{t('switchTo')}</span>
+      <span className={styles.labelShort} aria-hidden="true">
+        {t('switchToShort')}
+      </span>
     </Link>
   );
 }

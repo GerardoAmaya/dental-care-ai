@@ -265,6 +265,29 @@ desplegada, se entra con el usuario de demo, se cambia idioma y tema; el CI
 está en verde con el test de BOLA corriendo; `terraform apply` levanta el
 entorno desde cero.
 
+### Fase 1 en detalle (propuesta)
+
+Empieza cuando la fase 0 quede verificada en un teléfono real.
+
+**Objetivo:** la dentista registra hallazgos en un odontograma 2D, el sistema
+arma el plan con los precios de su clínica y muestra el presupuesto. Todo sobre
+eventos inmutables (ADR 0002).
+
+| Bloque             | Contenido                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modelo de datos    | `Visit`; `FindingEvent` solo de alta (agregar, cambiar, quitar), con autor, visita y momento; proyección del estado actual por pieza y superficie, actualizada en la misma transacción; catálogo `Treatment` y `PriceList` por clínica; `TreatmentPlan` versionado y `PlanItem` con el precio copiado al momento de proponer. Cada tabla con RLS forzado, sus `GRANT` y sin DELETE |
+| Dominio compartido | Función pura que pliega eventos en estado, en `packages/shared`, con pruebas exhaustivas: combinaciones válidas de condición y alcance, transiciones de estado, deshacer como evento inverso                                                                                                                                                                                       |
+| API                | Crear paciente y visita; registrar hallazgos en lote con llave de idempotencia; odontograma de una visita cualquiera; lista de precios (solo dueño); planes y presupuesto. Primer test de rol real: la asistente registra hallazgos pero no cambia precios                                                                                                                         |
+| Odontograma 2D     | `packages/odontogram` (se mueve desde la web): clic por superficie, atajos C, R, S, E, O, X, A, I, flechas entre piezas, deshacer; usable solo con teclado y en celular                                                                                                                                                                                                            |
+| Plan y presupuesto | Pantalla del plan con totales (`formatMoney`), lista de precios editable para el dueño                                                                                                                                                                                                                                                                                             |
+| Pruebas            | Plegado de eventos; BOLA en las tablas nuevas; eventos sin UPDATE ni DELETE; registrar hallazgos solo con teclado en Playwright; el total del presupuesto coincide con la lista de precios                                                                                                                                                                                         |
+| ADRs               | 0012 esquema de eventos y actualización de la proyección; 0013 dinero en centavos enteros y precio copiado en cada ítem del plan                                                                                                                                                                                                                                                   |
+
+**Verificación de la fase 1:** en producción, la dentista registra cinco
+hallazgos con el teclado en escritorio y con el dedo en un teléfono, deshace
+uno, y el presupuesto coincide con la lista de precios de su clínica; la
+historia del paciente muestra cada evento con su autor.
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.

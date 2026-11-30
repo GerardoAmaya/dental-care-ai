@@ -7,13 +7,13 @@
 
 .surface {
   fill: var(--color-background);
-  stroke: color-mix(in srgb, var(--color-text) 28%, var(--color-border));
-  stroke-width: 0.9;
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
 }
 
 .number {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   fill: var(--color-text-muted);
   text-anchor: middle;
   font-variant-numeric: tabular-nums;

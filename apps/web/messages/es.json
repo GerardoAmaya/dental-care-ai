@@ -13,14 +13,15 @@
     "themeToDark": "Cambiar a tema oscuro",
     "themeToLight": "Cambiar a tema claro",
     "language": "Idioma",
-    "switchTo": "English"
+    "switchTo": "English",
+    "switchToShort": "EN"
   },
   "Home": {
     "title": "La consulta termina en un plan que el paciente entiende, firma y paga.",
     "lead": "La dentista dicta lo que ve, el odontograma se llena y el presupuesto se arma solo. El paciente recibe su plan en el celular, con cada tratamiento explicado y su precio.",
     "ctaDemo": "Probar la demo",
-    "ctaSignIn": "Entrar con correo",
-    "demoNote": "Entras a una clínica ficticia. Hoy la demo muestra el acceso por clínica y la lista de pacientes; el odontograma, los planes y los pagos llegan en las próximas fases.",
+    "ctaSignIn": "Entrar con tu cuenta",
+    "demoNote": "Entras a una clínica ficticia, con datos inventados.",
     "stepsTitle": "De la consulta al pago",
     "steps": {
       "dictate": {
@@ -29,29 +30,30 @@
       },
       "explain": {
         "title": "Explicar",
-        "body": "El paciente recibe un link con su boca, cada tratamiento en palabras simples y lo que cuesta."
+        "body": "El paciente recibe un link con su odontograma, cada tratamiento en palabras simples y lo que cuesta."
       },
       "sign": {
         "title": "Firmar y pagar",
-        "body": "Acepta por etapas, firma el consentimiento en su celular y paga la primera."
+        "body": "Acepta por etapas, firma el consentimiento en su celular y paga la primera etapa."
       }
     },
     "demo": {
       "patient": "Paciente de ejemplo",
-      "visit": "Consulta del 30 nov 2026",
+      "visit": "Consulta del {date}",
       "chartLabel": "Odontograma de ejemplo con caries en 16 oclusal y 24 mesial, resina existente en 21, endodoncia y corona planeadas en 36, y un implante planeado en 46, que falta.",
       "dictation": "Dictado",
       "plan": "Presupuesto",
-      "planEmpty": "Aparece con el primer tratamiento.",
       "planItem": "{treatment} en {tooth}",
       "lineSurface": "{tooth} {surface}: {condition}{status}",
       "lineTooth": "{tooth}: {condition}{status}",
       "total": "Total",
       "caption": "Datos inventados. Así se ve una consulta cuando la dentista dicta.",
-      "replay": "Ver de nuevo"
+      "replay": "Ver de nuevo",
+      "chartLabelFilling": "Odontograma de ejemplo mientras la dentista dicta los hallazgos."
     },
     "status": "Fase 0: fundaciones en construcción.",
-    "cta": "Entrar"
+    "cta": "Entrar",
+    "roadmap": "Hoy la demo muestra el acceso por clínica, los pacientes y su expediente. El odontograma interactivo, los planes y los pagos llegan en las próximas fases."
   },
   "NotFound": {
     "title": "Esta página no existe",
@@ -94,7 +96,8 @@
     "searchPlaceholder": "Nombre o apellido",
     "noMatches": "Ningún paciente coincide con “{query}”.",
     "age": "{years, plural, one {# año} other {# años}}",
-    "openPatient": "Abrir el expediente de {name}"
+    "openPatient": "Abrir el expediente de {name}",
+    "results": "{shown} de {total}"
   },
   "Odontogram": {
     "surfaces": {

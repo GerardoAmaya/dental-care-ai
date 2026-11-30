@@ -41,6 +41,8 @@ const PAIRS: [string, string, number][] = [
   ['color-brand', 'color-background', 4.5],
   ['color-danger', 'color-background', 4.5],
   ['color-focus', 'color-background', 3],
+  ['color-border-strong', 'color-background', 3],
+  ['color-border-strong', 'color-surface', 3],
   ['color-odontogram-pending', 'color-background', 4.5],
   ['color-odontogram-done', 'color-background', 4.5],
 ];

@@ -132,6 +132,10 @@ export function ClinicHome() {
             </div>
           ) : null}
 
+          <p className={styles.results} role="status">
+            {deferredQuery.trim() ? t('results', { shown: visible.length, total: patients.items.length }) : ''}
+          </p>
+
           {patients.items.length === 0 ? (
             <p className={styles.state}>{t('empty')}</p>
           ) : visible.length === 0 ? (
@@ -155,7 +159,7 @@ export function ClinicHome() {
                     </ViewTransition>
                     <span className={styles.meta}>
                       <span className={styles.metaAge}>{t('age', { years: ageOn(patient.birthDate) })}</span>
-                      <span>
+                      <span className={styles.metaDate}>
                         {format.dateTime(new Date(`${patient.birthDate}T00:00:00Z`), {
                           dateStyle: 'medium',
                           timeZone: 'UTC',

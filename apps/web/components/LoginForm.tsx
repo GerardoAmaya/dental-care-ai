@@ -14,6 +14,7 @@ export function LoginForm() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [badCredentials, setBadCredentials] = useState(false);
 
   function messageFor(caught: unknown): string {
     if (caught instanceof ApiRequestError) {
@@ -30,15 +31,20 @@ export function LoginForm() {
     const parsed = loginRequestSchema.safeParse({ email: data.get('email'), password: data.get('password') });
     if (!parsed.success) {
       setError(t('errors.invalidRequest'));
+      setBadCredentials(true);
       return;
     }
     setBusy(true);
     setError(null);
+    setBadCredentials(false);
     try {
       await apiFetch('/auth/login', sessionUserSchema, { method: 'POST', body: JSON.stringify(parsed.data) });
       router.push('/app');
     } catch (caught) {
       setError(messageFor(caught));
+      setBadCredentials(
+        caught instanceof ApiRequestError && (caught.code === 'unauthorized' || caught.code === 'invalid_request'),
+      );
       setBusy(false);
     }
   }
@@ -50,7 +56,13 @@ export function LoginForm() {
           {t('demoTitle')}
         </h2>
         <p className={styles.hint}>{t('demoHint')}</p>
-        <DemoButton size="regular" onError={(caught) => setError(messageFor(caught))} />
+        <DemoButton
+          size="regular"
+          onError={(caught) => {
+            setBadCredentials(false);
+            setError(messageFor(caught));
+          }}
+        />
       </section>
 
       <section className={styles.account} aria-labelledby="account-heading">
@@ -64,7 +76,8 @@ export function LoginForm() {
             type="email"
             autoComplete="username"
             required
-            aria-invalid={error ? true : undefined}
+            aria-invalid={badCredentials || undefined}
+            aria-describedby={error ? 'login-error' : undefined}
           />
           <Field
             label={t('password')}
@@ -72,9 +85,10 @@ export function LoginForm() {
             type="password"
             autoComplete="current-password"
             required
-            aria-invalid={error ? true : undefined}
+            aria-invalid={badCredentials || undefined}
+            aria-describedby={error ? 'login-error' : undefined}
           />
-          <p className={styles.error} role="alert" aria-live="polite">
+          <p id="login-error" className={styles.error} role="alert">
             {error}
           </p>
           <Button type="submit" variant="secondary" busy={busy}>

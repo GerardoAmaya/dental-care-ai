@@ -35,6 +35,9 @@ h3 {
 
 .skip-link {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
   left: var(--space-4);
   top: var(--space-4);
   padding: var(--space-2) var(--space-4);

@@ -75,6 +75,7 @@
   --color-background: #fbfcfb;
   --color-surface: #eef3f0;
   --color-border: #d3ddd8;
+  --color-border-strong: #7b8a84;
   --color-text: #142320;
   --color-text-muted: #4c5d57;
   --color-brand: #1f6f55;
@@ -92,6 +93,7 @@
   --color-background: #0e1513;
   --color-surface: #16201d;
   --color-border: #2a3732;
+  --color-border-strong: #62736c;
   --color-text: #e6eeea;
   --color-text-muted: #9fb0a9;
   --color-brand: #5cc59d;

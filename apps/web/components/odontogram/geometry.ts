@@ -4,10 +4,10 @@ import { isUpper, quadrantOf, type Surface } from '@dental/shared';
 // - wide: dos filas de 16 piezas (arcada superior 18 a 28, inferior 48 a 38).
 // - compact: cuatro filas de 8, una por cuadrante, para pantallas angostas.
 export const CELL = 34;
-export const GAP = 5;
+export const GAP = 4;
 export const INNER = 13;
-const MIDLINE = 14;
-const LABEL = 16;
+const MIDLINE = 10;
+const LABEL = 17;
 const ARCH_GAP = 26;
 const ROW_GAP = 10;
 

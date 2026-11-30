@@ -13,14 +13,15 @@
     "themeToDark": "Switch to dark theme",
     "themeToLight": "Switch to light theme",
     "language": "Language",
-    "switchTo": "Español"
+    "switchTo": "Español",
+    "switchToShort": "ES"
   },
   "Home": {
     "title": "The consultation ends in a plan the patient understands, signs and pays for.",
     "lead": "The dentist dictates what she sees, the odontogram fills in and the quote builds itself. The patient gets the plan on their phone, with every treatment explained and priced.",
     "ctaDemo": "Try the demo",
-    "ctaSignIn": "Sign in with email",
-    "demoNote": "You enter a fictitious clinic. Today the demo shows clinic sign-in and the patient list; the odontogram, plans and payments arrive in the next phases.",
+    "ctaSignIn": "Sign in with your account",
+    "demoNote": "You enter a fictitious clinic with made-up data.",
     "stepsTitle": "From consultation to payment",
     "steps": {
       "dictate": {
@@ -29,29 +30,30 @@
       },
       "explain": {
         "title": "Explain",
-        "body": "The patient gets a link with their mouth, each treatment in plain words and what it costs."
+        "body": "The patient gets a link to their odontogram, each treatment in plain words and what it costs."
       },
       "sign": {
         "title": "Sign and pay",
-        "body": "They accept stage by stage, sign the consent on their phone and pay the first one."
+        "body": "They accept stage by stage, sign the consent on their phone and pay for the first stage."
       }
     },
     "demo": {
       "patient": "Example patient",
-      "visit": "Visit on Nov 30, 2026",
+      "visit": "Visit on {date}",
       "chartLabel": "Example odontogram with caries on 16 occlusal and 24 mesial, an existing filling on 21, a planned root canal and crown on 36, and a planned implant on missing 46.",
       "dictation": "Dictation",
       "plan": "Quote",
-      "planEmpty": "Appears with the first treatment.",
       "planItem": "{treatment} on {tooth}",
       "lineSurface": "{tooth} {surface}: {condition}{status}",
       "lineTooth": "{tooth}: {condition}{status}",
       "total": "Total",
       "caption": "Made-up data. This is a consultation as the dentist dictates it.",
-      "replay": "Play again"
+      "replay": "Play again",
+      "chartLabelFilling": "Example odontogram while the dentist dictates the findings."
     },
     "status": "Phase 0: foundations under construction.",
-    "cta": "Sign in"
+    "cta": "Sign in",
+    "roadmap": "Today the demo shows clinic sign-in, patients and their records. The interactive odontogram, plans and payments arrive in the next phases."
   },
   "NotFound": {
     "title": "This page does not exist",
@@ -94,7 +96,8 @@
     "searchPlaceholder": "First or last name",
     "noMatches": "No patient matches “{query}”.",
     "age": "{years, plural, one {# year old} other {# years old}}",
-    "openPatient": "Open {name}’s record"
+    "openPatient": "Open {name}’s record",
+    "results": "{shown} of {total}"
   },
   "Odontogram": {
     "surfaces": {

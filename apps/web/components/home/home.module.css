@@ -66,6 +66,7 @@
 
 .step {
   display: grid;
+  align-content: start;
   grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-4);
   counter-increment: step;
@@ -94,9 +95,16 @@
   max-width: 32ch;
 }
 
+.roadmap {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
 @media (min-width: 64rem) {
   .hero {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    grid-template-columns: minmax(0, 10fr) minmax(0, 14fr);
     gap: var(--space-12);
   }
 

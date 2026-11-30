@@ -3,7 +3,19 @@
 .page {
   display: grid;
   gap: var(--space-8);
+  align-items: start;
+}
+
+.panelColumn {
+  width: 100%;
   max-width: 28rem;
+}
+
+@media (min-width: 56rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+    gap: var(--space-16);
+  }
 }
 
 .panel {

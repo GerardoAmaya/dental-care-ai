@@ -26,7 +26,9 @@ function Login() {
         <h1 className={site.title}>{t('title')}</h1>
         <p className={site.lead}>{t('lead')}</p>
       </div>
-      <LoginForm />
+      <div className={styles.panelColumn}>
+        <LoginForm />
+      </div>
     </div>
   );
 }

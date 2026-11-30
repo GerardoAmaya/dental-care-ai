@@ -2,6 +2,9 @@
 .page {
   display: grid;
   gap: var(--space-8);
+}
+
+.page > :not(.top) {
   max-width: 44rem;
 }
 
@@ -31,6 +34,16 @@
 .who {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
+}
+
+.results {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.results:empty {
+  display: none;
 }
 
 .listHeader {
@@ -99,8 +112,11 @@
 }
 
 .metaAge {
-  display: none;
   color: var(--color-text);
+}
+
+.metaDate {
+  display: none;
 }
 
 .chevron {
@@ -182,7 +198,7 @@
 }
 
 @media (min-width: 30rem) {
-  .metaAge {
+  .metaDate {
     display: inline;
   }
 }
