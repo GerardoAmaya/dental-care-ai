@@ -32,9 +32,11 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "NODE_ENV"
         value = "production"
       }
+      # Cloud Run publica la web en dos direcciones: la determinista (número de
+      # proyecto) y la del hash. Las dos son orígenes válidos para el login.
       env {
         name  = "WEB_ORIGIN"
-        value = local.web_url
+        value = "${local.web_url},${google_cloud_run_v2_service.web.uri}"
       }
       # Un salto: el balanceador de Cloud Run agrega la IP real al final de
       # X-Forwarded-For (llamadas directas a la API).
