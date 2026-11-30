@@ -21,3 +21,6 @@ allowBuilds:
 # @prisma/config, que fija 3.20.0; 3.22.4 es un cambio menor con el parche.
 overrides:
   effect: 3.22.4
+  # pdfkit (vía @signpdf/placeholder-plain) trae crypto-js 4.1 (GHSA-xwcq-pm8m-c4vf).
+  # La app no usa ese camino (cifrado de pdfkit); igual se fuerza la versión corregida.
+  crypto-js: 4.2.0
