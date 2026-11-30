@@ -132,7 +132,12 @@ jobs:
         run: |
           if [ "${{ matrix.app }}" = "api" ]; then
             # Sin base: la API arranca igual y /health dice "degraded".
-            docker run -d --name app -p 8080:8080 -e JWT_SECRET="$(openssl rand -hex 32)" -e DATABASE_URL=postgresql://x:y@127.0.0.1:1/z dental-api:ci
+            # Certificado desechable: en producción el del sello es obligatorio.
+            openssl req -x509 -newkey rsa:2048 -nodes -subj "/CN=ci" -days 1 -keyout ci.key -out ci.crt 2>/dev/null
+            openssl pkcs12 -export -inkey ci.key -in ci.crt -passout pass:ci -out ci.p12
+            docker run -d --name app -p 8080:8080 -e JWT_SECRET="$(openssl rand -hex 32)" \
+              -e DATABASE_URL=postgresql://x:y@127.0.0.1:1/z \
+              -e CLINIC_CERT_P12="$(base64 -w0 ci.p12)" -e CLINIC_CERT_PASSWORD=ci dental-api:ci
             PATH_TO_CHECK=/health
           else
             docker run -d --name app -p 8080:8080 dental-web:ci

@@ -70,3 +70,17 @@ variable "clinic_cert_password" {
   type        = string
   sensitive   = true
 }
+
+variable "stripe_secret_key" {
+  description = "Llave secreta de Stripe en modo prueba (sk_test_). Vacía: cobro en línea apagado."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "stripe_webhook_secret" {
+  description = "Secreto del webhook de Stripe (whsec_), del endpoint creado con stripe:webhook."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

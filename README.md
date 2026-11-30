@@ -7,7 +7,8 @@ patient understands, signs and pays for from their phone.
 > fictitious. Interface in Spanish and English.
 
 **Live demo:** https://web-548809583346.us-east1.run.app (tap "Probar la demo";
-all data is fictitious).
+all data is fictitious). Payments run in Stripe test mode: pay with card
+`4242 4242 4242 4242`, any future date and any CVC.
 
 **Status:** phases 0 to 3 deployed on Cloud Run with Neon: foundations,
 clinical core (events, 2D chart, quotes), 3D viewer with the secure patient

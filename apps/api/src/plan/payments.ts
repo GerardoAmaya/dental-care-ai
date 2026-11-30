@@ -28,6 +28,9 @@ export interface PaymentProvider {
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   // Cierra un intento abierto para que no quede una segunda forma de pagar.
   expire(ref: string): Promise<void>;
+  // Estado del intento consultado al proveedor: respaldo del webhook cuando el
+  // paciente vuelve de pagar (el webhook puede tardar o, en local, no llegar).
+  status(ref: string): Promise<'paid' | 'open' | 'expired'>;
   // Verifica la firma y traduce el evento. Lanza InvalidWebhookError si la
   // firma no es válida.
   parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome>;
@@ -85,6 +88,12 @@ export class StripeProvider implements PaymentProvider {
     }
   }
 
+  async status(ref: string): Promise<'paid' | 'open' | 'expired'> {
+    const session = await this.stripe.checkout.sessions.retrieve(ref);
+    if (session.payment_status === 'paid') return 'paid';
+    return session.status === 'expired' ? 'expired' : 'open';
+  }
+
   async parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome> {
     if (!signature) throw new InvalidWebhookError();
     let event: Stripe.Event;
@@ -114,6 +123,10 @@ export class FakeProvider implements PaymentProvider {
   }
 
   async expire(): Promise<void> {}
+
+  async status(): Promise<'paid'> {
+    return 'paid';
+  }
 
   async parseWebhook(): Promise<WebhookOutcome> {
     throw new InvalidWebhookError();

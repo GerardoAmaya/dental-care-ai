@@ -194,7 +194,8 @@ export class PlanService {
 
   // --- Paciente ------------------------------------------------------------
 
-  patientPlan(claims: PatientViewClaims): Promise<PatientPlan> {
+  async patientPlan(claims: PatientViewClaims): Promise<PatientPlan> {
+    await this.reconcile(claims);
     return this.asPatient(claims, async (tx, session) => {
       const findings = await this.charts.findings(tx, session, claims.patientId);
       const rows = await this.stageRows(tx, claims.clinicId, claims.patientId);
@@ -328,6 +329,44 @@ export class PlanService {
       if (result.paid) await this.markPaid(tx, prepared.payment.id);
     });
     return { url: result.url };
+  }
+
+  // Respaldo del webhook: los intentos abiertos de las últimas dos horas se
+  // consultan al proveedor. La consulta va fuera de la transacción; el cambio
+  // de estado, dentro, y es idempotente igual que con el webhook.
+  private async reconcile(claims: PatientViewClaims): Promise<void> {
+    const provider = this.payments;
+    if (!provider) return;
+    const pending = await this.asPatient(claims, (tx) =>
+      tx.payment.findMany({
+        where: {
+          clinicId: claims.clinicId,
+          patientId: claims.patientId,
+          status: 'pending',
+          providerRef: { not: null },
+          createdAt: { gte: new Date(Date.now() - 2 * 3600_000) },
+        },
+        take: 5,
+      }),
+    );
+    for (const payment of pending) {
+      let status: 'paid' | 'open' | 'expired';
+      try {
+        status = await provider.status(payment.providerRef!);
+      } catch {
+        // El proveedor no respondió: queda el webhook.
+        continue;
+      }
+      if (status === 'open') continue;
+      await this.asPatient(claims, async (tx) => {
+        if (status === 'paid') await this.markPaid(tx, payment.id);
+        else
+          await tx.payment.updateMany({
+            where: { id: payment.id, status: 'pending' },
+            data: { status: 'expired', updatedAt: new Date() },
+          });
+      });
+    }
   }
 
   // --- Webhook del proveedor -----------------------------------------------

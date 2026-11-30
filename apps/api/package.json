@@ -19,7 +19,8 @@
     "test:e2e": "prisma generate && vitest run --config vitest.config.e2e.ts",
     "test:db:prepare": "prisma generate && tsx test/support/prepare-cli.ts",
     "eval:dictation": "tsx scripts/eval-dictation.ts",
-    "cert:clinic": "tsx scripts/make-clinic-cert.ts"
+    "cert:clinic": "tsx scripts/make-clinic-cert.ts",
+    "stripe:webhook": "tsx scripts/stripe-webhook.ts"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",

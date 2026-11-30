@@ -357,9 +357,9 @@ cada etapa en la ficha sin recargar (ADR 0008, 0010 y 0016).
 **Estado:** etapas con foto del precio, consentimiento firmado en el celular y
 sellado con PAdES (huella SHA-256, verificada en las pruebas con un byte
 alterado), pago idempotente con webhook verificado y estado que se actualiza
-solo en la ficha: hechos, con pruebas. En producción el cobro en línea está
-apagado hasta tener llaves de prueba de Stripe; la etapa firmada dice que se
-paga en la clínica.
+solo en la ficha: hechos, con pruebas. Stripe en modo prueba activo en
+producción, con webhook registrado y, al volver de pagar, consulta directa a
+Stripe como respaldo del webhook.
 
 **Verificación de la fase 4:** en un teléfono real, la paciente firma la
 primera etapa, abre el PDF y la paga con la tarjeta de prueba 4242; la ficha

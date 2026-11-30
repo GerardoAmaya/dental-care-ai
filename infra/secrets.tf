@@ -100,3 +100,32 @@ resource "google_secret_manager_secret_iam_member" "anthropic_reads" {
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.api.email}"
 }
+
+# Stripe en modo prueba (docs/adr/0010), opcional: sin llaves, la etapa
+# firmada se paga en la clínica. Solo la API las lee.
+locals {
+  stripe_enabled = nonsensitive(var.stripe_secret_key != "" && var.stripe_webhook_secret != "")
+  stripe_secrets = local.stripe_enabled ? toset(["stripe-secret-key", "stripe-webhook-secret"]) : toset([])
+}
+
+resource "google_secret_manager_secret" "stripe" {
+  for_each  = local.stripe_secrets
+  secret_id = each.key
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_secret_manager_secret_version" "stripe" {
+  for_each    = local.stripe_secrets
+  secret      = google_secret_manager_secret.stripe[each.key].id
+  secret_data = each.key == "stripe-secret-key" ? var.stripe_secret_key : var.stripe_webhook_secret
+}
+
+resource "google_secret_manager_secret_iam_member" "stripe_reads" {
+  for_each  = local.stripe_secrets
+  secret_id = google_secret_manager_secret.stripe[each.key].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.api.email}"
+}
