@@ -5,7 +5,7 @@ import type { MouthView } from '@dental/odontogram/three';
 import type { Finding } from '@dental/shared';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useState, useSyncExternalStore } from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 import styles from './mouth.module.css';
 
 // three.js solo se descarga cuando esta vista se monta.
@@ -36,19 +36,22 @@ export function MouthViewer({
   findings,
   title,
   chartLabel,
+  focusTooth = null,
 }: {
   findings: readonly Finding[];
   title: string;
   chartLabel: string;
+  focusTooth?: number | null;
 }) {
   const t = useTranslations('Mouth');
+  const titleId = useId();
   const [view, setView] = useState<MouthView>('clinical');
   const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => null);
 
   return (
-    <section className={styles.panel} aria-labelledby="mouth-title">
+    <section className={styles.panel} aria-labelledby={titleId}>
       <div className={styles.head}>
-        <h2 id="mouth-title" className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
         {webgl ? (
@@ -58,7 +61,7 @@ export function MouthViewer({
               <label key={value} className={styles.option}>
                 <input
                   type="radio"
-                  name="mouth-view"
+                  name={`mouth-view-${titleId}`}
                   value={value}
                   checked={view === value}
                   onChange={() => setView(value)}
@@ -81,7 +84,12 @@ export function MouthViewer({
       {webgl ? (
         <>
           <div className={styles.stage}>
-            <Mouth3D findings={findings} view={view} label={t('label', { view: t(`view.${view}`) })} />
+            <Mouth3D
+              findings={findings}
+              view={view}
+              focusTooth={focusTooth}
+              label={t('label', { view: t(`view.${view}`) })}
+            />
           </div>
           <p className={styles.hint}>{t('hint')}</p>
         </>

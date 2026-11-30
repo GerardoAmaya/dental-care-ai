@@ -27,6 +27,7 @@ import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
 import { MouthViewer } from '../mouth/MouthViewer';
+import { Presentation } from '../mouth/Presentation';
 import styles from './chart.module.css';
 
 type Condition = Finding['condition'];
@@ -75,6 +76,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
   const t = useTranslations('Chart');
   const o = useTranslations('Odontogram');
   const m = useTranslations('Mouth');
+  const pr = useTranslations('Presentation');
   const format = useFormatter();
   const locale = useLocale();
   const router = useRouter();
@@ -85,6 +87,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
   const [announcement, setAnnouncement] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [startingVisit, setStartingVisit] = useState(false);
+  const [presenting, setPresenting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -350,7 +353,22 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           <p id="chart-shortcuts">{t('shortcuts')}</p>
         </details>
 
-        <MouthViewer findings={findings} title={m('staffTitle')} chartLabel={t('editorLabel', { name: patientName })} />
+        {presenting ? (
+          <Presentation items={quote.items} findings={findings} onClose={() => setPresenting(false)} />
+        ) : (
+          <>
+            <MouthViewer
+              findings={findings}
+              title={m('staffTitle')}
+              chartLabel={t('editorLabel', { name: patientName })}
+            />
+            <div>
+              <Button variant="secondary" disabled={quote.items.length === 0} onClick={() => setPresenting(true)}>
+                {pr('startStaff')}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
 
       <aside className={styles.side}>

@@ -7,6 +7,7 @@ import { type FormEvent, useState, useSyncExternalStore } from 'react';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { MouthViewer } from '../mouth/MouthViewer';
+import { Presentation } from '../mouth/Presentation';
 import styles from './patient.module.css';
 
 // El token vive en el fragmento de la URL; se lee en el navegador.
@@ -27,11 +28,13 @@ export function PatientLinkView() {
   const t = useTranslations('PatientLink');
   const o = useTranslations('Odontogram');
   const m = useTranslations('Mouth');
+  const pr = useTranslations('Presentation');
   const locale = useLocale();
   const token = useSyncExternalStore(subscribe, readToken, () => undefined);
   const [view, setView] = useState<PatientView | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [presenting, setPresenting] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -113,7 +116,20 @@ export function PatientLinkView() {
         <h1 className={styles.title}>{t('hello', { name: view.firstName })}</h1>
       </header>
 
-      <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} />
+      {presenting ? (
+        <Presentation items={view.quote.items} findings={view.findings} onClose={() => setPresenting(false)} />
+      ) : (
+        <>
+          <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} />
+          {view.quote.items.length > 0 ? (
+            <div>
+              <Button variant="primary" onClick={() => setPresenting(true)}>
+                {pr('start')}
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
 
       <section aria-labelledby="treatments-title" className={styles.treatments}>
         <h2 id="treatments-title" className={styles.subtitle}>

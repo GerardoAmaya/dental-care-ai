@@ -252,5 +252,16 @@
     "hint": "Drag to rotate; pinch or use the wheel to zoom.",
     "loading": "Loading the 3D view",
     "fallback": "This device cannot show 3D. Here is the odontogram instead."
+  },
+  "Presentation": {
+    "start": "See the plan step by step",
+    "startStaff": "Present to the patient",
+    "close": "Leave the walkthrough",
+    "title": "The plan, step by step",
+    "step": "Step {current} of {total}",
+    "prev": "Previous",
+    "next": "Next",
+    "keys": "You can also use the arrow keys.",
+    "empty": "There are no pending treatments to show."
   }
 }

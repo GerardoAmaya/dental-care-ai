@@ -252,5 +252,16 @@
     "hint": "Arrastra para girarla; pellizca o usa la rueda para acercar.",
     "loading": "Cargando la vista 3D",
     "fallback": "Este dispositivo no muestra 3D. Aquí tienes el odontograma."
+  },
+  "Presentation": {
+    "start": "Ver el plan paso a paso",
+    "startStaff": "Presentar al paciente",
+    "close": "Salir del recorrido",
+    "title": "El plan, paso a paso",
+    "step": "Paso {current} de {total}",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "keys": "También puedes usar las flechas del teclado.",
+    "empty": "No hay tratamientos pendientes que mostrar."
   }
 }

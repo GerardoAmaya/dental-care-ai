@@ -213,6 +213,16 @@ test('la dentista manda el link y la paciente lo abre en otro navegador', async 
   await expect(patient.getByRole('heading', { name: 'Tu boca en 3D' })).toBeVisible();
   await expect(patient.locator('canvas').or(patient.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
   await expect(patient.getByText('Total del plan')).toBeVisible();
+
+  // Modo presentación: paso a paso, con botones y con las flechas.
+  await patient.getByRole('button', { name: 'Ver el plan paso a paso' }).click();
+  await expect(patient.getByText('Paso 1 de 5')).toBeVisible();
+  await patient.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(patient.getByText('Paso 2 de 5')).toBeVisible();
+  await patient.keyboard.press('ArrowRight');
+  await expect(patient.getByText('Paso 3 de 5')).toBeVisible();
+  await patient.keyboard.press('Escape');
+  await expect(patient.getByRole('button', { name: 'Ver el plan paso a paso' })).toBeVisible();
   await patientContext.close();
 });
 

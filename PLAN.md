@@ -310,8 +310,8 @@ vista en el sillón (modo presentación).
 | Pruebas            | Enumeración de links (OWASP API6), fuerza bruta de la fecha de nacimiento, link vencido y revocado, BOLA del link contra otra clínica; e2e del paciente en el celular                                                                                         |
 
 **Estado:** link del paciente (API e interfaz), envío por WhatsApp, vista del
-paciente con su presupuesto y visor 3D con tres vistas y respaldo 2D: hechos,
-con pruebas. Falta el modo presentación.
+paciente con su presupuesto, visor 3D con tres vistas y respaldo 2D, y modo
+presentación: hechos, con pruebas. Falta la verificación en un teléfono real.
 
 **Verificación de la fase 2:** en producción, la dentista manda el link por
 WhatsApp, el paciente lo abre en un teléfono real, verifica su fecha de

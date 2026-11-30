@@ -91,6 +91,10 @@ interface ToothLook {
 }
 
 // Cómo se ve cada pieza según sus hallazgos y la vista.
+function dimUnlessFocused(look: ToothLook, tooth: number, focus: number | null): ToothLook {
+  return focus === null || tooth === focus ? look : { ...look, opacity: Math.min(look.opacity, 0.22) };
+}
+
 function lookFor(
   placement: ToothPlacement,
   findings: readonly Finding[],
@@ -204,7 +208,19 @@ function Tooth({
 
 // Boca completa en 3D a partir de los mismos hallazgos que el 2D. Dibuja solo
 // cuando algo cambia (frameloop "demand"): no gasta batería quieta.
-export function Mouth3D({ findings, view, label }: { findings: readonly Finding[]; view: MouthView; label: string }) {
+// focusTooth (modo presentación): esa pieza se ve normal y las demás se
+// atenúan, para que el paciente ubique el tratamiento del paso actual.
+export function Mouth3D({
+  findings,
+  view,
+  label,
+  focusTooth = null,
+}: {
+  findings: readonly Finding[];
+  view: MouthView;
+  label: string;
+  focusTooth?: number | null;
+}) {
   const palette = useThemePalette();
   const placements = useMemo(() => placeTeeth(), []);
   const oriented = useMemo(
@@ -233,7 +249,7 @@ export function Mouth3D({ findings, view, label }: { findings: readonly Finding[
             key={placement.tooth}
             placement={placement}
             quaternion={quaternion}
-            look={lookFor(placement, shown, view, palette, mirrored)}
+            look={dimUnlessFocused(lookFor(placement, shown, view, palette, mirrored), placement.tooth, focusTooth)}
           />
         ))}
       </group>
