@@ -365,6 +365,23 @@ Stripe como respaldo del webhook.
 primera etapa, abre el PDF y la paga con la tarjeta de prueba 4242; la ficha
 de la dentista pasa a "Pagada" sin recargar.
 
+### Fase 5 en detalle
+
+**Objetivo:** ver cómo evolucionó la boca entre consultas y darle a la dueña
+las tres cifras que revisa cada semana.
+
+| Bloque          | Contenido                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Línea de tiempo | Deslizador entre consultas; el odontograma muestra la boca después de cada una, plegando todos los eventos hasta ella (sin copias del estado, ADR 0012)         |
+| Comparación     | Dos consultas lado a lado y la lista de lo que cambió: agregado, quitado o cambio de estado                                                                     |
+| Historial       | Por pieza, en la ficha: qué se hizo, cuándo y quién                                                                                                             |
+| Panel           | Aceptación (ítems firmados entre propuestos), dinero aceptado y sin hacer (y cuánto ya está pagado), pacientes con plan pendiente y más de 30 días sin consulta |
+| Recordatorio    | Link `wa.me` de un clic con el nombre y la clínica, sin datos clínicos (ADR 0007)                                                                               |
+| Pruebas         | La línea de tiempo y la diferencia sobre la historia sembrada; BOLA; el panel por clínica y vedado a la asistente; e2e del panel y la comparación               |
+
+**Estado:** hechos, con pruebas, sobre la historia sembrada de José Antonio
+Martínez (tres consultas y tres etapas).
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.

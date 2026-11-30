@@ -292,3 +292,9 @@
 .list li > span:first-child::first-letter {
   text-transform: uppercase;
 }
+
+.panelSubtitle {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}

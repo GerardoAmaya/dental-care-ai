@@ -109,6 +109,11 @@ export function ClinicHome() {
             <p className={styles.who}>{t(`roles.${user.role}`)}</p>
           </div>
           <div className={styles.topActions}>
+            {user.role !== 'assistant' ? (
+              <Link href="/app/dashboard" className={buttonClass({ variant: 'secondary' })}>
+                {t('dashboardLink')}
+              </Link>
+            ) : null}
             <Link href="/app/prices" className={buttonClass({ variant: 'secondary' })}>
               {t('pricesLink')}
             </Link>

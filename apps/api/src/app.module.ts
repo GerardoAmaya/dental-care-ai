@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
 import { ClinicalModule } from './clinical/clinical.module.js';
 import { DictationModule } from './dictation/dictation.module.js';
+import { InsightsModule } from './insights/insights.module.js';
 import { PlanModule } from './plan/plan.module.js';
 import { ShareModule } from './share/share.module.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
@@ -28,6 +29,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ShareModule,
     DictationModule,
     PlanModule,
+    InsightsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

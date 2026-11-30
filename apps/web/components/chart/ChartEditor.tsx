@@ -287,6 +287,10 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
   const { prices } = load;
   const quote = buildQuote(findings, prices.items);
   const onTooth = findings.filter((finding) => finding.tooth === selection.tooth);
+  // Historial de la pieza seleccionada: qué se hizo, cuándo y quién.
+  const toothHistory = load.chart.events
+    .filter((event) => (event.op.op === 'record' ? event.op.finding.tooth : event.op.key.tooth) === selection.tooth)
+    .slice(0, 8);
   const money = (cents: number) => formatCents(cents, locale);
 
   return (
@@ -421,6 +425,29 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
               ))}
             </ul>
           )}
+          {toothHistory.length > 0 ? (
+            <>
+              <h4 className={styles.panelSubtitle}>{t('toothHistory')}</h4>
+              <ol className={styles.history}>
+                {toothHistory.map((event) => {
+                  const key = event.op.op === 'record' ? keyOf(event.op.finding) : event.op.key;
+                  const values = { who: event.authorName, what: o(`conditions.${key.condition}`), where: where(key) };
+                  return (
+                    <li key={event.id}>
+                      <span>
+                        {event.op.op === 'record'
+                          ? `${t('historyRecord', values)}, ${t(`status.${event.op.finding.status}`).toLocaleLowerCase(locale)}`
+                          : t('historyRemove', values)}
+                      </span>
+                      <time className={styles.time} dateTime={event.at}>
+                        {format.dateTime(new Date(event.at), { dateStyle: 'medium' })}
+                      </time>
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          ) : null}
         </section>
 
         <section aria-labelledby="quote-title" className={styles.panel}>

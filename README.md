@@ -14,8 +14,9 @@ all data is fictitious). Payments run in Stripe test mode: pay with card
 clinical core (events, 2D chart, quotes), 3D viewer with the secure patient
 link and presentation mode, AI dictation with the clinical note, and staged
 consent: the patient signs each stage on their phone (PDF sealed with PAdES)
-and pays it through Stripe Checkout in test mode. Next: timeline and clinic
-dashboard. See [PLAN.md](PLAN.md).
+and pays it through Stripe Checkout in test mode, plus a visit timeline with
+side-by-side comparison and a clinic dashboard. Next: closing audit and case
+study. See [PLAN.md](PLAN.md).
 
 ## What it does
 

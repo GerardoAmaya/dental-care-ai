@@ -152,7 +152,10 @@ test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', a
   await page.keyboard.press('Control+z');
   await expect(page.getByRole('status').filter({ hasText: 'Se deshizo' })).toBeVisible();
   await expect(total).toContainText('$45');
-  await expect(page.getByText(/quitó corona en 45/)).toBeVisible();
+  const history = page.getByRole('region', { name: 'Historial', exact: true });
+  await expect(history.getByText(/quitó corona en 45/)).toBeVisible();
+  // El historial de la pieza 45 muestra lo mismo, solo de esa pieza.
+  await expect(page.getByRole('heading', { name: 'Historial de la pieza' })).toBeVisible();
 
   // Al recargar, todo sigue ahí: se guardó en la API.
   await page.reload();
@@ -336,4 +339,35 @@ test('la dentista arma una etapa y la paciente la firma y la paga desde el link'
 
   // La ficha se actualiza sola.
   await expect(staffStage.getByText('Pagada')).toBeVisible({ timeout: 12_000 });
+});
+
+test('el panel muestra a quién recordar y la línea de tiempo compara consultas', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.getByRole('link', { name: 'Panel' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Panel de la clínica' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Aceptación de planes' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /% aceptado/ })).toBeVisible();
+
+  // José lleva 35 días sin venir con plan pendiente; el recordatorio no lleva
+  // datos clínicos.
+  const reminder = page.getByRole('listitem').filter({ hasText: 'José Antonio Martínez' });
+  await expect(reminder).toContainText('hace 35 días');
+  const href = await reminder.getByRole('link', { name: 'Recordar por WhatsApp' }).getAttribute('href');
+  expect(decodeURIComponent(href!)).toMatch(/^https:\/\/wa\.me\/\?text=Hola José/);
+  expect(decodeURIComponent(href!)).not.toMatch(/corona|implante|endodoncia|caries/i);
+
+  await reminder.getByRole('link', { name: 'José Antonio Martínez' }).click();
+  await expect(page.getByRole('heading', { name: 'Línea de tiempo' })).toBeVisible();
+  const slider = page.getByRole('slider', { name: 'Consulta' });
+  await expect(slider).toHaveAttribute('aria-valuetext', /consulta 3 de 3/);
+  await slider.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', /consulta 2 de 3/);
+  await expect(page.getByText(/4 cambios en esa consulta/)).toBeVisible();
+
+  // Comparar con la primera consulta: la endodoncia de la 36 pasó a realizada.
+  await page.getByRole('combobox', { name: 'Comparar con' }).selectOption({ index: 1 });
+  await expect(page.getByRole('heading', { name: /Qué cambió del/ })).toBeVisible();
+  await expect(page.getByText('En 36, endodoncia pasó de plan a realizado')).toBeVisible();
 });

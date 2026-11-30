@@ -1,5 +1,5 @@
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { pdflibAddPlaceholder } from '@signpdf/placeholder-pdf-lib';
+import { plainAddPlaceholder } from '@signpdf/placeholder-plain';
 import { SignPdf } from '@signpdf/signpdf';
 import { P12Signer } from '@signpdf/signer-p12';
 import { formatCents, surfaceName, type FindingKey, type Locale, type Treatment } from '@dental/shared';
@@ -240,8 +240,12 @@ export async function buildSignedConsent(
   write(`${t.signed}: ${input.signerName}, ${when}${input.ip ? ` (IP ${input.ip})` : ''}`);
   write(`v${CONSENT_VERSION}. ${t.integrity}`, { size: 8.5, color: muted });
 
-  pdflibAddPlaceholder({
-    pdfDoc: doc,
+  // El marcador de la firma se agrega sobre los bytes del PDF, no sobre el
+  // objeto de pdf-lib: así no depende de que las dos librerías compartan la
+  // misma copia de pdf-lib.
+  const saved = Buffer.from(await doc.save({ useObjectStreams: false }));
+  const unsigned = plainAddPlaceholder({
+    pdfBuffer: saved,
     reason: t.title,
     contactInfo: input.clinicName,
     name: input.clinicName,
@@ -249,7 +253,6 @@ export async function buildSignedConsent(
     signingTime: input.signedAt,
     signatureLength: 8192,
   });
-  const unsigned = Buffer.from(await doc.save({ useObjectStreams: false }));
   const signer = new P12Signer(certificate.p12, { passphrase: certificate.password });
   const pdf = await new SignPdf().sign(unsigned, signer, input.signedAt);
   return { pdf, sha256: createHash('sha256').update(pdf).digest('hex') };

@@ -98,7 +98,8 @@
     "age": "{years, plural, one {# año} other {# años}}",
     "openPatient": "Abrir el expediente de {name}",
     "results": "{shown} de {total}",
-    "pricesLink": "Precios"
+    "pricesLink": "Precios",
+    "dashboardLink": "Panel"
   },
   "Odontogram": {
     "surfaces": {
@@ -179,7 +180,8 @@
     "quoteMissing": "Sin precio en la lista de la clínica: {treatments}. No se suman al total.",
     "noPrice": "Sin precio",
     "dictationApplied": "{count, plural, one {Se agregó # hallazgo del dictado.} other {Se agregaron # hallazgos del dictado.}}",
-    "historyDictation": "(por dictado)"
+    "historyDictation": "(por dictado)",
+    "toothHistory": "Historial de la pieza"
   },
   "Prices": {
     "title": "Precios",
@@ -389,5 +391,37 @@
       "done": "Realizada",
       "withdrawn": "Retirada"
     }
+  },
+  "Timeline": {
+    "title": "Línea de tiempo",
+    "error": "No se pudo cargar la línea de tiempo.",
+    "sliderLabel": "Consulta",
+    "visitOf": "{date}, consulta {number} de {total}",
+    "caption": "Así quedó la boca el {date}. Atendió {dentist}; {count, plural, =0 {sin cambios en esa consulta} one {# cambio en esa consulta} other {# cambios en esa consulta}}.",
+    "compareLabel": "Comparar con",
+    "noCompare": "Sin comparar",
+    "chartAt": "Odontograma al {date}",
+    "changesTitle": "Qué cambió del {from} al {to}",
+    "noChanges": "Nada cambió entre esas consultas.",
+    "added": "Se registró {what} en {where}, {status}",
+    "removed": "Se quitó {what} en {where}",
+    "changed": "En {where}, {what} pasó de {from} a {to}"
+  },
+  "Dashboard": {
+    "title": "Panel de la clínica",
+    "back": "Pacientes",
+    "forbidden": "El panel es para la dueña y las dentistas.",
+    "error": "No se pudo cargar el panel.",
+    "acceptanceTitle": "Aceptación de planes",
+    "acceptanceEmpty": "Todavía no hay etapas propuestas a pacientes.",
+    "acceptanceDetail": "{accepted} de {proposed} tratamientos propuestos ya fueron firmados",
+    "acceptanceBar": "{percent} % aceptado",
+    "moneyTitle": "Aceptado y sin hacer",
+    "moneyDetail": "en tratamientos firmados que faltan por hacer; {paid} de eso ya está pagado",
+    "remindersTitle": "Plan pendiente y más de {days} días sin consulta",
+    "remindersEmpty": "Nadie con plan pendiente lleva tanto sin venir.",
+    "reminderDetail": "Última consulta el {date}, hace {days} días. {count, plural, one {# tratamiento pendiente} other {# tratamientos pendientes}}.",
+    "remind": "Recordar por WhatsApp",
+    "whatsappText": "Hola {name}, te escribimos de {clinic}. Tienes tratamientos pendientes en tu plan. ¿Te agendamos la próxima cita?"
   }
 }

@@ -31,7 +31,7 @@ interface EventRow {
 // Fila de la base a operación del dominio. La base ya valida el dominio con
 // CHECK; Zod lo vuelve a comprobar al salir para que la API nunca devuelva
 // algo que el contrato no describe.
-function toOp(row: Pick<EventRow, 'op' | 'tooth' | 'surface' | 'condition' | 'status'>): FindingOp {
+export function toOp(row: Pick<EventRow, 'op' | 'tooth' | 'surface' | 'condition' | 'status'>): FindingOp {
   const scoped = row.surface
     ? { scope: 'surface', tooth: row.tooth, surface: row.surface, condition: row.condition }
     : { scope: 'tooth', tooth: row.tooth, condition: row.condition };

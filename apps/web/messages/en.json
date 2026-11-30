@@ -98,7 +98,8 @@
     "age": "{years, plural, one {# year old} other {# years old}}",
     "openPatient": "Open {name}’s record",
     "results": "{shown} of {total}",
-    "pricesLink": "Prices"
+    "pricesLink": "Prices",
+    "dashboardLink": "Dashboard"
   },
   "Odontogram": {
     "surfaces": {
@@ -179,7 +180,8 @@
     "quoteMissing": "No price in the clinic’s list: {treatments}. They are not added to the total.",
     "noPrice": "No price",
     "dictationApplied": "{count, plural, one {Added # finding from the dictation.} other {Added # findings from the dictation.}}",
-    "historyDictation": "(from dictation)"
+    "historyDictation": "(from dictation)",
+    "toothHistory": "Tooth history"
   },
   "Prices": {
     "title": "Prices",
@@ -389,5 +391,37 @@
       "done": "Done",
       "withdrawn": "Withdrawn"
     }
+  },
+  "Timeline": {
+    "title": "Timeline",
+    "error": "The timeline could not be loaded.",
+    "sliderLabel": "Visit",
+    "visitOf": "{date}, visit {number} of {total}",
+    "caption": "The mouth as it was on {date}. Seen by {dentist}; {count, plural, =0 {no changes at that visit} one {# change at that visit} other {# changes at that visit}}.",
+    "compareLabel": "Compare with",
+    "noCompare": "No comparison",
+    "chartAt": "Chart on {date}",
+    "changesTitle": "What changed from {from} to {to}",
+    "noChanges": "Nothing changed between those visits.",
+    "added": "{what} recorded on {where}, {status}",
+    "removed": "{what} removed on {where}",
+    "changed": "On {where}, {what} went from {from} to {to}"
+  },
+  "Dashboard": {
+    "title": "Clinic dashboard",
+    "back": "Patients",
+    "forbidden": "The dashboard is for the owner and the dentists.",
+    "error": "The dashboard could not be loaded.",
+    "acceptanceTitle": "Plan acceptance",
+    "acceptanceEmpty": "No stages have been proposed to patients yet.",
+    "acceptanceDetail": "{accepted} of {proposed} proposed treatments have been signed",
+    "acceptanceBar": "{percent}% accepted",
+    "moneyTitle": "Accepted, not yet done",
+    "moneyDetail": "in signed treatments still to be done; {paid} of it is already paid",
+    "remindersTitle": "Pending plan and more than {days} days without a visit",
+    "remindersEmpty": "Nobody with a pending plan has been away that long.",
+    "reminderDetail": "Last visit on {date}, {days} days ago. {count, plural, one {# pending treatment} other {# pending treatments}}.",
+    "remind": "Remind on WhatsApp",
+    "whatsappText": "Hi {name}, this is {clinic}. You have pending treatments in your plan. Shall we book your next visit?"
   }
 }

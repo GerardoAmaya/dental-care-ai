@@ -13,6 +13,7 @@ import { hash } from '@node-rs/argon2';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { civilDate } from '@dental/shared';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { buildSignedConsent, developmentCertificate } from '../src/plan/consent-pdf.js';
 
 type Role = 'owner' | 'dentist' | 'assistant';
 
@@ -33,6 +34,14 @@ interface SeedClinic {
   prices: Record<string, number>;
   // Una consulta de ejemplo: paciente, quien la atiende y lo que encontró.
   visit?: { patient: string; dentist: string; findings: SeedFinding[] };
+  // Historia de un paciente (fase 5): consultas pasadas y etapas del plan, para
+  // que la línea de tiempo y el panel tengan qué mostrar.
+  history?: {
+    patient: string;
+    dentist: string;
+    visits: { daysAgo: number; ops: (SeedFinding | { remove: Omit<SeedFinding, 'status'> })[] }[];
+    stages: { name: string; status: 'proposed' | 'accepted' | 'paid'; items: Omit<SeedFinding, 'status'>[] }[];
+  };
 }
 
 // Ids fijos: los tests y la demo pueden referirse a ellos.
@@ -70,6 +79,44 @@ export const SEED_CLINICS: SeedClinic[] = [
         { tooth: 46, condition: 'implant', status: 'planned' },
       ],
     },
+    history: {
+      patient: 'José Antonio Martínez',
+      dentist: 'demo@dentalcare.test',
+      visits: [
+        {
+          daysAgo: 120,
+          ops: [
+            { tooth: 46, surface: 'occlusal', condition: 'caries', status: 'diagnosis' },
+            { tooth: 26, surface: 'distal', condition: 'caries', status: 'diagnosis' },
+            { tooth: 11, condition: 'crown', status: 'existing' },
+            { tooth: 37, condition: 'missing', status: 'existing' },
+            { tooth: 36, condition: 'root_canal', status: 'planned' },
+          ],
+        },
+        {
+          daysAgo: 60,
+          ops: [
+            { remove: { tooth: 46, surface: 'occlusal', condition: 'caries' } },
+            { tooth: 46, surface: 'occlusal', condition: 'resin', status: 'done' },
+            { tooth: 36, condition: 'root_canal', status: 'done' },
+            { tooth: 36, condition: 'crown', status: 'planned' },
+          ],
+        },
+        { daysAgo: 35, ops: [{ tooth: 37, condition: 'implant', status: 'planned' }] },
+      ],
+      stages: [
+        {
+          name: 'Urgente',
+          status: 'paid',
+          items: [
+            { tooth: 36, condition: 'root_canal' },
+            { tooth: 26, surface: 'distal', condition: 'caries' },
+          ],
+        },
+        { name: 'Restauración', status: 'accepted', items: [{ tooth: 36, condition: 'crown' }] },
+        { name: 'Implante', status: 'proposed', items: [{ tooth: 37, condition: 'implant' }] },
+      ],
+    },
   },
   {
     id: '7c2d4b8a-1f3e-4e6b-8d2a-5b9c0e1f2a02',
@@ -89,13 +136,139 @@ export const SEED_CLINICS: SeedClinic[] = [
   },
 ];
 
+const TREATMENT: Record<string, string> = {
+  caries: 'resin',
+  resin: 'resin',
+  sealant: 'sealant',
+  root_canal: 'root_canal',
+  crown: 'crown',
+  extraction: 'extraction',
+  implant: 'implant',
+};
+
+// PNG de 1x1 como trazo de la firma de ejemplo.
+const SAMPLE_SIGNATURE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+type SeedTx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
+async function seedHistory(tx: SeedTx, clinic: SeedClinic): Promise<void> {
+  const history = clinic.history!;
+  const patient = await tx.patient.findFirstOrThrow({ where: { clinicId: clinic.id, fullName: history.patient } });
+  const dentist = await tx.user.findUniqueOrThrow({ where: { email: history.dentist } });
+  const today = Date.parse(`${civilDate()}T00:00:00Z`);
+  for (const entry of history.visits) {
+    const day = new Date(today - entry.daysAgo * 24 * 3600_000);
+    const visit = await tx.visit.create({
+      data: { clinicId: clinic.id, patientId: patient.id, dentistId: dentist.id, visitedOn: day, createdAt: day },
+    });
+    const batchId = randomUUID();
+    await tx.findingEvent.createMany({
+      data: entry.ops.map((op, seq) => {
+        const target = 'remove' in op ? op.remove : op;
+        return {
+          clinicId: clinic.id,
+          patientId: patient.id,
+          visitId: visit.id,
+          authorId: dentist.id,
+          batchId,
+          seq,
+          op: 'remove' in op ? ('remove' as const) : ('record' as const),
+          tooth: target.tooth,
+          surface: target.surface ?? '',
+          condition: target.condition,
+          status: 'remove' in op ? null : op.status,
+          at: new Date(day.getTime() + 15 * 3600_000 + seq * 60_000),
+        };
+      }),
+    });
+  }
+  // Etapas con el precio de la lista; las firmadas llevan su consentimiento
+  // sellado con el certificado de desarrollo y la pagada, su pago de ejemplo.
+  const signedAt = new Date(today - 50 * 24 * 3600_000);
+  for (const [position, stage] of history.stages.entries()) {
+    const created = await tx.planStage.create({
+      data: { clinicId: clinic.id, patientId: patient.id, name: stage.name, position, createdById: dentist.id },
+    });
+    const items = stage.items.map((item) => ({
+      ...item,
+      treatment: TREATMENT[item.condition]!,
+      priceCents: clinic.prices[TREATMENT[item.condition]!]!,
+    }));
+    await tx.planItem.createMany({
+      data: items.map((item) => ({
+        clinicId: clinic.id,
+        patientId: patient.id,
+        stageId: created.id,
+        tooth: item.tooth,
+        surface: item.surface ?? '',
+        condition: item.condition,
+        treatment: item.treatment,
+        priceCents: item.priceCents,
+      })),
+    });
+    if (stage.status === 'proposed') continue;
+    const totalCents = items.reduce((sum, item) => sum + item.priceCents, 0);
+    const { pdf, sha256 } = await buildSignedConsent(
+      {
+        locale: 'es',
+        clinicName: clinic.name,
+        patientName: patient.fullName,
+        stageName: stage.name,
+        items: items.map((item) => ({
+          key: item.surface
+            ? { scope: 'surface', tooth: item.tooth, surface: item.surface, condition: item.condition as 'caries' }
+            : { scope: 'tooth', tooth: item.tooth, condition: item.condition as 'crown' },
+          treatment: item.treatment as 'resin',
+          priceCents: item.priceCents,
+        })),
+        totalCents,
+        signerName: patient.fullName,
+        signature: SAMPLE_SIGNATURE,
+        signedAt,
+        ip: null,
+      },
+      { p12: developmentCertificate(), password: '' },
+    );
+    await tx.consent.create({
+      data: {
+        clinicId: clinic.id,
+        patientId: patient.id,
+        stageId: created.id,
+        signerName: patient.fullName,
+        signedAt,
+        pdf: new Uint8Array(pdf),
+        pdfSha256: sha256,
+      },
+    });
+    await tx.planStage.update({ where: { id: created.id }, data: { status: 'accepted' } });
+    if (stage.status === 'paid') {
+      await tx.payment.create({
+        data: {
+          clinicId: clinic.id,
+          patientId: patient.id,
+          stageId: created.id,
+          provider: 'fake',
+          providerRef: `seed_${created.id}`,
+          amountCents: totalCents,
+          status: 'succeeded',
+          idempotencyKey: randomUUID(),
+        },
+      });
+      await tx.planStage.update({ where: { id: created.id }, data: { status: 'paid' } });
+    }
+  }
+}
+
 export async function runSeed(ownerUrl: string, userPassword: string): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: ownerUrl }) });
   try {
     // TRUNCATE no pasa por RLS y solo lo puede hacer el dueño. Tampoco dispara
     // el trigger que impide borrar eventos: solo la semilla local lo usa.
     await prisma.$executeRawUnsafe(
-      'TRUNCATE finding_state, finding_event, visit, price, audit_log, patient, refresh_token, "user", clinic RESTART IDENTITY CASCADE',
+      'TRUNCATE payment, consent, plan_item, plan_stage, clinical_note, share_link, finding_state, finding_event, visit, price, audit_log, patient, refresh_token, "user", clinic RESTART IDENTITY CASCADE',
     );
     const passwordHash = await hash(userPassword);
     // La cuenta demo entra solo por el botón de demo: su contraseña es
@@ -162,6 +335,7 @@ export async function runSeed(ownerUrl: string, userPassword: string): Promise<v
             })),
           });
         }
+        if (clinic.history) await seedHistory(tx, clinic);
       });
     }
   } finally {
