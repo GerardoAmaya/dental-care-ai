@@ -13,3 +13,9 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+
+# Parches de seguridad de dependencias transitivas (SECURITY.md, A03).
+# effect: ReDoS en Schema.TemplateLiteral (GHSA-7589-6fvf-x4pw). Llega por
+# @prisma/config, que fija 3.20.0; 3.22.4 es un cambio menor con el parche.
+overrides:
+  effect: 3.22.4

@@ -23,6 +23,10 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false
+    },
+    "@dental/web#test:e2e": {
+      "dependsOn": ["build", "@dental/api#build", "@dental/api#test:e2e"],
+      "cache": false
     }
   }
 }

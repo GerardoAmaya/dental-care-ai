@@ -3,3 +3,5 @@ apps/api/src/generated/
 **/.next/
 **/dist/
 help-files/
+test-results/
+playwright-report/

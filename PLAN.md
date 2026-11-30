@@ -244,15 +244,15 @@ no simulados en la interfaz.
 
 ### Fase 0 en detalle
 
-| Bloque                     | Contenido                                                                       | Estado    |
-| -------------------------- | ------------------------------------------------------------------------------- | --------- |
-| Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho     |
-| Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho     |
-| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Hecho     |
-| CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | Pendiente |
-| Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Pendiente |
-| Observabilidad             | OpenTelemetry + Sentry                                                          | Pendiente |
-| Design system              | Dirección visual elegida, tokens finales, selector de tema                      | Pendiente |
+| Bloque                     | Contenido                                                                       | Estado                                                       |
+| -------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho                                                        |
+| Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho                                                        |
+| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Hecho                                                        |
+| CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | En curso: CI listo; faltan reporte por PR y preview con Neon |
+| Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Pendiente                                                    |
+| Observabilidad             | OpenTelemetry + Sentry                                                          | Pendiente                                                    |
+| Design system              | Dirección visual elegida, tokens finales, selector de tema                      | Pendiente                                                    |
 
 **Verificación de la fase 0:** desde un teléfono real se abre la URL
 desplegada, se entra con el usuario de demo, se cambia idioma y tema; el CI

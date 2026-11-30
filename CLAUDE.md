@@ -105,6 +105,8 @@ help-files/          material de origen del plan (no se versiona)
 - `user` y `refresh_token` solo se tocan con las funciones `app_auth.*`
   (`SECURITY DEFINER`, `search_path` fijo). Una función así no puede leer
   tablas con `FORCE` RLS sin fijar `app.clinic_id`.
+- La web reenvía `/api/v1/*` a la API desde `proxy.ts`, en tiempo de
+  ejecución. No usar `rewrites` de `next.config`: se fijan al compilar.
 - Ruta nueva: exige sesión por defecto. Solo se abre con `@Public()` y un
   motivo; se restringe con `@Roles()`.
 
@@ -146,13 +148,14 @@ help-files/          material de origen del plan (no se versiona)
 
 ## Comandos
 
-| Comando                                      | Para qué                                                    |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| `pnpm dev`                                   | Web en :3000 y API en :4000                                 |
-| `pnpm build`                                 | Compila todo con Turborepo                                  |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad, en todo el monorepo                                |
-| `pnpm db:up` / `pnpm db:down`                | Postgres local en Docker (127.0.0.1:5435)                   |
-| `pnpm db:migrate`                            | Migraciones y login de dental_app                           |
-| `pnpm db:seed`                               | Borra y siembra datos ficticios (2 clínicas, 5 usuarios)    |
-| `pnpm test:e2e`                              | Pruebas de API contra `dental_test` (necesita `pnpm db:up`) |
-| `TEST_LOGS=1 pnpm test:e2e`                  | Igual, mostrando los errores de la app                      |
+| Comando                                      | Para qué                                                        |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `pnpm dev`                                   | Web en :3000 y API en :4000                                     |
+| `pnpm build`                                 | Compila todo con Turborepo                                      |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad, en todo el monorepo                                    |
+| `pnpm db:up` / `pnpm db:down`                | Postgres local en Docker (127.0.0.1:5435)                       |
+| `pnpm db:migrate`                            | Migraciones y login de dental_app                               |
+| `pnpm db:seed`                               | Borra y siembra datos ficticios (2 clínicas, 5 usuarios)        |
+| `pnpm test:e2e`                              | Pruebas de API contra `dental_test` (necesita `pnpm db:up`)     |
+| `TEST_LOGS=1 pnpm test:e2e`                  | Igual, mostrando los errores de la app                          |
+| `pnpm --filter @dental/web test:e2e`         | Flujo en el navegador (Playwright, web en :3100 y API en :4100) |

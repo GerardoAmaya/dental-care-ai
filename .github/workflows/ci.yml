@@ -1,0 +1,109 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Un PR nuevo cancela la corrida anterior del mismo PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Turborepo sin telemetría.
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  # Lint, tipos, formato, pruebas unitarias y build. No necesita base.
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  # Seguridad de la cadena de suministro y secretos (SECURITY.md, A03).
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sin credenciales en el repositorio
+        # Llaves de Anthropic, Neon, Stripe, Google y llaves privadas. Se
+        # imprime el archivo y nunca la línea: el registro de CI es público.
+        run: |
+          if git grep -l -E 'sk-ant-[A-Za-z0-9_-]{20,}|napi_[A-Za-z0-9]{30,}|(sk|rk)_live_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- ':!*.md'; then
+            echo "Hay credenciales en esos archivos." >&2
+            exit 1
+          fi
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: pnpm audit --audit-level=moderate
+
+  # Pruebas de API y flujo completo en el navegador contra Postgres 17.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dental
+          POSTGRES_PASSWORD: dental
+          POSTGRES_DB: dental
+        ports: ['5435:5432']
+        options: >-
+          --health-cmd "pg_isready -U dental -d dental"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://dental_app:dental_app_ci_only@127.0.0.1:5435/dental
+      DATABASE_OWNER_URL: postgresql://dental_owner:dental_owner_dev_only@127.0.0.1:5435/dental
+      DATABASE_APP_PASSWORD: dental_app_ci_only
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dueño de la base sin superusuario, igual que en Neon
+        # Con el superusuario del contenedor, RLS no aplicaría y las pruebas de
+        # aislamiento pasarían sin probar nada (docs/adr/0003).
+        run: docker exec -i ${{ job.services.db.id }} psql -U dental -d dental -v ON_ERROR_STOP=1 < docker/postgres/init/01-owner.sql
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Pruebas de API (auth, BOLA, RLS en la base)
+        run: pnpm --filter @dental/api test:e2e
+      - name: Navegador para Playwright
+        run: pnpm --filter @dental/web exec playwright install --with-deps chromium
+      - name: Flujo completo en el navegador
+        run: pnpm --filter @dental/web test:e2e
+      - name: Reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

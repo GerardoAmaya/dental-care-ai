@@ -1,0 +1,19 @@
+# Actualizaciones semanales agrupadas. Las de npm se revisan en un PR por
+# semana para no llenar el repositorio de PRs sueltos.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dependencias:
+        patterns: ['*']
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      acciones:
+        patterns: ['*']
