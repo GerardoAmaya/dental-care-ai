@@ -47,3 +47,27 @@ resource "google_secret_manager_secret_version" "api" {
   secret      = google_secret_manager_secret.api[each.key].id
   secret_data = each.value
 }
+
+# Sentry es opcional: el secreto solo existe si se da el DSN.
+resource "google_secret_manager_secret" "sentry" {
+  count     = nonsensitive(var.sentry_dsn == "") ? 0 : 1
+  secret_id = "sentry-dsn"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_secret_manager_secret_version" "sentry" {
+  count       = var.sentry_dsn == "" ? 0 : 1
+  secret      = google_secret_manager_secret.sentry[0].id
+  secret_data = var.sentry_dsn
+}
+
+resource "google_secret_manager_secret_iam_member" "sentry_reads" {
+  # count y no for_each: un valor sensible no puede ser llave de for_each.
+  count     = nonsensitive(var.sentry_dsn == "") ? 0 : 2
+  secret_id = google_secret_manager_secret.sentry[0].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${[google_service_account.api.email, google_service_account.web.email][count.index]}"
+}

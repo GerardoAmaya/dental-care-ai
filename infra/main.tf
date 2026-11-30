@@ -13,6 +13,7 @@ locals {
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
     "sts.googleapis.com",
+    "cloudtrace.googleapis.com",
   ]
 }
 

@@ -61,4 +61,4 @@ USER node
 # Cloud Run asigna PORT (8080); la API escucha en 0.0.0.0 cuando lo recibe.
 ENV PORT=8080
 EXPOSE 8080
-CMD ["node", "dist/main.js"]
+CMD ["node", "--import", "./dist/instrumentation.js", "dist/main.js"]

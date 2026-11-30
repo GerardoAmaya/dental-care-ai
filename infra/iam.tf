@@ -13,6 +13,13 @@ resource "google_secret_manager_secret_iam_member" "api_reads" {
   member    = "serviceAccount:${google_service_account.api.email}"
 }
 
+# La API escribe trazas en Cloud Trace (TRACING_EXPORTER=gcp).
+resource "google_project_iam_member" "api_traces" {
+  project = var.project_id
+  role    = "roles/cloudtrace.agent"
+  member  = "serviceAccount:${google_service_account.api.email}"
+}
+
 # La web en ejecución: solo la llave compartida con la API.
 resource "google_service_account" "web" {
   account_id   = "web-runtime"

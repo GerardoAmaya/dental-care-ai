@@ -77,7 +77,7 @@ jobs:
       - name: Desplegar en Cloud Run
         run: |
           gcloud run deploy api --region "${REGION}" --image "${REPOSITORY}/api:${TAG}" --update-env-vars "APP_VERSION=${TAG}" --quiet
-          gcloud run deploy web --region "${REGION}" --image "${REPOSITORY}/web:${TAG}" --quiet
+          gcloud run deploy web --region "${REGION}" --image "${REPOSITORY}/web:${TAG}" --update-env-vars "APP_VERSION=${TAG}" --quiet
 
       - name: Prueba de humo
         run: |

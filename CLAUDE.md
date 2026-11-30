@@ -110,6 +110,23 @@ help-files/          material de origen del plan (no se versiona)
 - Ruta nueva: exige sesión por defecto. Solo se abre con `@Public()` y un
   motivo; se restringe con `@Roles()`.
 
+## Observabilidad
+
+- API: `apps/api/src/instrumentation.ts` se carga con `node --import` antes que
+  la app. Sentry solo con `SENTRY_DSN`; trazas solo con `TRACING_EXPORTER`
+  (`gcp` en Cloud Run, `console` en local). Web: `apps/web/instrumentation.ts`
+  (errores del servidor a Sentry, solo con DSN).
+- Nunca datos clínicos ni credenciales en logs, trazas o Sentry: sin PII, sin
+  cuerpos, cookies, cabeceras sensibles ni valores de consultas.
+
+## Despliegue
+
+- `infra/` (Terraform) con la configuración `personal` de gcloud, nunca la de
+  trabajo: `infra/scripts/tf.sh plan|apply`. Ver `infra/README.md`.
+- `.github/workflows/deploy.yml` despliega `main` cuando el CI pasa: imágenes,
+  migraciones en Neon con el rol dueño, revisiones de Cloud Run y prueba de
+  humo. Se salta hasta que existan las variables del repositorio.
+
 ## i18n
 
 - next-intl con rutas `/es` y `/en`. Español es el idioma por defecto.

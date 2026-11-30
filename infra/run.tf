@@ -42,6 +42,22 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "TRUST_PROXY"
         value = "1"
       }
+      env {
+        name  = "TRACING_EXPORTER"
+        value = "gcp"
+      }
+      dynamic "env" {
+        for_each = nonsensitive(var.sentry_dsn == "") ? [] : [1]
+        content {
+          name = "SENTRY_DSN"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.sentry[0].secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
       # La demo es parte del portafolio; en producción hay que pedirla.
       env {
         name  = "DEMO_ENABLED"
@@ -113,6 +129,18 @@ resource "google_cloud_run_v2_service" "web" {
       env {
         name  = "API_URL"
         value = local.api_url
+      }
+      dynamic "env" {
+        for_each = nonsensitive(var.sentry_dsn == "") ? [] : [1]
+        content {
+          name = "SENTRY_DSN"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.sentry[0].secret_id
+              version = "latest"
+            }
+          }
+        }
       }
       env {
         name = "PROXY_SHARED_SECRET"

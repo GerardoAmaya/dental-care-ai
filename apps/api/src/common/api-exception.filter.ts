@@ -1,5 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { ApiError } from '@dental/shared';
+import * as Sentry from '@sentry/nestjs';
 import type { Response } from 'express';
 
 const CODE_BY_STATUS: Record<number, ApiError['code']> = {
@@ -24,7 +25,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     response.setHeader('Cache-Control', 'no-store');
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      if (status >= 500) this.logger.error(exception.stack ?? exception.message);
+      if (status >= 500) this.report(exception);
       const payload = exception.getResponse();
       const body: ApiError =
         typeof payload === 'object' && payload !== null && 'code' in payload
@@ -39,7 +40,14 @@ export class ApiExceptionFilter implements ExceptionFilter {
       response.status(status).json({ code: CODE_BY_STATUS[status] ?? 'invalid_request' } satisfies ApiError);
       return;
     }
-    this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+    this.report(exception);
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ code: 'internal_error' } satisfies ApiError);
+  }
+
+  // Errores inesperados: al log y, si está configurado, a Sentry (instrumentation.ts
+  // borra cuerpo, cookies y cabeceras sensibles antes de enviar).
+  private report(exception: unknown): void {
+    this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+    if (Sentry.isInitialized()) Sentry.captureException(exception);
   }
 }

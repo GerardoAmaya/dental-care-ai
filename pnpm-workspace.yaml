@@ -13,6 +13,8 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+  # Llega por el exportador de Cloud Trace; su postinstall no hace falta.
+  protobufjs: false
 
 # Parches de seguridad de dependencias transitivas (SECURITY.md, A03).
 # effect: ReDoS en Schema.TemplateLiteral (GHSA-7589-6fvf-x4pw). Llega por

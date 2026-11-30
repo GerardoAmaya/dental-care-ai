@@ -39,3 +39,10 @@ variable "max_instances" {
   type        = number
   default     = 2
 }
+
+variable "sentry_dsn" {
+  description = "DSN de Sentry (opcional). Vacío: Sentry queda apagado en la API y la web."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
