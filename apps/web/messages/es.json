@@ -123,7 +123,9 @@
       "resin": "Resina",
       "root_canal": "Endodoncia",
       "crown": "Corona",
-      "implant": "Implante"
+      "implant": "Implante",
+      "sealant": "Sellante",
+      "extraction": "Extracción"
     },
     "existing": " (existente)",
     "legendPending": "Pendiente",
@@ -139,5 +141,41 @@
     "notFound": "Este paciente no existe o no es de tu clínica.",
     "error": "No se pudo cargar el expediente.",
     "retry": "Reintentar"
+  },
+  "Chart": {
+    "editorLabel": "Odontograma editable de {name}",
+    "startVisit": "Empezar la consulta de hoy",
+    "visitToday": "Consulta de hoy, atiende {dentist}",
+    "noVisit": "Para registrar hallazgos, empieza la consulta de hoy.",
+    "statusLabel": "Estado del hallazgo",
+    "status": {
+      "diagnosis": "Diagnóstico",
+      "planned": "Plan",
+      "done": "Realizado",
+      "existing": "Existente"
+    },
+    "conditionsLabel": "Registrar en la pieza seleccionada",
+    "selected": "Pieza {tooth}, {surface}",
+    "shortcutsTitle": "Atajos de teclado",
+    "shortcuts": "Flechas: cambiar de pieza. 1 a 5: superficie (1 oclusal o incisal, 2 vestibular, 3 lingual o palatino, 4 mesial, 5 distal). Letras: C caries, R resina, S sellante, E endodoncia, O corona, X extracción, A ausente, I implante. La misma letra con el mismo estado quita el hallazgo. Ctrl+Z deshace.",
+    "undo": "Deshacer",
+    "recorded": "Registrado: {what} en {where}, {status}.",
+    "removed": "Quitado: {what} en {where}.",
+    "undone": "Se deshizo el último cambio.",
+    "saveError": "No se guardó el cambio. Revisa la conexión y vuelve a intentarlo.",
+    "loadError": "No se pudo cargar el odontograma.",
+    "retry": "Reintentar",
+    "toothFindings": "En la pieza {tooth}",
+    "toothEmpty": "Sin hallazgos en esta pieza.",
+    "history": "Historial",
+    "historyEmpty": "Todavía no hay cambios.",
+    "historyRecord": "{who} registró {what} en {where}",
+    "historyRemove": "{who} quitó {what} en {where}",
+    "quoteTitle": "Presupuesto",
+    "quoteEmpty": "Sin tratamientos pendientes.",
+    "quoteItem": "{treatment} en {where}",
+    "quoteTotal": "Total",
+    "quoteMissing": "Sin precio en la lista de la clínica: {treatments}. No se suman al total.",
+    "noPrice": "Sin precio"
   }
 }

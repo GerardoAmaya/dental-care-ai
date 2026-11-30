@@ -214,3 +214,10 @@
     transform: none;
   }
 }
+
+/* El expediente usa todo el ancho: el editor del odontograma necesita espacio. */
+.page > .chartArea {
+  max-width: none;
+  display: grid;
+  gap: var(--space-4);
+}

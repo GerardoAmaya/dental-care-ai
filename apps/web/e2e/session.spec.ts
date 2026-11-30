@@ -75,7 +75,7 @@ test('buscar un paciente sin tildes y abrir su expediente', async ({ page }) => 
   await page.getByRole('link', { name: /José Antonio Martínez/ }).click();
   await expect(page).toHaveURL(/\/es\/app\/patients\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('José Antonio Martínez');
-  await expect(page.getByRole('img', { name: 'Odontograma sin hallazgos registrados.' }).first()).toBeAttached();
+  await expect(page.getByRole('group', { name: 'Odontograma editable de José Antonio Martínez' })).toBeVisible();
   await page.getByRole('link', { name: 'Pacientes' }).click();
   await expect(page).toHaveURL(/\/es\/app$/);
 });
@@ -117,4 +117,44 @@ test('el buscador anuncia cuántos pacientes coinciden', async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/app$/);
   await page.getByLabel('Buscar paciente').fill('a');
   await expect(page.getByRole('status')).toHaveText(/^\d+ de 8$/);
+});
+
+test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', async ({ page }, testInfo) => {
+  // Una paciente por proyecto: celular y escritorio comparten la base.
+  const patient = testInfo.project.name === 'mobile' ? /Gabriela Portillo/ : /Luis Fernando Cruz/;
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByRole('link', { name: patient }).click();
+  await page.getByRole('button', { name: 'Empezar la consulta de hoy' }).click();
+  await expect(page.getByText(/Consulta de hoy/)).toBeVisible();
+
+  const editor = page.getByRole('group', { name: /Odontograma editable/ });
+  await editor.focus();
+  // Pieza 16 (inicial) -> 15, superficie vestibular (2), caries (C) en diagnóstico.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('2');
+  await page.keyboard.press('c');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Registrado: caries en 15 vestibular, diagnóstico.' }),
+  ).toBeVisible();
+  const total = page.locator('p', { hasText: 'Total' }).last();
+  await expect(total).toContainText('$45');
+
+  // Abajo a la 45 y corona (O) planeada: el total suma la corona.
+  await page.getByRole('radio', { name: 'Plan' }).check();
+  await editor.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('o');
+  await expect(total).toContainText('$365');
+
+  // Ctrl+Z deshace la corona; el historial guarda las tres operaciones.
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('status').filter({ hasText: 'Se deshizo' })).toBeVisible();
+  await expect(total).toContainText('$45');
+  await expect(page.getByText(/quitó corona en 45/)).toBeVisible();
+
+  // Al recargar, todo sigue ahí: se guardó en la API.
+  await page.reload();
+  await expect(page.locator('p', { hasText: 'Total' }).last()).toContainText('$45');
 });

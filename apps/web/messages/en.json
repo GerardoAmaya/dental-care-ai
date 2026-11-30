@@ -123,7 +123,9 @@
       "resin": "Filling",
       "root_canal": "Root canal",
       "crown": "Crown",
-      "implant": "Implant"
+      "implant": "Implant",
+      "sealant": "Sealant",
+      "extraction": "Extraction"
     },
     "existing": " (existing)",
     "legendPending": "Pending",
@@ -139,5 +141,41 @@
     "notFound": "This patient does not exist or is not in your clinic.",
     "error": "The record could not be loaded.",
     "retry": "Try again"
+  },
+  "Chart": {
+    "editorLabel": "Editable odontogram for {name}",
+    "startVisit": "Start today’s visit",
+    "visitToday": "Today’s visit, with {dentist}",
+    "noVisit": "To record findings, start today’s visit.",
+    "statusLabel": "Finding status",
+    "status": {
+      "diagnosis": "Diagnosis",
+      "planned": "Planned",
+      "done": "Done",
+      "existing": "Existing"
+    },
+    "conditionsLabel": "Record on the selected tooth",
+    "selected": "Tooth {tooth}, {surface}",
+    "shortcutsTitle": "Keyboard shortcuts",
+    "shortcuts": "Arrows: move between teeth. 1 to 5: surface (1 occlusal or incisal, 2 buccal, 3 lingual or palatal, 4 mesial, 5 distal). Letters: C caries, R filling, S sealant, E root canal, O crown, X extraction, A missing, I implant. The same letter with the same status removes the finding. Ctrl+Z undoes.",
+    "undo": "Undo",
+    "recorded": "Recorded: {what} on {where}, {status}.",
+    "removed": "Removed: {what} on {where}.",
+    "undone": "The last change was undone.",
+    "saveError": "The change was not saved. Check the connection and try again.",
+    "loadError": "The odontogram could not be loaded.",
+    "retry": "Try again",
+    "toothFindings": "On tooth {tooth}",
+    "toothEmpty": "No findings on this tooth.",
+    "history": "History",
+    "historyEmpty": "No changes yet.",
+    "historyRecord": "{who} recorded {what} on {where}",
+    "historyRemove": "{who} removed {what} on {where}",
+    "quoteTitle": "Quote",
+    "quoteEmpty": "No pending treatments.",
+    "quoteItem": "{treatment} on {where}",
+    "quoteTotal": "Total",
+    "quoteMissing": "No price in the clinic’s list: {treatments}. They are not added to the total.",
+    "noPrice": "No price"
   }
 }

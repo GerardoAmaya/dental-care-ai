@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useState, ViewTransition } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { ageOn, cachedPatient } from '@/lib/patients-cache';
-import { Odontogram } from './odontogram/Odontogram';
+import { ChartEditor } from './chart/ChartEditor';
 import styles from './app.module.css';
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; patient: PatientSummary };
@@ -109,12 +109,11 @@ function RecordView({ patient, back }: { patient: PatientSummary; back: ReactNod
         </p>
       </header>
 
-      <section className={styles.chartSection} aria-labelledby="chart-title">
+      <section className={styles.chartArea} aria-labelledby="chart-title">
         <h2 id="chart-title" className={styles.sectionTitle}>
           {t('chartTitle')}
         </h2>
-        <Odontogram findings={[]} label={t('chartLabel')} />
-        <p className={styles.chartNote}>{t('chartEmpty')}</p>
+        <ChartEditor patientId={patient.id} patientName={patient.fullName} />
       </section>
     </div>
   );

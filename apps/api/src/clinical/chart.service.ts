@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  civilDate,
   findingOpSchema,
   type Chart,
   type ChartEvent,
@@ -73,7 +74,13 @@ export class ChartService {
     return this.clinicDb.run(session, async (tx) => {
       await this.requirePatient(tx, session, patientId);
       const visit = await tx.visit.create({
-        data: { clinicId: session.clinicId, patientId, dentistId: session.userId },
+        // La fecha es la de la clínica, no la del servidor (UTC).
+        data: {
+          clinicId: session.clinicId,
+          patientId,
+          dentistId: session.userId,
+          visitedOn: new Date(`${civilDate()}T00:00:00Z`),
+        },
       });
       const names = await this.memberNames(tx);
       await tx.auditLog.create({

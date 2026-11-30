@@ -1,8 +1,19 @@
-import { isPending, type Finding } from '@dental/shared';
+import { isPending, type Finding, type Surface } from '@dental/shared';
 import { CELL, COMPACT, labelY, type Layout, points, surfacePolygon, toothOrigin, WIDE } from './geometry';
 import styles from './odontogram.module.css';
 
 const SURFACES = ['buccal', 'lingual', 'mesial', 'distal', 'occlusal'] as const;
+
+// Pieza (y superficie, si aplica) seleccionada en el modo de edición.
+export interface ChartSelection {
+  tooth: number;
+  surface: Surface;
+}
+
+interface Interaction {
+  selection: ChartSelection | null;
+  onSelect: (selection: ChartSelection) => void;
+}
 
 // Una marca por hallazgo, encima de la pieza vacía. Rojo si está pendiente
 // (diagnóstico o plan), azul si está hecho (realizado o existente).
@@ -60,19 +71,25 @@ function Chart({
   animate,
   label,
   className,
+  interaction,
 }: {
   layout: Layout;
   findings: readonly Finding[];
   animate: boolean;
   label: string;
   className?: string;
+  interaction?: Interaction;
 }) {
+  const selected = interaction?.selection;
   return (
+    // En el modo de edición el SVG es solo para el puntero: el teclado y el
+    // lector de pantalla usan el contenedor del editor (ChartEditor).
     <svg
-      className={`${styles.chart} ${className ?? ''}`}
+      className={`${styles.chart} ${interaction ? styles.interactive : ''} ${className ?? ''}`}
       viewBox={`-6 -2 ${layout.width + 12} ${layout.height + 4}`}
-      role="img"
-      aria-label={label}
+      role={interaction ? undefined : 'img'}
+      aria-label={interaction ? undefined : label}
+      aria-hidden={interaction ? true : undefined}
     >
       {layout.midlineX !== null ? (
         <line className={styles.midline} x1={layout.midlineX} y1={0} x2={layout.midlineX} y2={layout.height} />
@@ -87,6 +104,7 @@ function Chart({
                   key={surface}
                   className={styles.surface}
                   points={points(origin, surfacePolygon(tooth, surface))}
+                  onClick={interaction ? () => interaction.onSelect({ tooth, surface }) : undefined}
                 />
               ))}
               <text className={styles.number} x={origin.x + CELL / 2} y={labelY(layout, tooth)}>
@@ -104,6 +122,20 @@ function Chart({
           animate={animate}
         />
       ))}
+      {selected ? (
+        <g className={styles.selection}>
+          <rect
+            x={toothOrigin(layout, selected.tooth).x - 4}
+            y={toothOrigin(layout, selected.tooth).y - 4}
+            width={CELL + 8}
+            height={CELL + 8}
+            rx={5}
+          />
+          <polygon
+            points={points(toothOrigin(layout, selected.tooth), surfacePolygon(selected.tooth, selected.surface))}
+          />
+        </g>
+      ) : null}
     </svg>
   );
 }
@@ -116,15 +148,31 @@ export function Odontogram({
   findings,
   label,
   animate = false,
+  interaction,
 }: {
   findings: readonly Finding[];
   label: string;
   animate?: boolean;
+  interaction?: Interaction;
 }) {
   return (
     <>
-      <Chart layout={WIDE} findings={findings} animate={animate} label={label} className={styles.wide} />
-      <Chart layout={COMPACT} findings={findings} animate={animate} label={label} className={styles.compact} />
+      <Chart
+        layout={WIDE}
+        findings={findings}
+        animate={animate}
+        label={label}
+        className={styles.wide}
+        interaction={interaction}
+      />
+      <Chart
+        layout={COMPACT}
+        findings={findings}
+        animate={animate}
+        label={label}
+        className={styles.compact}
+        interaction={interaction}
+      />
     </>
   );
 }

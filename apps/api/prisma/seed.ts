@@ -11,6 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { hash } from '@node-rs/argon2';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { civilDate } from '@dental/shared';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 type Role = 'owner' | 'dentist' | 'assistant';
@@ -136,7 +137,12 @@ export async function runSeed(ownerUrl: string, userPassword: string): Promise<v
           });
           const dentist = await tx.user.findUniqueOrThrow({ where: { email: clinic.visit.dentist } });
           const visit = await tx.visit.create({
-            data: { clinicId: clinic.id, patientId: patient.id, dentistId: dentist.id },
+            data: {
+              clinicId: clinic.id,
+              patientId: patient.id,
+              dentistId: dentist.id,
+              visitedOn: new Date(`${civilDate()}T00:00:00Z`),
+            },
           });
           // Los hallazgos entran como eventos; el trigger arma la proyección.
           const batchId = randomUUID();

@@ -94,3 +94,34 @@
     max-width: 22rem;
   }
 }
+
+/* Modo de edición: las superficies responden al puntero; las marcas no
+   capturan clics para que el toque llegue a la superficie de abajo. */
+.interactive .surface {
+  cursor: pointer;
+  transition: fill var(--duration-fast) var(--ease-standard);
+}
+
+.interactive .surface:hover {
+  fill: color-mix(in srgb, var(--color-brand) 14%, var(--color-background));
+}
+
+.interactive .fill,
+.interactive .line,
+.interactive .missing,
+.selection {
+  pointer-events: none;
+}
+
+/* Selección: la pieza enmarcada y la superficie con borde de marca. */
+.selection rect {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 2;
+}
+
+.selection polygon {
+  fill: color-mix(in srgb, var(--color-brand) 22%, transparent);
+  stroke: var(--color-brand);
+  stroke-width: 2;
+}
