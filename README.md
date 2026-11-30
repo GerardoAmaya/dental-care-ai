@@ -6,7 +6,9 @@ patient understands, signs and pays for from their phone.
 > Portfolio project built to production standards. All patient data is
 > fictitious. Interface in Spanish and English.
 
-**Status:** phase 0 (foundations) in progress. See [PLAN.md](PLAN.md).
+**Status:** phase 0 (foundations) almost done: auth with row level security,
+CI, pentest and observability are in place; the first Cloud Run deploy is next.
+See [PLAN.md](PLAN.md).
 
 ## What it does
 
@@ -31,8 +33,25 @@ pnpm + Turborepo monorepo: Next.js 16 (`apps/web`), NestJS 12 + Prisma 7
 tokens (`packages/ui`). PostgreSQL on Neon with row level security, Cloud Run,
 Terraform.
 
-Architecture decisions: [docs/adr](docs/adr). Security controls and tests:
-[SECURITY.md](SECURITY.md).
+Architecture decisions: [docs/adr](docs/adr). Security controls, the test that
+covers each OWASP category and the pentest findings: [SECURITY.md](SECURITY.md).
+
+## Security at a glance
+
+- Each clinic's data is isolated twice: an explicit filter in the API and
+  PostgreSQL row level security forced on the tables. The API connects with a
+  role that cannot read passwords or tokens and cannot delete records.
+- Short access tokens and single-use refresh tokens rotated atomically in SQL;
+  reusing a spent token ends the whole session.
+- Every push runs API tests for cross-clinic access (BOLA), token reuse and
+  rate limits, browser tests on phone and desktop, a secret scan and a
+  dependency audit.
+
+## Deploy
+
+Infrastructure lives in [infra/](infra/) (Terraform for Cloud Run, Secret
+Manager and keyless GitHub deploys). Pushes to `main` deploy automatically once
+CI passes.
 
 ## Run it locally
 
