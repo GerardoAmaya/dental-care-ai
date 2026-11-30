@@ -91,6 +91,23 @@ help-files/          material de origen del plan (no se versiona)
   revocación, límite por IP y límite de intentos por token.
 - Errores al cliente sin detalles internos; logs sin datos clínicos ni secretos.
 
+### Base de datos y roles
+
+- Tres roles: `dental_owner` (dueño de las tablas: migraciones y semilla),
+  `dental_app` (la API) y, solo en local, el superusuario de Docker. En local
+  el dueño **no** es superusuario, igual que en Neon: un superusuario se salta
+  RLS y escondería errores de aislamiento.
+- Datos de una clínica: siempre con `ClinicDb.run(scope, tx => ...)`
+  (`apps/api/src/common/clinic-db.service.ts`), además del `where` explícito
+  por `clinicId`. Nunca `PrismaService` directo para esas tablas.
+- Toda migración que crea una tabla declara sus `GRANT` a `dental_app` (sin
+  DELETE en expedientes), activa RLS con `FORCE` y crea su política.
+- `user` y `refresh_token` solo se tocan con las funciones `app_auth.*`
+  (`SECURITY DEFINER`, `search_path` fijo). Una función así no puede leer
+  tablas con `FORCE` RLS sin fijar `app.clinic_id`.
+- Ruta nueva: exige sesión por defecto. Solo se abre con `@Public()` y un
+  motivo; se restringe con `@Roles()`.
+
 ## i18n
 
 - next-intl con rutas `/es` y `/en`. Español es el idioma por defecto.
@@ -129,9 +146,13 @@ help-files/          material de origen del plan (no se versiona)
 
 ## Comandos
 
-| Comando                                      | Para qué                                  |
-| -------------------------------------------- | ----------------------------------------- |
-| `pnpm dev`                                   | Web en :3000 y API en :4000               |
-| `pnpm build`                                 | Compila todo con Turborepo                |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad, en todo el monorepo              |
-| `pnpm db:up` / `pnpm db:down`                | Postgres local en Docker (127.0.0.1:5435) |
+| Comando                                      | Para qué                                                    |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                                   | Web en :3000 y API en :4000                                 |
+| `pnpm build`                                 | Compila todo con Turborepo                                  |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad, en todo el monorepo                                |
+| `pnpm db:up` / `pnpm db:down`                | Postgres local en Docker (127.0.0.1:5435)                   |
+| `pnpm db:migrate`                            | Migraciones y login de dental_app                           |
+| `pnpm db:seed`                               | Borra y siembra datos ficticios (2 clínicas, 5 usuarios)    |
+| `pnpm test:e2e`                              | Pruebas de API contra `dental_test` (necesita `pnpm db:up`) |
+| `TEST_LOGS=1 pnpm test:e2e`                  | Igual, mostrando los errores de la app                      |

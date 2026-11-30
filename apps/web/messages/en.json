@@ -18,11 +18,43 @@
   "Home": {
     "title": "From the chair to a signed plan",
     "lead": "The consultation becomes a treatment plan the patient understands, signs and pays for from their phone.",
-    "status": "Phase 0: foundations under construction."
+    "status": "Phase 0: foundations under construction.",
+    "cta": "Sign in"
   },
   "NotFound": {
     "title": "This page does not exist",
     "lead": "The link may be mistyped or the page may have moved.",
     "cta": "Back to home"
+  },
+  "Login": {
+    "title": "Sign in",
+    "lead": "Access your clinic’s app.",
+    "demoHint": "Try it with a fictitious clinic, no account needed.",
+    "demo": "Try the demo",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "signingIn": "Signing in…",
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "invalidRequest": "Check the email and password.",
+      "generic": "Could not sign in. Please try again."
+    }
+  },
+  "App": {
+    "title": "My clinic",
+    "loading": "Loading",
+    "error": "The data could not be loaded.",
+    "retry": "Try again",
+    "greeting": "Hello, {name}",
+    "logout": "Sign out",
+    "patients": "{count, plural, =0 {No patients} one {# patient} other {# patients}}",
+    "empty": "No patients registered yet.",
+    "roles": {
+      "owner": "Clinic owner",
+      "dentist": "Dentist",
+      "assistant": "Assistant"
+    }
   }
 }

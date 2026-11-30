@@ -1,8 +1,10 @@
 // Esquema de Dental Care AI (Prisma 7). La URL de conexión vive en
-// prisma.config.ts.
+// prisma.config.ts (rol dueño: migraciones y semilla).
 //
-// Los modelos llegan en la fase 0, bloque 3 (Clinic, User, RefreshToken,
-// AuditLog), con RLS desde la primera migración (docs/adr/0003).
+// Aislamiento por clínica (docs/adr/0003): las políticas RLS, el rol de la
+// API (dental_app) y las funciones de autenticación viven en el SQL de las
+// migraciones, porque Prisma no los modela. Ver
+// prisma/migrations/*_auth_and_rls/migration.sql.
 
 generator client {
   provider            = "prisma-client"
@@ -13,4 +15,99 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  owner
+  dentist
+  assistant
+}
+
+enum Locale {
+  es
+  en
+}
+
+model Clinic {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  users     User[]
+  patients  Patient[]
+  auditLogs AuditLog[]
+
+  @@map("clinic")
+}
+
+// La API no puede leer esta tabla: solo las funciones app_auth.* (el hash de
+// la contraseña nunca sale de la base salvo para verificarse en el login).
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  clinicId     String   @map("clinic_id") @db.Uuid
+  // Siempre en minúsculas (CHECK en la migración).
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  role         Role
+  locale       Locale   @default(es)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id])
+  refreshTokens RefreshToken[]
+
+  @@index([clinicId])
+  @@map("user")
+}
+
+// Refresh token opaco de un solo uso, guardado como hash SHA-256. Todos los
+// tokens de una sesión comparten familia; si uno ya usado vuelve a
+// presentarse, se revoca la familia entera (docs/adr/0005).
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@map("refresh_token")
+}
+
+// Paciente mínimo de la fase 0: lo justo para probar el aislamiento entre
+// clínicas. El expediente completo llega en la fase 1.
+model Patient {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  fullName  String   @map("full_name")
+  birthDate DateTime @map("birth_date") @db.Date
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId])
+  @@map("patient")
+}
+
+// Quién vio o cambió qué expediente. Solo admite INSERT y SELECT desde la API.
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  clinicId   String   @map("clinic_id") @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  at         DateTime @default(now()) @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, at])
+  @@map("audit_log")
 }

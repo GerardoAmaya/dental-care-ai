@@ -14,7 +14,11 @@ describe('app', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const config = parseEnv({ DATABASE_URL: 'postgresql://nadie:nada@127.0.0.1:1/ninguna', APP_VERSION: 'test' });
+    const config = parseEnv({
+      DATABASE_URL: 'postgresql://nadie:nada@127.0.0.1:1/ninguna',
+      APP_VERSION: 'test',
+      JWT_SECRET: 'x'.repeat(32),
+    });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(APP_CONFIG)
       .useValue(config)

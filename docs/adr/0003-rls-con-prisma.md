@@ -43,6 +43,14 @@ Opción 3, además de la validación en la API:
 
 - Un test de CI entra como una clínica e intenta leer un paciente de otra, por
   la API y directo en la base con el rol de la app: espera cero filas.
-- Las rutas que no tienen clínica (login, link del paciente) usan funciones
-  `SECURITY DEFINER` acotadas o un cliente separado, revisado caso por caso.
+- Las rutas que no tienen clínica usan funciones `SECURITY DEFINER` acotadas
+  en el esquema `app_auth` (login, perfil, emitir, rotar y revocar refresh
+  tokens). El rol de la API no tiene ningún privilegio sobre `user` ni
+  `refresh_token`: el hash de la contraseña solo sale por `login_lookup`.
+- Esas funciones corren como el dueño, y `FORCE` también aplica al dueño: no
+  pueden leer tablas de clínica sin fijar `app.clinic_id`. Por eso
+  `user_profile` no hace JOIN con `clinic`.
+- En local el dueño (`dental_owner`) no es superusuario, igual que en Neon. Con
+  el superusuario de Docker, RLS no aplica y los errores quedarían escondidos;
+  así se detectó el JOIN de `user_profile` antes de llegar a Neon.
 - Costo: una transacción por petición. Medirlo en la fase 1.

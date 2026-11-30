@@ -248,7 +248,7 @@ no simulados en la interfaz.
 | -------------------------- | ------------------------------------------------------------------------------- | --------- |
 | Documentos                 | PLAN.md, CLAUDE.md, ADRs, SECURITY.md, README                                   | Hecho     |
 | Monorepo                   | pnpm + Turborepo, web, api, shared, ui                                          | Hecho     |
-| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Pendiente |
+| Autenticación y datos base | Clinic, User, RefreshToken, AuditLog con RLS; roles; usuario de demo; `/health` | Hecho     |
 | CI/CD                      | Lint, tipos, tests, seguridad, reporte por PR, preview por PR con rama de Neon  | Pendiente |
 | Terraform                  | Artifact Registry, Cloud Run, Secret Manager, Workload Identity Federation      | Pendiente |
 | Observabilidad             | OpenTelemetry + Sentry                                                          | Pendiente |

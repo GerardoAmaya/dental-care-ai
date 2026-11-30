@@ -1,4 +1,5 @@
 import { Controller, Get, Header, Inject } from '@nestjs/common';
+import { Public } from '../common/session.js';
 import type { HealthResponse } from '@dental/shared';
 import { APP_CONFIG, type AppConfig } from '../config/config.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -6,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 // Estado de la API y de la base. Siempre 200: el estado va en el cuerpo
 // (healthResponseSchema explica por qué).
 @Controller('health')
+@Public()
 export class HealthController {
   // El ping a la base se reutiliza 2 s: muchas consultas seguidas al estado
   // cuestan una sola consulta a la base.

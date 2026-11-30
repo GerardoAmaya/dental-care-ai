@@ -19,13 +19,23 @@ const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
 ];
 
+// Dirección de la API vista desde el servidor de Next.
+const API_URL = process.env.API_URL ?? 'http://127.0.0.1:4000';
+
 const nextConfig: NextConfig = {
   // Valores por defecto de la plantilla oficial de Next 16.4.
   cacheComponents: true,
+  partialPrefetching: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   // @dental/ui se publica como código TypeScript y CSS sin compilar.
   transpilePackages: ['@dental/ui'],
+  // El navegador habla con la API a través de la web (/api/v1/...): las
+  // cookies de sesión son del mismo sitio y SameSite=Strict funciona aunque
+  // la web y la API vivan en dominios distintos de Cloud Run (docs/adr/0005).
+  async rewrites() {
+    return [{ source: '/api/v1/:path*', destination: `${API_URL}/v1/:path*` }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },

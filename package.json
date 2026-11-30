@@ -17,7 +17,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d --wait db",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "test:e2e": "turbo run test:e2e",
+    "db:migrate": "pnpm --filter @dental/api db:migrate && pnpm --filter @dental/api db:app-role",
+    "db:seed": "pnpm --filter @dental/api db:seed"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
