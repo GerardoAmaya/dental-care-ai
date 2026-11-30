@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import {
   civilDate,
   findingOpSchema,
+  findingSourceSchema,
   type Chart,
   type ChartEvent,
   type Finding,
@@ -125,6 +126,7 @@ export class ChartService {
             authorId: session.userId,
             batchId: input.batchId,
             seq,
+            source: input.source,
             ...opColumns(op),
           })),
         });
@@ -132,7 +134,7 @@ export class ChartService {
           data: {
             clinicId: session.clinicId,
             actorId: session.userId,
-            action: 'chart.record',
+            action: input.source === 'dictation' ? 'chart.record.dictation' : 'chart.record',
             entityType: 'patient',
             entityId: patientId,
           },
@@ -175,6 +177,7 @@ export class ChartService {
           surface: true,
           condition: true,
           status: true,
+          source: true,
           at: true,
         },
       }),
@@ -190,6 +193,7 @@ export class ChartService {
       authorName: names.get(row.authorId) ?? '',
       at: row.at.toISOString(),
       op: toOp(row),
+      source: findingSourceSchema.parse(row.source),
     }));
     return {
       findings,
@@ -204,7 +208,7 @@ export class ChartService {
 
   // Nombres de la clínica actual, por la función app_auth.clinic_member_names
   // (la API no puede leer la tabla user).
-  private async memberNames(tx: ClinicTx): Promise<Map<string, string>> {
+  async memberNames(tx: ClinicTx): Promise<Map<string, string>> {
     const rows = await tx.$queryRaw<{ user_id: string; name: string }[]>`SELECT * FROM app_auth.clinic_member_names()`;
     return new Map(rows.map((row) => [row.user_id, row.name]));
   }

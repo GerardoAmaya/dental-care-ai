@@ -23,5 +23,8 @@ export TF_VAR_neon_direct_host="${ENDPOINT_HOST}"
 export TF_VAR_neon_pooler_host="${ENDPOINT_HOST/./-pooler.}"
 export TF_VAR_neon_owner_password="$(neon "/branches/${BRANCH_ID}/roles/dental_owner/reveal_password" | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')"
 
+# Llave de Claude (opcional): de .env a una variable sensible, sin imprimirla.
+export TF_VAR_anthropic_api_key="$(read_env ANTHROPIC_API_KEY)"
+
 terraform init -input=false -reconfigure -backend-config="bucket=${STATE_BUCKET}" >/dev/null
 terraform "$@"

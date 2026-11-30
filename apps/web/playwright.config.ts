@@ -52,6 +52,8 @@ export default defineConfig({
         // Decenas de entradas con la demo por minuto desde una IP: sin esto, el
         // límite real de la demo (10 por minuto) corta las pruebas.
         RATE_LIMIT_SCALE: '20',
+        // Dictado con el intérprete por reglas: sin red ni costo (fase 3).
+        AI_PROVIDER: 'fake',
       },
     },
     {

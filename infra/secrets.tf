@@ -73,3 +73,27 @@ resource "google_secret_manager_secret_iam_member" "sentry_reads" {
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${[google_service_account.api.email, google_service_account.web.email][count.index]}"
 }
+
+# Claude (dictado, fase 3) es opcional: sin llave el dictado se apaga solo y la
+# app sigue funcionando. Solo la API la lee.
+resource "google_secret_manager_secret" "anthropic" {
+  count     = nonsensitive(var.anthropic_api_key == "") ? 0 : 1
+  secret_id = "anthropic-api-key"
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_secret_manager_secret_version" "anthropic" {
+  count       = nonsensitive(var.anthropic_api_key == "") ? 0 : 1
+  secret      = google_secret_manager_secret.anthropic[0].id
+  secret_data = var.anthropic_api_key
+}
+
+resource "google_secret_manager_secret_iam_member" "anthropic_reads" {
+  count     = nonsensitive(var.anthropic_api_key == "") ? 0 : 1
+  secret_id = google_secret_manager_secret.anthropic[0].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.api.email}"
+}

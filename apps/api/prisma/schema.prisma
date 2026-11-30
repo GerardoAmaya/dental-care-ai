@@ -60,6 +60,7 @@ model User {
   visits        Visit[]
   findingEvents FindingEvent[]
   shareLinks    ShareLink[]
+  clinicalNotes ClinicalNote[]
 
   @@index([clinicId])
   @@map("user")
@@ -143,6 +144,7 @@ model Visit {
   patient Patient        @relation(fields: [patientId, clinicId], references: [id, clinicId], map: "visit_patient_fkey", onDelete: NoAction, onUpdate: NoAction)
   dentist User           @relation(fields: [dentistId], references: [id], map: "visit_dentist_fkey", onDelete: NoAction, onUpdate: NoAction)
   events  FindingEvent[]
+  notes   ClinicalNote[]
 
   @@unique([id, clinicId, patientId], map: "visit_id_clinic_patient_key")
   @@index([patientId, visitedOn])
@@ -166,6 +168,8 @@ model FindingEvent {
   condition String
   // Null en las bajas.
   status    String?
+  // manual o dictation (fase 3): el lote se confirmó desde un dictado.
+  source    String        @default("manual")
   at        DateTime      @default(now()) @db.Timestamptz(3)
 
   visit  Visit @relation(fields: [visitId, clinicId, patientId], references: [id, clinicId, patientId], map: "finding_event_visit_fkey", onDelete: NoAction, onUpdate: NoAction)
@@ -227,4 +231,27 @@ model ShareLink {
 
   @@index([patientId])
   @@map("share_link")
+}
+
+// ---------------------------------------------------------------------------
+// Fase 3: nota clínica. Cada guardado es una versión nueva (sin UPDATE ni
+// DELETE): la nota vigente de una consulta es la más reciente.
+// ---------------------------------------------------------------------------
+
+model ClinicalNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  patientId String   @map("patient_id") @db.Uuid
+  visitId   String   @map("visit_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  // Partió de un borrador de la IA que el doctor revisó y guardó.
+  fromDraft Boolean  @default(false) @map("from_draft")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  visit  Visit @relation(fields: [visitId, clinicId, patientId], references: [id, clinicId, patientId], map: "clinical_note_visit_fkey", onDelete: NoAction, onUpdate: NoAction)
+  author User  @relation(fields: [authorId], references: [id], map: "clinical_note_author_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([patientId, createdAt])
+  @@map("clinical_note")
 }

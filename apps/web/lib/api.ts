@@ -69,3 +69,35 @@ export async function apiSend(path: string, init: RequestInit = {}): Promise<voi
   const response = await fetch(`/api/v1${path}`, { ...init, credentials: 'same-origin' });
   if (!response.ok) throw await toError(response);
 }
+
+// Respuesta en líneas JSON (dictado y nota): la misma sesión y el mismo
+// refresco que apiFetch, pero devuelve el cuerpo para leerlo mientras llega.
+export async function apiStream(path: string, body: unknown, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+  const request = () =>
+    fetch(`/api/v1${path}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/x-ndjson', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+  let response = await request();
+  if (response.status === 401 && (await refreshSession())) response = await request();
+  if (!response.ok || !response.body) throw await toError(response);
+  return response.body;
+}
+
+// Audio crudo (dictado por voz).
+export async function apiUpload<T extends z.ZodType>(path: string, schema: T, blob: Blob): Promise<z.infer<T>> {
+  const request = () =>
+    fetch(`/api/v1${path}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'Content-Type': blob.type.split(';')[0]! },
+      body: blob,
+    });
+  let response = await request();
+  if (response.status === 401 && (await refreshSession())) response = await request();
+  if (!response.ok) throw await toError(response);
+  return schema.parse(await response.json());
+}

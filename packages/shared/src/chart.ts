@@ -64,11 +64,18 @@ export function inverseOf(op: FindingOp, before: readonly Finding[]): FindingOp 
 // Lote que manda la web al registrar hallazgos. batchId lo genera el
 // navegador: si la petición se repite (red inestable), no se duplica nada.
 export const MAX_OPS_PER_BATCH = 64;
+// De dónde salió el lote: a mano en el odontograma o confirmado desde un
+// dictado. El autor es siempre quien confirmó (la IA propone, no registra).
+export const FINDING_SOURCES = ['manual', 'dictation'] as const;
+export const findingSourceSchema = z.enum(FINDING_SOURCES);
+export type FindingSource = z.infer<typeof findingSourceSchema>;
 export const recordFindingsSchema = z.object({
   visitId: z.uuid(),
   batchId: z.uuid(),
   ops: z.array(findingOpSchema).min(1).max(MAX_OPS_PER_BATCH),
+  source: findingSourceSchema.default('manual'),
 });
+export type RecordFindingsInput = z.input<typeof recordFindingsSchema>;
 export type RecordFindings = z.infer<typeof recordFindingsSchema>;
 
 export const chartEventSchema = z.object({
@@ -77,6 +84,7 @@ export const chartEventSchema = z.object({
   authorName: z.string(),
   at: z.iso.datetime({ offset: true }),
   op: findingOpSchema,
+  source: findingSourceSchema,
 });
 export type ChartEvent = z.infer<typeof chartEventSchema>;
 

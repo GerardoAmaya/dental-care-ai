@@ -60,6 +60,24 @@ resource "google_cloud_run_v2_service" "api" {
           }
         }
       }
+      # Dictado (fase 3): Claude con la llave de Secret Manager, si existe, y
+      # Speech-to-Text con la cuenta de servicio (sin llave).
+      dynamic "env" {
+        for_each = nonsensitive(var.anthropic_api_key == "") ? [] : [1]
+        content {
+          name = "ANTHROPIC_API_KEY"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.anthropic[0].secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
+      env {
+        name  = "SPEECH_PROVIDER"
+        value = "google"
+      }
       # La demo es parte del portafolio; en producción hay que pedirla.
       env {
         name  = "DEMO_ENABLED"
@@ -92,7 +110,12 @@ resource "google_cloud_run_v2_service" "api" {
           }
         }
       }
+      # /health hace ping a Neon, que tarda unos segundos en despertar si
+      # estaba suspendida: con el segundo por defecto, la revisión no arrancaba.
       startup_probe {
+        timeout_seconds   = 5
+        period_seconds    = 5
+        failure_threshold = 12
         http_get {
           path = "/health"
         }
@@ -104,7 +127,7 @@ resource "google_cloud_run_v2_service" "api" {
     ignore_changes = [template[0].containers[0].image, client, client_version]
   }
 
-  depends_on = [google_secret_manager_secret_iam_member.api_reads]
+  depends_on = [google_secret_manager_secret_iam_member.api_reads, google_secret_manager_secret_iam_member.anthropic_reads]
 }
 
 resource "google_cloud_run_v2_service" "web" {

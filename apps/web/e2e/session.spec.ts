@@ -239,3 +239,47 @@ test('cambiar de idioma en el link del paciente conserva el token', async ({ pag
   await expect(page).toHaveURL(new RegExp(`/en/p#${token}$`));
   await expect(page.getByLabel('Birth date')).toBeVisible();
 });
+
+test('dictar, desmarcar lo que no va, agregar y guardar la nota', async ({ page }, testInfo) => {
+  const patient = testInfo.project.name === 'mobile' ? /Daniela Rivas/ : /Ricardo Flores/;
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByRole('link', { name: patient }).click();
+  await page.getByRole('button', { name: 'Empezar la consulta de hoy' }).click();
+
+  await page
+    .getByRole('textbox', { name: 'Texto del dictado' })
+    .fill('Caries oclusal en la 16. Se planifica endodoncia de la 36. Hola.');
+  await page.getByRole('button', { name: 'Proponer hallazgos' }).click();
+
+  // La propuesta llega con dos hallazgos y lo que no se entendió.
+  const proposal = page.getByRole('list').filter({ has: page.getByRole('checkbox') });
+  await expect(proposal.getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByText('No se entendió')).toBeVisible();
+  await expect(page.getByText('Hola', { exact: true })).toBeVisible();
+
+  // Nada entró todavía: el total sigue en cero.
+  const total = page.locator('p', { hasText: 'Total' }).last();
+  await expect(total).toContainText('$0');
+
+  // Se desmarca la endodoncia y se agrega solo la caries.
+  await proposal.getByRole('checkbox', { name: /endodoncia/i }).uncheck();
+  await page.getByRole('button', { name: 'Agregar 1 hallazgo' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Se agregó 1 hallazgo del dictado.' })).toBeVisible();
+  await expect(page.getByText(/registró caries en 16 oclusal \(por dictado\)/)).toBeVisible();
+  // La caries se cotiza como resina; la endodoncia desmarcada no entra.
+  await expect(total).toContainText('$45');
+
+  // La nota: borrador de la IA, se revisa y se guarda.
+  await page.getByRole('button', { name: 'Redactar borrador con IA' }).click();
+  await expect(page.getByRole('textbox', { name: 'Nota de la consulta' })).toHaveValue(/Nota de prueba/);
+  await expect(page.getByText('Borrador de la IA sin guardar.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar nota' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Nota guardada.' })).toBeVisible();
+  await expect(page.getByText(/Partió de un borrador de la IA/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(/registró caries en 16 oclusal \(por dictado\)/)).toBeVisible();
+  await expect(page.getByText(/Partió de un borrador de la IA/)).toBeVisible();
+});

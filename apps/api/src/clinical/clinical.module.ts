@@ -3,5 +3,5 @@ import { ChartService } from './chart.service.js';
 import { ClinicalController } from './clinical.controller.js';
 import { PricesService } from './prices.service.js';
 
-@Module({ controllers: [ClinicalController], providers: [ChartService, PricesService] })
+@Module({ controllers: [ClinicalController], providers: [ChartService, PricesService], exports: [ChartService] })
 export class ClinicalModule {}

@@ -177,7 +177,9 @@
     "quoteItem": "{treatment} on {where}",
     "quoteTotal": "Total",
     "quoteMissing": "No price in the clinic’s list: {treatments}. They are not added to the total.",
-    "noPrice": "No price"
+    "noPrice": "No price",
+    "dictationApplied": "{count, plural, one {Added # finding from the dictation.} other {Added # findings from the dictation.}}",
+    "historyDictation": "(from dictation)"
   },
   "Prices": {
     "title": "Prices",
@@ -263,5 +265,62 @@
     "next": "Next",
     "keys": "You can also use the arrow keys.",
     "empty": "There are no pending treatments to show."
+  },
+  "Dictation": {
+    "title": "Dictation",
+    "lead": "Dictate or type what you find. The AI proposes the findings, and nothing reaches the chart until you confirm it.",
+    "label": "Dictation text",
+    "placeholder": "Occlusal caries on 16. Root canal and crown planned on 36.",
+    "hint": "You can fix the text before asking for the proposal. Ctrl or Cmd + Enter also asks for it.",
+    "record": "Record",
+    "stop": "Stop ({seconds} s)",
+    "transcribing": "Transcribing",
+    "interpret": "Propose findings",
+    "interpreting": "Reading the dictation",
+    "waiting": "The proposal fills in while the AI reads.",
+    "reviewTitle": "AI proposal",
+    "reviewLead": "Uncheck anything that does not apply. Only checked items are added.",
+    "itemSurface": "{what}, {where}",
+    "changes": "from {from} to {to}",
+    "locate": "Show tooth {tooth} on the chart",
+    "unrecognizedTitle": "Not understood",
+    "unrecognizedLead": "Record it by hand on the chart if needed.",
+    "apply": "{count, plural, =0 {Add to the chart} one {Add # finding} other {Add # findings}}",
+    "discard": "Discard the proposal",
+    "cancel": "Cancel",
+    "none": "No new findings were found in the dictation.",
+    "notConfigured": "AI dictation is not set up in this environment. Record findings on the chart.",
+    "errors": {
+      "failed": "The dictation could not be read. Try again.",
+      "refused": "The model did not process this dictation. Review it or record it by hand.",
+      "unavailable": "AI dictation is not available right now.",
+      "rateLimited": "Too many dictations in a row. Wait a moment.",
+      "speechFailed": "The audio could not be transcribed. Type the dictation.",
+      "silence": "Nothing was heard in the recording.",
+      "micDenied": "No microphone access. Type the dictation."
+    }
+  },
+  "Notes": {
+    "title": "Today's clinical note",
+    "lead": "Write it or ask the AI for a draft. The draft comes from the chart, not the audio. Review it before saving.",
+    "draft": "Draft with AI",
+    "drafting": "Drafting",
+    "draftFlag": "Unsaved AI draft. Fix it and save it only if it is right.",
+    "label": "Visit note",
+    "save": "Save note",
+    "saved": "Note saved.",
+    "readOnly": "The note is written by the dentist or the clinic owner.",
+    "history": "Saved notes",
+    "empty": "No saved notes yet.",
+    "meta": "{date}, {author}",
+    "fromDraft": "Started from an AI draft",
+    "errors": {
+      "load": "The notes could not be loaded.",
+      "draft": "The draft could not be written. Try again.",
+      "refused": "The model did not write this draft. Write the note yourself.",
+      "unavailable": "AI is not available right now. Write the note yourself.",
+      "rateLimited": "Too many requests in a row. Wait a moment.",
+      "save": "The note could not be saved."
+    }
   }
 }

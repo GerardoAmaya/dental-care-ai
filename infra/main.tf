@@ -14,6 +14,8 @@ locals {
     "iamcredentials.googleapis.com",
     "sts.googleapis.com",
     "cloudtrace.googleapis.com",
+    # Voz a texto del dictado (60 minutos gratis al mes).
+    "speech.googleapis.com",
   ]
 }
 

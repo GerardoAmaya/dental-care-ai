@@ -53,10 +53,31 @@ const envSchema = z
     RATE_LIMIT_SCALE: z.coerce.number().int().min(1).max(100).default(1),
     // Versión desplegada (commit), para /health. La pone el CI.
     APP_VERSION: z.string().min(1).default('dev'),
+    // Dictado con IA (fase 3, docs/adr/0015). Nunca se imprime la llave.
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // anthropic: Claude. fake: intérprete por reglas, solo para pruebas (no se
+    // acepta en producción). none: sin IA. Por defecto, anthropic si hay llave.
+    AI_PROVIDER: z.enum(['anthropic', 'fake', 'none']).optional(),
+    AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
+    // Voz a texto en el servidor: google (Speech-to-Text con la cuenta de
+    // servicio de Cloud Run) o none (el doctor escribe o pega el dictado).
+    SPEECH_PROVIDER: z.enum(['google', 'none']).default('none'),
   })
   .transform((env, context) => {
     if (env.RATE_LIMIT_SCALE !== 1 && env.NODE_ENV === 'production') {
       context.addIssue({ code: 'custom', path: ['RATE_LIMIT_SCALE'], message: 'no se permite en producción' });
+      return z.NEVER;
+    }
+    if (env.AI_PROVIDER === 'fake' && env.NODE_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['AI_PROVIDER'], message: 'no se permite en producción' });
+      return z.NEVER;
+    }
+    if (env.AI_PROVIDER === 'anthropic' && !env.ANTHROPIC_API_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['ANTHROPIC_API_KEY'],
+        message: 'obligatoria con AI_PROVIDER=anthropic',
+      });
       return z.NEVER;
     }
     if (!env.DATABASE_URL && env.NODE_ENV === 'production') {
@@ -76,6 +97,12 @@ const envSchema = z
       databaseUrl: env.DATABASE_URL ?? LOCAL_DATABASE_URL,
       version: env.APP_VERSION,
       rateLimitScale: env.RATE_LIMIT_SCALE,
+      ai: {
+        provider: env.AI_PROVIDER ?? (env.ANTHROPIC_API_KEY ? 'anthropic' : 'none'),
+        apiKey: env.ANTHROPIC_API_KEY ?? null,
+        model: env.AI_MODEL,
+        speech: env.SPEECH_PROVIDER,
+      },
       auth: {
         jwtSecret: env.JWT_SECRET,
         cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',

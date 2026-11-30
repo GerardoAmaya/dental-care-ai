@@ -1,8 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { ApiError } from '@dental/shared';
+import { MAX_AUDIO_BYTES, type ApiError } from '@dental/shared';
 import helmet, { type HelmetOptions } from 'helmet';
 import type { AppConfig } from './config/config.module.js';
+import { AUDIO_TYPES } from './dictation/speech.service.js';
 
 // Cabeceras de una API que solo responde JSON: ningún recurso se carga desde
 // sus respuestas (CSP 'none'), nadie la enmarca, HSTS de dos años y sin
@@ -18,7 +19,8 @@ export const HELMET_OPTIONS: HelmetOptions = {
 };
 
 // Tope de un cuerpo JSON; lo que pase responde 413 (OWASP API4). El audio del
-// dictado (fase 3) tendrá su propio límite.
+// dictado tiene su propio límite (MAX_AUDIO_BYTES) y solo se acepta como
+// audio/webm o audio/ogg.
 export const JSON_BODY_LIMIT = '100kb';
 
 // Configuración HTTP compartida por main.ts y las pruebas, para que las
@@ -28,6 +30,7 @@ export function configureApp(app: INestApplication, config: Pick<AppConfig, 'web
   if (config.trustProxy) express.set('trust proxy', config.trustProxy);
   express.disable('x-powered-by');
   express.useBodyParser('json', { limit: JSON_BODY_LIMIT });
+  express.useBodyParser('raw', { type: Object.keys(AUDIO_TYPES), limit: MAX_AUDIO_BYTES });
   app.use(helmet(HELMET_OPTIONS));
   // Solo la web puede llamar a la API desde el navegador. credentials: true
   // porque el refresh token viaja en cookie HttpOnly (ADR 0005).

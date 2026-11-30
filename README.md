@@ -9,15 +9,20 @@ patient understands, signs and pays for from their phone.
 **Live demo:** https://web-548809583346.us-east1.run.app (tap "Probar la demo";
 all data is fictitious).
 
-**Status:** phase 0 (foundations) deployed on Cloud Run with Neon: auth with
-row level security, CI, pentest fixes and observability. See [PLAN.md](PLAN.md).
+**Status:** phases 0 to 3 deployed on Cloud Run with Neon: foundations,
+clinical core (events, 2D chart, quotes), 3D viewer with the secure patient
+link and presentation mode, and AI dictation with the clinical note. Next:
+staged consent and payments. See [PLAN.md](PLAN.md).
 
 ## What it does
 
 - **2D + 3D odontogram:** the dentist charts findings in 2D; the 3D view is
   generated from the same state.
-- **AI dictation:** voice to findings, plan and clinical note. The AI proposes,
-  the dentist confirms.
+- **AI dictation:** voice or text to findings with Claude (structured output,
+  streamed live), validated against the FDI catalog; the dentist unchecks what
+  does not apply before anything reaches the chart, then edits an AI draft of
+  the clinical note. Measured on 12 test dictations: 12 exact, median 2.1 s
+  ([ADR 0015](docs/adr/0015-dictado-con-salida-estructurada.md)).
 - **Patient link:** the patient sees their mouth in 3D, each treatment
   explained in plain language with its price.
 - **Staged consent and payment:** accept, sign and pay stage by stage.
@@ -66,9 +71,10 @@ pnpm db:up               # Postgres on 127.0.0.1:5435
 pnpm dev                 # web on :3000, API on :4000
 ```
 
-| Command          | What it does                           |
-| ---------------- | -------------------------------------- |
-| `pnpm build`     | Build every package                    |
-| `pnpm lint`      | Lint, design tokens and message checks |
-| `pnpm typecheck` | Strict TypeScript everywhere           |
-| `pnpm test`      | Unit and API tests                     |
+| Command                                    | What it does                                          |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `pnpm build`                               | Build every package                                   |
+| `pnpm lint`                                | Lint, design tokens and message checks                |
+| `pnpm typecheck`                           | Strict TypeScript everywhere                          |
+| `pnpm test`                                | Unit and API tests                                    |
+| `pnpm --filter @dental/api eval:dictation` | Dictation eval against the real model (spends tokens) |

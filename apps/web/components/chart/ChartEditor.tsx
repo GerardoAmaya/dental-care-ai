@@ -14,6 +14,7 @@ import {
   type Chart,
   type Finding,
   type FindingKey,
+  type FindingSource,
   type FindingOp,
   type FindingStatus,
   type PriceList,
@@ -26,6 +27,8 @@ import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
+import { DictationPanel } from '../dictation/DictationPanel';
+import { NotePanel } from '../dictation/NotePanel';
 import { MouthViewer } from '../mouth/MouthViewer';
 import { Presentation } from '../mouth/Presentation';
 import styles from './chart.module.css';
@@ -129,44 +132,55 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
     if (load.kind === 'ready' && seqRef.current === 0) findingsRef.current = load.chart.findings;
   }, [load]);
 
+  // Mensaje para el lector de pantalla de una operación.
+  const describe = useCallback(
+    (op: FindingOp) => {
+      const key = op.op === 'record' ? keyOf(op.finding) : op.key;
+      const what = o(`conditions.${key.condition}`);
+      return op.op === 'record'
+        ? t('recorded', {
+            what,
+            where: where(key),
+            status: t(`status.${op.finding.status}`).toLocaleLowerCase(locale),
+          })
+        : t('removed', { what, where: where(key) });
+    },
+    [o, t, where, locale],
+  );
+
+  // Aplica un lote: se ve al instante, se guarda en la cola y cada operación
+  // se puede deshacer por separado. Devuelve cuándo terminó de guardarse.
   const save = useCallback(
-    (op: FindingOp, undoing: boolean) => {
-      if (!visit) return;
-      const before = findingsRef.current;
-      const next = foldFindings([...before.map((finding) => ({ op: 'record' as const, finding })), op]);
+    (ops: FindingOp[], options: { undoing: boolean; source: FindingSource; message: string }): Promise<void> => {
+      if (!visit || ops.length === 0) return Promise.resolve();
+      let next = findingsRef.current;
+      const inverses: FindingOp[] = [];
+      for (const op of ops) {
+        inverses.push(inverseOf(op, next));
+        next = foldFindings([...next.map((finding) => ({ op: 'record' as const, finding })), op]);
+      }
       findingsRef.current = next;
       setLoad((current) =>
         current.kind === 'ready' ? { ...current, chart: { ...current.chart, findings: next } } : current,
       );
       setError(null);
-      if (!undoing) {
-        undoRef.current.push(inverseOf(op, before));
+      if (!options.undoing) {
+        undoRef.current.push(...inverses);
         setUndoCount(undoRef.current.length);
       }
       const mine = ++seqRef.current;
-      const key = op.op === 'record' ? keyOf(op.finding) : op.key;
-      const what = o(`conditions.${key.condition}`);
-      const message = undoing
-        ? t('undone')
-        : op.op === 'record'
-          ? t('recorded', {
-              what,
-              where: where(key),
-              status: t(`status.${op.finding.status}`).toLocaleLowerCase(locale),
-            })
-          : t('removed', { what, where: where(key) });
 
       queueRef.current = queueRef.current.then(async () => {
         try {
           const saved = await apiFetch(`/patients/${patientId}/findings`, chartSchema, {
             method: 'POST',
-            body: JSON.stringify({ visitId: visit.id, batchId: crypto.randomUUID(), ops: [op] }),
+            body: JSON.stringify({ visitId: visit.id, batchId: crypto.randomUUID(), ops, source: options.source }),
           });
           if (mine === seqRef.current) {
             findingsRef.current = saved.findings;
             setLoad((current) => (current.kind === 'ready' ? { ...current, chart: saved } : current));
           }
-          setAnnouncement(message);
+          setAnnouncement(options.message);
         } catch {
           // Algo no se guardó: se vuelve al estado real del servidor y se avisa.
           setError(t('saveError'));
@@ -181,8 +195,9 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           }
         }
       });
+      return queueRef.current;
     },
-    [visit, patientId, o, t, where, locale],
+    [visit, patientId, t],
   );
 
   const apply = useCallback(
@@ -196,16 +211,16 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
         existing && existing.status === status
           ? { op: 'remove', key }
           : { op: 'record', finding: { ...key, status } as Finding };
-      save(op, false);
+      void save([op], { undoing: false, source: 'manual', message: describe(op) });
     },
-    [selection, status, save],
+    [selection, status, save, describe],
   );
 
   const undo = useCallback(() => {
     const last = undoRef.current.pop();
     setUndoCount(undoRef.current.length);
-    if (last) save(last, true);
-  }, [save]);
+    if (last) void save([last], { undoing: true, source: 'manual', message: t('undone') });
+  }, [save, t]);
 
   function select(next: ChartSelection) {
     setSelection(next);
@@ -289,6 +304,16 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           )}
         </div>
 
+        {visit ? (
+          <DictationPanel
+            patientId={patientId}
+            onApply={(ops) =>
+              save(ops, { undoing: false, source: 'dictation', message: t('dictationApplied', { count: ops.length }) })
+            }
+            onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
+          />
+        ) : null}
+
         <div
           className={styles.editor}
           tabIndex={0}
@@ -369,6 +394,8 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
             </div>
           </>
         )}
+
+        {visit ? <NotePanel patientId={patientId} visitId={visit.id} /> : null}
       </div>
 
       <aside className={styles.side}>
@@ -444,7 +471,10 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
                 const values = { who: event.authorName, what: o(`conditions.${key.condition}`), where: where(key) };
                 return (
                   <li key={event.id}>
-                    <span>{event.op.op === 'record' ? t('historyRecord', values) : t('historyRemove', values)}</span>
+                    <span>
+                      {event.op.op === 'record' ? t('historyRecord', values) : t('historyRemove', values)}
+                      {event.source === 'dictation' ? ` ${t('historyDictation')}` : ''}
+                    </span>
                     <time className={styles.time} dateTime={event.at}>
                       {format.dateTime(new Date(event.at), { dateStyle: 'short', timeStyle: 'short' })}
                     </time>

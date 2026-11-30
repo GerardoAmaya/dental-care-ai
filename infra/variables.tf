@@ -51,3 +51,10 @@ variable "sentry_dsn" {
   default     = ""
   sensitive   = true
 }
+
+variable "anthropic_api_key" {
+  description = "Llave de la API de Claude para el dictado (opcional). Vacía: el dictado con IA queda apagado."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

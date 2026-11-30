@@ -13,6 +13,7 @@ describe('parseEnv', () => {
       databaseUrl: LOCAL_DATABASE_URL,
       version: 'dev',
       rateLimitScale: 1,
+      ai: { provider: 'none', apiKey: null, model: 'claude-opus-5-5', speech: 'none' },
       auth: {
         jwtSecret: SECRET,
         cookieSecure: false,
@@ -56,6 +57,17 @@ describe('parseEnv', () => {
     const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' } as const;
     expect(() => parseEnv({ ...prod, RATE_LIMIT_SCALE: '20' })).toThrow(/RATE_LIMIT_SCALE/);
     expect(parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'test', RATE_LIMIT_SCALE: '20' }).rateLimitScale).toBe(20);
+  });
+
+  it('IA: Claude solo con llave, y el intérprete de pruebas nunca en producción', () => {
+    const base = { JWT_SECRET: SECRET, NODE_ENV: 'test' as const };
+    expect(parseEnv({ ...base, ANTHROPIC_API_KEY: 'sk-ant-test' }).ai.provider).toBe('anthropic');
+    expect(parseEnv({ ...base, AI_PROVIDER: 'fake' }).ai.provider).toBe('fake');
+    expect(() => parseEnv({ ...base, AI_PROVIDER: 'anthropic' })).toThrow(/ANTHROPIC_API_KEY/);
+    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production' as const, DATABASE_URL: 'postgresql://x@y/z' };
+    expect(() => parseEnv({ ...prod, AI_PROVIDER: 'fake' })).toThrow(/AI_PROVIDER/);
+    // El error nombra la variable, nunca su valor.
+    expect(() => parseEnv({ ...base, AI_PROVIDER: 'anthropic' })).not.toThrow(/sk-ant/);
   });
 
   it('la demo falla cerrado: apagada en producción salvo que se pida', () => {

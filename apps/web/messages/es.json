@@ -177,7 +177,9 @@
     "quoteItem": "{treatment} en {where}",
     "quoteTotal": "Total",
     "quoteMissing": "Sin precio en la lista de la clínica: {treatments}. No se suman al total.",
-    "noPrice": "Sin precio"
+    "noPrice": "Sin precio",
+    "dictationApplied": "{count, plural, one {Se agregó # hallazgo del dictado.} other {Se agregaron # hallazgos del dictado.}}",
+    "historyDictation": "(por dictado)"
   },
   "Prices": {
     "title": "Precios",
@@ -263,5 +265,62 @@
     "next": "Siguiente",
     "keys": "También puedes usar las flechas del teclado.",
     "empty": "No hay tratamientos pendientes que mostrar."
+  },
+  "Dictation": {
+    "title": "Dictado",
+    "lead": "Dicta o escribe lo que encuentras. La IA propone los hallazgos y nada entra al odontograma hasta que lo confirmes.",
+    "label": "Texto del dictado",
+    "placeholder": "Caries oclusal en la 16. Se planifica endodoncia y corona en la 36.",
+    "hint": "Puedes corregir el texto antes de pedir la propuesta. Ctrl o Cmd + Enter también la pide.",
+    "record": "Grabar",
+    "stop": "Detener ({seconds} s)",
+    "transcribing": "Transcribiendo",
+    "interpret": "Proponer hallazgos",
+    "interpreting": "Leyendo el dictado",
+    "waiting": "La propuesta se va llenando mientras la IA lee.",
+    "reviewTitle": "Propuesta de la IA",
+    "reviewLead": "Desmarca lo que no corresponda. Solo se agrega lo marcado.",
+    "itemSurface": "{what}, {where}",
+    "changes": "de {from} a {to}",
+    "locate": "Ver la pieza {tooth} en el odontograma",
+    "unrecognizedTitle": "No se entendió",
+    "unrecognizedLead": "Regístralo a mano en el odontograma si hace falta.",
+    "apply": "{count, plural, =0 {Agregar al odontograma} one {Agregar # hallazgo} other {Agregar # hallazgos}}",
+    "discard": "Descartar la propuesta",
+    "cancel": "Cancelar",
+    "none": "No se encontraron hallazgos nuevos en el dictado.",
+    "notConfigured": "El dictado con IA no está configurado en este entorno. Registra los hallazgos en el odontograma.",
+    "errors": {
+      "failed": "No se pudo leer el dictado. Inténtalo de nuevo.",
+      "refused": "El modelo no procesó este dictado. Revísalo o regístralo a mano.",
+      "unavailable": "El dictado con IA no está disponible ahora.",
+      "rateLimited": "Demasiados dictados seguidos. Espera un momento.",
+      "speechFailed": "No se pudo transcribir el audio. Escribe el dictado.",
+      "silence": "No se oyó nada en la grabación.",
+      "micDenied": "Sin acceso al micrófono. Escribe el dictado."
+    }
+  },
+  "Notes": {
+    "title": "Nota clínica de hoy",
+    "lead": "Escríbela o pide un borrador a la IA. El borrador sale del odontograma, no del audio. Revísalo antes de guardar.",
+    "draft": "Redactar borrador con IA",
+    "drafting": "Redactando",
+    "draftFlag": "Borrador de la IA sin guardar. Corrígelo y guárdalo solo si está bien.",
+    "label": "Nota de la consulta",
+    "save": "Guardar nota",
+    "saved": "Nota guardada.",
+    "readOnly": "La nota la redactan la dentista o el dueño de la clínica.",
+    "history": "Notas guardadas",
+    "empty": "Todavía no hay notas guardadas.",
+    "meta": "{date}, {author}",
+    "fromDraft": "Partió de un borrador de la IA",
+    "errors": {
+      "load": "No se pudieron cargar las notas.",
+      "draft": "No se pudo redactar el borrador. Inténtalo de nuevo.",
+      "refused": "El modelo no redactó este borrador. Escribe la nota.",
+      "unavailable": "La IA no está disponible ahora. Escribe la nota.",
+      "rateLimited": "Demasiadas peticiones seguidas. Espera un momento.",
+      "save": "No se pudo guardar la nota."
+    }
   }
 }

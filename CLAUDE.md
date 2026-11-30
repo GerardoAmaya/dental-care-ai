@@ -113,6 +113,15 @@ help-files/          material de origen del plan (no se versiona)
 - Ruta nueva: exige sesión por defecto. Solo se abre con `@Public()` y un
   motivo; se restringe con `@Roles()`.
 
+## IA (fase 3)
+
+- La IA propone y la API nunca escribe hallazgos: devuelve propuestas y la web
+  manda lo confirmado como lote normal con `source: 'dictation'`.
+- Claude con salida estructurada y streaming (`apps/api/src/dictation`), modelo
+  en `AI_MODEL`. Al modelo nunca van datos que identifiquen al paciente.
+- Pruebas con `AI_PROVIDER=fake` (prohibido en producción). Un cambio de prompt
+  se mide con `pnpm --filter @dental/api eval:dictation` antes de subirlo.
+
 ## Observabilidad
 
 - API: `apps/api/src/instrumentation.ts` se carga con `node --import` antes que

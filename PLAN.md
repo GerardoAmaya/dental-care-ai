@@ -317,6 +317,29 @@ presentación: hechos, con pruebas. Falta la verificación en un teléfono real.
 WhatsApp, el paciente lo abre en un teléfono real, verifica su fecha de
 nacimiento, ve su boca en 3D y el total coincide con el presupuesto.
 
+### Fase 3 en detalle
+
+**Objetivo:** el dentista dicta en el sillón, ve la propuesta de la IA llenarse
+en vivo, desmarca lo que no va y lo agrega al odontograma; al final pide un
+borrador de la nota clínica, lo corrige y lo guarda (ADR 0009 y 0015).
+
+| Bloque               | Contenido                                                                                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voz a texto          | Grabación en el navegador (Opus, hasta 55 s) y Google Speech-to-Text desde la API con la cuenta de servicio; opcional: sin él, el dictado se escribe o se pega                      |
+| Interpretación       | Claude con salida estructurada y streaming; cada ítem validado contra el catálogo FDI; lo inválido o ambiguo queda como "no reconocido"; el odontograma actual da contexto          |
+| Vista de diferencias | Propuestas en vivo: nuevo o cambio de estado, con la cita del dictado; casillas para descartar; solo lo marcado entra como lote normal marcado `dictation`, y se deshace igual      |
+| Nota clínica         | Borrador desde el odontograma y los cambios de la consulta (no desde el audio), en el idioma de la interfaz; el doctor lo edita y guarda; cada guardado es una versión de solo alta |
+| Seguridad y costo    | Sin datos que identifiquen al paciente en el prompt; dictado tratado como datos; topes por persona y por clínica; audio de 1 MB como máximo; logs sin texto ni audio                |
+| Pruebas              | Unitarias del lector en vivo y de la validación; API con un intérprete por reglas (`AI_PROVIDER=fake`); e2e del flujo en celular y escritorio; evaluación contra el modelo real     |
+
+**Estado:** dictado escrito y por voz, propuesta en vivo con casillas, nota
+clínica con versiones y evaluación del modelo (12 de 12): hechos, con pruebas.
+Falta probar la grabación en un teléfono real.
+
+**Verificación de la fase 3:** en producción, la dentista dicta tres hallazgos
+desde el celular, descarta uno, agrega los otros dos y guarda la nota
+corregida; el historial los marca como dictados.
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.
