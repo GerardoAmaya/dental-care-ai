@@ -1,28 +1,44 @@
 'use client';
 
 import { patientListSchema, sessionUserSchema, type PatientList, type SessionUser } from '@dental/shared';
+import { Button, DURATION, EASE_OUT, Field, Icon } from '@dental/ui';
+import { MotionConfig, motion } from 'motion/react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { useDeferredValue, useEffect, useMemo, useState, ViewTransition } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch, apiSend } from '@/lib/api';
+import { ageOn, forgetPatients, rememberPatients } from '@/lib/patients-cache';
 import styles from './app.module.css';
-import forms from './forms.module.css';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; user: SessionUser; patients: PatientList };
 
-// Inicio de la app del dentista (fase 0): quién entró, de qué clínica y sus
-// pacientes. Sin sesión válida, vuelve al login.
+// Búsqueda sin tildes ni mayúsculas: "jose" encuentra a "José".
+function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+// Inicio de la app del dentista: quién entró, de qué clínica y sus pacientes.
+// Sin sesión válida, vuelve al login.
 export function ClinicHome() {
   const t = useTranslations('App');
   const format = useFormatter();
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
 
   useEffect(() => {
     let active = true;
     Promise.all([apiFetch('/auth/me', sessionUserSchema), apiFetch('/patients', patientListSchema)])
-      .then(([user, patients]) => active && setState({ kind: 'ready', user, patients }))
+      .then(([user, patients]) => {
+        if (!active) return;
+        rememberPatients(patients.items);
+        setState({ kind: 'ready', user, patients });
+      })
       .catch((caught: unknown) => {
         if (!active) return;
         if (caught instanceof ApiRequestError && caught.status === 401) router.replace('/login');
@@ -33,70 +49,127 @@ export function ClinicHome() {
     };
   }, [attempt, router]);
 
+  const visible = useMemo(() => {
+    const items = state.kind === 'ready' ? state.patients.items : [];
+    const needle = normalize(deferredQuery.trim());
+    return needle ? items.filter((patient) => normalize(patient.fullName).includes(needle)) : items;
+  }, [state, deferredQuery]);
+
   async function logout() {
+    forgetPatients();
     await apiSend('/auth/logout', { method: 'POST' }).catch(() => undefined);
     router.replace('/login');
   }
 
   if (state.kind === 'loading') {
     return (
-      <div aria-busy="true" aria-label={t('loading')}>
-        <div className={styles.skeleton} style={{ width: '40%' }} />
-        <ul className={styles.list}>
-          {[0, 1, 2].map((key) => (
-            <li key={key} className={styles.row}>
-              <div className={styles.skeleton} style={{ width: '60%' }} />
-            </li>
+      <div className={styles.page} aria-busy="true" aria-label={t('loading')}>
+        <div>
+          <span className={styles.skeleton} style={{ width: '12rem' }} />
+          <span className={styles.skeleton} style={{ width: '18rem', height: '1.75rem', marginTop: '0.75rem' }} />
+        </div>
+        <div className={styles.list}>
+          {[0, 1, 2, 3].map((key) => (
+            <div key={key} className={styles.skeletonRow}>
+              <span className={styles.skeleton} style={{ width: `${40 + ((key * 13) % 25)}%` }} />
+              <span className={styles.skeleton} style={{ width: '6rem' }} />
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     );
   }
 
   if (state.kind === 'error') {
     return (
-      <div className={styles.state} role="alert">
-        <p>{t('error')}</p>
-        <button
-          type="button"
-          className={forms.secondary}
-          onClick={() => (setState({ kind: 'loading' }), setAttempt((n) => n + 1))}
-        >
-          {t('retry')}
-        </button>
+      <div className={styles.page}>
+        <div className={styles.state} role="alert">
+          <p>{t('error')}</p>
+          <Button
+            onClick={() => {
+              setState({ kind: 'loading' });
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('retry')}
+          </Button>
+        </div>
       </div>
     );
   }
 
   const { user, patients } = state;
   return (
-    <>
-      <div className={styles.top}>
-        <div>
-          <p className={styles.eyebrow}>{user.clinic.name}</p>
-          <h1 className={styles.heading}>{t('greeting', { name: user.name })}</h1>
-          <p className={styles.who}>{t(`roles.${user.role}`)}</p>
+    <MotionConfig reducedMotion="user">
+      <div className={styles.page}>
+        <div className={styles.top}>
+          <div>
+            <p className={styles.clinic}>{user.clinic.name}</p>
+            <h1 className={styles.heading}>{t('greeting', { name: user.name })}</h1>
+            <p className={styles.who}>{t(`roles.${user.role}`)}</p>
+          </div>
+          <Button variant="ghost" onClick={() => void logout()}>
+            <Icon name="logOut" size={18} />
+            {t('logout')}
+          </Button>
         </div>
-        <button type="button" className={forms.secondary} onClick={() => void logout()}>
-          {t('logout')}
-        </button>
-      </div>
 
-      <h2 className={styles.sectionTitle}>{t('patients', { count: patients.items.length })}</h2>
-      {patients.items.length === 0 ? (
-        <p className={styles.state}>{t('empty')}</p>
-      ) : (
-        <ul className={styles.list}>
-          {patients.items.map((patient) => (
-            <li key={patient.id} className={styles.row}>
-              <span className={styles.name}>{patient.fullName}</span>
-              <span className={styles.meta}>
-                {format.dateTime(new Date(`${patient.birthDate}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+        <section className={styles.listHeader} aria-labelledby="patients-title">
+          <h2 id="patients-title" className={styles.sectionTitle}>
+            {t('patients', { count: patients.items.length })}
+          </h2>
+          {patients.items.length > 0 ? (
+            <div className={styles.search}>
+              <Field
+                label={t('search')}
+                id="patient-search"
+                type="search"
+                placeholder={t('searchPlaceholder')}
+                autoComplete="off"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+          ) : null}
+
+          {patients.items.length === 0 ? (
+            <p className={styles.state}>{t('empty')}</p>
+          ) : visible.length === 0 ? (
+            <p className={styles.state}>{t('noMatches', { query: deferredQuery.trim() })}</p>
+          ) : (
+            <ul className={styles.list}>
+              {visible.map((patient, index) => (
+                <motion.li
+                  key={patient.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: Math.min(index, 8) * 0.03 }}
+                >
+                  <Link
+                    href={`/app/patients/${patient.id}`}
+                    className={styles.row}
+                    aria-label={t('openPatient', { name: patient.fullName })}
+                  >
+                    <ViewTransition name={`patient-${patient.id}`} share="patient-name" default="none">
+                      <span className={styles.name}>{patient.fullName}</span>
+                    </ViewTransition>
+                    <span className={styles.meta}>
+                      <span className={styles.metaAge}>{t('age', { years: ageOn(patient.birthDate) })}</span>
+                      <span>
+                        {format.dateTime(new Date(`${patient.birthDate}T00:00:00Z`), {
+                          dateStyle: 'medium',
+                          timeZone: 'UTC',
+                        })}
+                      </span>
+                    </span>
+                    <Icon name="chevronRight" size={18} className={styles.chevron} />
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </MotionConfig>
   );
 }

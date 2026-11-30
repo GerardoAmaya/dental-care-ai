@@ -24,8 +24,12 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
 
   --leading-tight: 1.2;
+  --leading-display: 1.04;
+  --tracking-display: -0.025em;
   --leading-normal: 1.5;
 
   --weight-regular: 400;
@@ -52,9 +56,16 @@
 
   --focus-width: 3px;
 
+  /* Movimiento: corto, porque la app se usa frente al paciente. Motion y CSS
+     leen los mismos valores (ver motion.ts). */
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-slow: 320ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --layout-max: 72rem;
+  --layout-text: 38rem;
 }
 
 /* Tema claro */

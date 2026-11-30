@@ -1,9 +1,8 @@
 'use client';
 
-import { applyTheme, readTheme, type Theme } from '@dental/ui';
+import { applyTheme, buttonClass, Icon, readTheme, type Theme } from '@dental/ui';
 import { useTranslations } from 'next-intl';
-import { useSyncExternalStore } from 'react';
-import styles from './site.module.css';
+import { useSyncExternalStore, type MouseEvent } from 'react';
 
 // El tema vive en el atributo data-theme de <html> (lo fija el script de
 // <head> antes de pintar). Se observa ese atributo en vez de copiarlo a un
@@ -12,6 +11,32 @@ function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   return () => observer.disconnect();
+}
+
+// El nuevo tema crece en círculo desde el botón (View Transitions API). Sin
+// soporte o con movimiento reducido, el cambio es inmediato.
+function switchTheme(next: Theme, event: MouseEvent<HTMLButtonElement>): void {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduced) {
+    applyTheme(next);
+    return;
+  }
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.dataset.themeSwitch = 'true';
+  const transition = document.startViewTransition(() => applyTheme(next));
+  transition.ready
+    .then(() =>
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    )
+    .catch(() => undefined);
+  transition.finished.finally(() => delete root.dataset.themeSwitch);
 }
 
 export function ThemeToggle() {
@@ -24,15 +49,13 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className={styles.control}
-      onClick={() => applyTheme(next)}
+      className={buttonClass({ variant: 'secondary', size: 'icon' })}
+      onClick={(event) => switchTheme(next, event)}
       aria-label={label}
       title={label}
       disabled={theme === null}
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 1 0-14Z" />
-      </svg>
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
     </button>
   );
 }

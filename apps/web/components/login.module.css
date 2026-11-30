@@ -1,0 +1,69 @@
+/* Login: la demo arriba (es lo que la mayoría viene a hacer) y la cuenta
+   abajo, en un mismo panel con una sola división. */
+.page {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 28rem;
+}
+
+.panel {
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+
+.demo,
+.account {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.demo {
+  background: color-mix(in srgb, var(--color-brand) 6%, var(--color-background));
+  border-bottom: 1px solid var(--color-border);
+  justify-items: start;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.hint {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.error:empty {
+  min-height: 0;
+}
+
+/* Error del botón de demo fuera del login (portada): ocupa toda la fila. */
+.inlineError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.inlineError:empty {
+  display: none;
+}

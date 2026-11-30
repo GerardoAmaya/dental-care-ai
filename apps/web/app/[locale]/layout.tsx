@@ -65,7 +65,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           <main id="content" className={styles.main}>
             {children}
           </main>
-          <footer className={styles.footer}>{t('disclaimer')}</footer>
+          <footer className={styles.footer}>
+            <div className={styles.footerInner}>{t('disclaimer')}</div>
+          </footer>
         </NextIntlClientProvider>
       </body>
     </html>

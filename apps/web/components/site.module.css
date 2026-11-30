@@ -1,19 +1,33 @@
+/* Marco del sitio: encabezado, contenido y pie. El contenido usa todo el ancho
+   de layout; cada página decide el ancho de su texto. */
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  max-width: var(--layout-max);
+  margin: 0 auto;
   padding: var(--space-3) var(--space-4);
+}
+
+.headerBand {
   border-bottom: 1px solid var(--color-border);
 }
 
 .brand {
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-  text-decoration: none;
-  min-height: var(--touch-target);
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brandMark {
+  color: var(--color-brand);
 }
 
 .controls {
@@ -21,55 +35,47 @@
   gap: var(--space-2);
 }
 
-.control {
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-background);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-.control:hover {
-  background: var(--color-surface);
-}
-
 .main {
-  padding: var(--space-12) var(--space-4);
-  max-width: 44rem;
+  max-width: var(--layout-max);
   margin: 0 auto;
+  padding: var(--space-12) var(--space-4) var(--space-16);
+}
+
+.footer {
+  border-top: 1px solid var(--color-border);
+}
+
+.footerInner {
+  max-width: var(--layout-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Páginas de lectura (login, 404): ancho de texto cómodo. */
+.narrow {
+  max-width: var(--layout-text);
 }
 
 .title {
+  margin: 0;
   font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
 }
 
 .lead {
   margin: var(--space-4) 0 0;
   font-size: var(--text-lg);
   color: var(--color-text-muted);
+  max-width: 60ch;
 }
 
 .status {
   margin: var(--space-8) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.footer {
-  padding: var(--space-6) var(--space-4);
-  border-top: 1px solid var(--color-border);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -79,11 +85,15 @@
     padding: var(--space-3) var(--space-8);
   }
 
-  .footer {
+  .main {
+    padding: var(--space-16) var(--space-8);
+  }
+
+  .footerInner {
     padding: var(--space-6) var(--space-8);
   }
 
   .title {
-    font-size: calc(var(--text-3xl) * 1.25);
+    font-size: var(--text-4xl);
   }
 }

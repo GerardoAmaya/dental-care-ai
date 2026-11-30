@@ -1,0 +1,41 @@
+import type { SVGProps } from 'react';
+
+// Íconos propios, trazo de 1.75 sobre 24 px, color del texto (currentColor).
+// Siempre decorativos: el texto o el aria-label del control dicen qué hace.
+const PATHS = {
+  sun: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  moon: 'M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z',
+  chevronRight: 'm9 6 6 6-6 6',
+  chevronLeft: 'm15 6-6 6 6 6',
+  search: 'm20 20-4.2-4.2M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z',
+  logOut: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10',
+  replay: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4',
+  tooth:
+    'M7.5 3.5c-2.5 0-4 2-4 4.6 0 2.3 1 3.8 1.6 6.2.6 2.5.8 6.2 2.7 6.2 1.6 0 1.6-4.3 4.2-4.3s2.6 4.3 4.2 4.3c1.9 0 2.1-3.7 2.7-6.2.6-2.4 1.6-3.9 1.6-6.2 0-2.6-1.5-4.6-4-4.6-1.9 0-2.9 1-4.5 1s-2.6-1-4.5-1Z',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({
+  name,
+  size = 20,
+  ...rest
+}: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...rest}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

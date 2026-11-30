@@ -56,3 +56,34 @@ h3 {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Cambio de tema: el círculo lo anima ThemeToggle; aquí se apaga el fundido
+   por defecto solo durante ese cambio. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Navegación entre pantallas: fundido corto del resto de la página. */
+::view-transition-old(root) {
+  animation-duration: var(--duration-base);
+}
+
+::view-transition-new(root) {
+  animation-duration: var(--duration-slow);
+}
+
+/* El nombre del paciente se transforma en el encabezado de su expediente. */
+::view-transition-group(.patient-name) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

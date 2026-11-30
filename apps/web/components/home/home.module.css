@@ -1,0 +1,112 @@
+/* Portada: texto a la izquierda (5 columnas) y la consulta de ejemplo a la
+   derecha (7). En celular se apilan y la consulta va después del botón. */
+.hero {
+  display: grid;
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.copy {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 34rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.125rem);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  max-width: 34em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: 34em;
+}
+
+.steps {
+  margin-top: var(--space-16);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.stepsTitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+/* Los tres pasos sí son una secuencia: el número dice el orden. */
+.stepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-8);
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  color: var(--color-brand);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  font-weight: var(--weight-bold);
+}
+
+.stepBody {
+  margin: 0;
+  color: var(--color-text-muted);
+  max-width: 32ch;
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    gap: var(--space-12);
+  }
+
+  .copy {
+    position: sticky;
+    top: var(--space-8);
+    padding-top: var(--space-6);
+  }
+
+  .stepList {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -154,6 +154,15 @@ help-files/          material de origen del plan (no se versiona)
 - Dirección visual: A, "Porcelana" (blancos con tinte verde, tinta grafito,
   jade como marca; Instrument Sans e IBM Plex Mono para datos). Referencia:
   https://claude.ai/artifact/2W6oJE6hsXsz7BQdRSBYcL
+- Componentes base en `packages/ui` (`Button`, `Field`, `Icon` con íconos
+  propios en SVG). Antes de escribir un control nuevo, usar o extender estos.
+- Movimiento: Motion (`motion/react`) para estados de la interfaz,
+  `<ViewTransition>` de React para pasar entre pantallas, CSS para lo pequeño.
+  Duraciones cortas (tokens `--duration-*` y `motion.ts`), solo `transform` y
+  `opacity`, y con `prefers-reduced-motion` todo es inmediato. Un solo momento
+  orquestado por pantalla; el contenido nunca depende de una animación.
+- Dinero con `formatMoney` (`apps/web/lib/format.ts`): convención de El
+  Salvador, "$1,540".
 - El trabajo de interfaz usa la skill frontend-design: primero se define la
   dirección visual y después se escribe el código.
 

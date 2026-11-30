@@ -5,7 +5,8 @@
     "moduleResolution": "bundler",
     "lib": ["dom", "esnext"],
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "jsx": "react-jsx"
   },
   "include": ["src"]
 }

@@ -65,3 +65,38 @@ test('sin scroll horizontal y con cabeceras de seguridad', async ({ page }) => {
   expect(headers['x-powered-by']).toBeUndefined();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('buscar un paciente sin tildes y abrir su expediente', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByLabel('Buscar paciente').fill('jose');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('link', { name: /José Antonio Martínez/ }).click();
+  await expect(page).toHaveURL(/\/es\/app\/patients\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('José Antonio Martínez');
+  await expect(page.getByRole('img', { name: 'Odontograma sin hallazgos registrados.' }).first()).toBeAttached();
+  await page.getByRole('link', { name: 'Pacientes' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+});
+
+test('un expediente que no existe dice por qué', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.goto('/es/app/patients/00000000-0000-4000-8000-000000000000');
+  await expect(page.getByText('Este paciente no existe o no es de tu clínica.')).toBeVisible();
+});
+
+test('la portada arma la consulta de ejemplo hasta el total', async ({ page }) => {
+  await page.goto('/es');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('La consulta termina en un plan');
+  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'Ver de nuevo' })).toBeVisible();
+});
+
+test('con movimiento reducido la consulta aparece completa de inmediato', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es');
+  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 1_500 });
+});

@@ -1,18 +1,18 @@
 'use client';
 
 import { loginRequestSchema, sessionUserSchema } from '@dental/shared';
+import { Button, Field } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
-import styles from './forms.module.css';
-
-type Pending = 'login' | 'demo' | null;
+import { DemoButton } from './DemoButton';
+import styles from './login.module.css';
 
 export function LoginForm() {
   const t = useTranslations('Login');
   const router = useRouter();
-  const [pending, setPending] = useState<Pending>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function messageFor(caught: unknown): string {
@@ -24,19 +24,7 @@ export function LoginForm() {
     return t('errors.generic');
   }
 
-  async function run(kind: Exclude<Pending, null>, work: () => Promise<unknown>) {
-    setPending(kind);
-    setError(null);
-    try {
-      await work();
-      router.push('/app');
-    } catch (caught) {
-      setError(messageFor(caught));
-      setPending(null);
-    }
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const parsed = loginRequestSchema.safeParse({ email: data.get('email'), password: data.get('password') });
@@ -44,52 +32,56 @@ export function LoginForm() {
       setError(t('errors.invalidRequest'));
       return;
     }
-    void run('login', () =>
-      apiFetch('/auth/login', sessionUserSchema, { method: 'POST', body: JSON.stringify(parsed.data) }),
-    );
+    setBusy(true);
+    setError(null);
+    try {
+      await apiFetch('/auth/login', sessionUserSchema, { method: 'POST', body: JSON.stringify(parsed.data) });
+      router.push('/app');
+    } catch (caught) {
+      setError(messageFor(caught));
+      setBusy(false);
+    }
   }
 
   return (
-    <div className={styles.card}>
-      <p className={styles.hint}>{t('demoHint')}</p>
-      <button
-        type="button"
-        className={styles.primary}
-        disabled={pending !== null}
-        onClick={() => void run('demo', () => apiFetch('/auth/demo', sessionUserSchema, { method: 'POST' }))}
-      >
-        {pending === 'demo' ? t('signingIn') : t('demo')}
-      </button>
+    <div className={styles.panel}>
+      <section className={styles.demo} aria-labelledby="demo-heading">
+        <h2 id="demo-heading" className={styles.sectionTitle}>
+          {t('demoTitle')}
+        </h2>
+        <p className={styles.hint}>{t('demoHint')}</p>
+        <DemoButton size="regular" onError={(caught) => setError(messageFor(caught))} />
+      </section>
 
-      <hr className={styles.divider} />
-
-      <form className={styles.form} onSubmit={onSubmit} noValidate>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="email">
-            {t('email')}
-          </label>
-          <input className={styles.input} id="email" name="email" type="email" autoComplete="username" required />
-        </div>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="password">
-            {t('password')}
-          </label>
-          <input
-            className={styles.input}
+      <section className={styles.account} aria-labelledby="account-heading">
+        <h2 id="account-heading" className={styles.sectionTitle}>
+          {t('formTitle')}
+        </h2>
+        <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
+          <Field
+            label={t('email')}
+            id="email"
+            type="email"
+            autoComplete="username"
+            required
+            aria-invalid={error ? true : undefined}
+          />
+          <Field
+            label={t('password')}
             id="password"
-            name="password"
             type="password"
             autoComplete="current-password"
             required
+            aria-invalid={error ? true : undefined}
           />
-        </div>
-        <p className={styles.error} role="alert" aria-live="polite">
-          {error}
-        </p>
-        <button type="submit" className={styles.secondary} disabled={pending !== null}>
-          {pending === 'login' ? t('signingIn') : t('submit')}
-        </button>
-      </form>
+          <p className={styles.error} role="alert" aria-live="polite">
+            {error}
+          </p>
+          <Button type="submit" variant="secondary" busy={busy}>
+            {t('submit')}
+          </Button>
+        </form>
+      </section>
     </div>
   );
 }

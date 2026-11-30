@@ -16,8 +16,40 @@
     "switchTo": "English"
   },
   "Home": {
-    "title": "Del sillón al plan firmado",
-    "lead": "La consulta se convierte en un plan de tratamiento que el paciente entiende, firma y paga desde su celular.",
+    "title": "La consulta termina en un plan que el paciente entiende, firma y paga.",
+    "lead": "La dentista dicta lo que ve, el odontograma se llena y el presupuesto se arma solo. El paciente recibe su plan en el celular, con cada tratamiento explicado y su precio.",
+    "ctaDemo": "Probar la demo",
+    "ctaSignIn": "Entrar con correo",
+    "demoNote": "Entras a una clínica ficticia. Hoy la demo muestra el acceso por clínica y la lista de pacientes; el odontograma, los planes y los pagos llegan en las próximas fases.",
+    "stepsTitle": "De la consulta al pago",
+    "steps": {
+      "dictate": {
+        "title": "Dictar",
+        "body": "La dentista describe los hallazgos en voz alta. La IA los propone en el odontograma y ella confirma cada uno."
+      },
+      "explain": {
+        "title": "Explicar",
+        "body": "El paciente recibe un link con su boca, cada tratamiento en palabras simples y lo que cuesta."
+      },
+      "sign": {
+        "title": "Firmar y pagar",
+        "body": "Acepta por etapas, firma el consentimiento en su celular y paga la primera."
+      }
+    },
+    "demo": {
+      "patient": "Paciente de ejemplo",
+      "visit": "Consulta del 30 nov 2026",
+      "chartLabel": "Odontograma de ejemplo con caries en 16 oclusal y 24 mesial, resina existente en 21, endodoncia y corona planeadas en 36, y un implante planeado en 46, que falta.",
+      "dictation": "Dictado",
+      "plan": "Presupuesto",
+      "planEmpty": "Aparece con el primer tratamiento.",
+      "planItem": "{treatment} en {tooth}",
+      "lineSurface": "{tooth} {surface}: {condition}{status}",
+      "lineTooth": "{tooth}: {condition}{status}",
+      "total": "Total",
+      "caption": "Datos inventados. Así se ve una consulta cuando la dentista dicta.",
+      "replay": "Ver de nuevo"
+    },
     "status": "Fase 0: fundaciones en construcción.",
     "cta": "Entrar"
   },
@@ -28,8 +60,8 @@
   },
   "Login": {
     "title": "Entrar",
-    "lead": "Accede a la app de tu clínica.",
-    "demoHint": "Prueba con una clínica ficticia, sin crear cuenta.",
+    "lead": "Entra a la app de tu clínica.",
+    "demoHint": "Entras como la Dra. Ana Lucía Ramírez, de una clínica ficticia con 8 pacientes.",
     "demo": "Probar la demo",
     "email": "Correo",
     "password": "Contraseña",
@@ -40,7 +72,9 @@
       "rateLimited": "Demasiados intentos. Espera un minuto y vuelve a probar.",
       "invalidRequest": "Revisa el correo y la contraseña.",
       "generic": "No se pudo entrar. Vuelve a intentarlo."
-    }
+    },
+    "demoTitle": "Probar sin cuenta",
+    "formTitle": "Entrar con tu cuenta"
   },
   "App": {
     "title": "Mi clínica",
@@ -55,6 +89,52 @@
       "owner": "Dueña o dueño de la clínica",
       "dentist": "Dentista",
       "assistant": "Asistente"
-    }
+    },
+    "search": "Buscar paciente",
+    "searchPlaceholder": "Nombre o apellido",
+    "noMatches": "Ningún paciente coincide con “{query}”.",
+    "age": "{years, plural, one {# año} other {# años}}",
+    "openPatient": "Abrir el expediente de {name}"
+  },
+  "Odontogram": {
+    "surfaces": {
+      "occlusal": "oclusal",
+      "incisal": "incisal",
+      "mesial": "mesial",
+      "distal": "distal",
+      "buccal": "vestibular",
+      "lingual": "lingual",
+      "palatal": "palatino"
+    },
+    "conditions": {
+      "caries": "caries",
+      "resin": "resina",
+      "sealant": "sellante",
+      "root_canal": "endodoncia",
+      "crown": "corona",
+      "extraction": "extracción",
+      "missing": "ausente",
+      "implant": "implante"
+    },
+    "treatments": {
+      "resin": "Resina",
+      "root_canal": "Endodoncia",
+      "crown": "Corona",
+      "implant": "Implante"
+    },
+    "existing": " (existente)",
+    "legendPending": "Pendiente",
+    "legendDone": "Realizado"
+  },
+  "Patient": {
+    "title": "Expediente",
+    "back": "Pacientes",
+    "born": "nació el {date}",
+    "chartTitle": "Odontograma",
+    "chartLabel": "Odontograma sin hallazgos registrados.",
+    "chartEmpty": "Sin hallazgos registrados. Aquí aparecerá lo que se diagnostique en cada consulta.",
+    "notFound": "Este paciente no existe o no es de tu clínica.",
+    "error": "No se pudo cargar el expediente.",
+    "retry": "Reintentar"
   }
 }

@@ -1,3 +1,10 @@
+/* App del dentista. Columna de lectura cómoda, alineada a la izquierda. */
+.page {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 44rem;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -6,73 +13,188 @@
   gap: var(--space-4);
 }
 
-.eyebrow {
+.clinic {
   margin: 0 0 var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
 .heading {
+  margin: 0;
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
 }
 
 .who {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
 }
 
+.listHeader {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .sectionTitle {
-  margin-top: var(--space-8);
+  margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
 }
 
+.search {
+  max-width: 24rem;
+}
+
 .list {
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  background: var(--color-background);
+}
+
+.list li + li {
+  border-top: 1px solid var(--color-border);
 }
 
 .row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  min-height: var(--touch-target);
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.row + .row {
-  border-top: 1px solid var(--color-border);
+.row:hover {
+  background: var(--color-surface);
+}
+
+.row:focus-visible {
+  outline-offset: -3px;
 }
 
 .name {
   font-weight: var(--weight-medium);
+  min-width: 0;
 }
 
 .meta {
+  display: inline-flex;
+  gap: var(--space-4);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   white-space: nowrap;
+  text-align: right;
+}
+
+.metaAge {
+  display: none;
+  color: var(--color-text);
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.row:hover .chevron {
+  transform: translateX(2px);
 }
 
 .state {
-  margin-top: var(--space-4);
-  padding: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-lg);
   color: var(--color-text-muted);
   text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
 }
 
+/* Esqueleto con la forma de la lista real, para que nada salte al cargar. */
 .skeleton {
-  height: var(--space-4);
+  display: block;
+  height: 0.875rem;
   border-radius: var(--radius-sm);
   background: var(--color-surface);
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding: 0 var(--space-4);
+}
+
+/* Expediente */
+.back {
+  justify-self: start;
+  margin-left: calc(-1 * var(--space-3));
+}
+
+.record {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.recordName {
+  margin: 0;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.recordMeta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chartSection {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  container: odontogram / inline-size;
+}
+
+.chartNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 30rem) {
+  .metaAge {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .heading {
+    font-size: var(--text-3xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row:hover .chevron {
+    transform: none;
+  }
 }

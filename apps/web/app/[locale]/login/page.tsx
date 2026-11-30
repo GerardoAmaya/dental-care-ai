@@ -3,7 +3,8 @@ import { useTranslations } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { use } from 'react';
 import { LoginForm } from '@/components/LoginForm';
-import styles from '@/components/site.module.css';
+import styles from '@/components/login.module.css';
+import site from '@/components/site.module.css';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/login'>): Promise<Metadata> {
   const { locale } = await params;
@@ -20,10 +21,12 @@ export default function LoginPage({ params }: PageProps<'/[locale]/login'>) {
 function Login() {
   const t = useTranslations('Login');
   return (
-    <>
-      <h1 className={styles.title}>{t('title')}</h1>
-      <p className={styles.lead}>{t('lead')}</p>
+    <div className={styles.page}>
+      <div>
+        <h1 className={site.title}>{t('title')}</h1>
+        <p className={site.lead}>{t('lead')}</p>
+      </div>
       <LoginForm />
-    </>
+    </div>
   );
 }
