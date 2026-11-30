@@ -123,6 +123,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@dental/odontogram':
+        specifier: workspace:*
+        version: link:../../packages/odontogram
       '@dental/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -169,6 +172,28 @@ importers:
       eslint-config-next:
         specifier: 16.4.6
         version: 16.4.6(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/odontogram:
+    dependencies:
+      '@dental/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3

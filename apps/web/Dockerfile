@@ -23,11 +23,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
+COPY packages/odontogram/package.json packages/odontogram/
 RUN --mount=type=cache,id=dental-pnpm,target=/pnpm-store \
     pnpm install --frozen-lockfile --store-dir /pnpm-store --filter @dental/web...
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY packages/ui packages/ui
+COPY packages/odontogram packages/odontogram
 COPY apps/web apps/web
 ENV BUILD_STANDALONE=1
 RUN pnpm --filter @dental/shared build && pnpm --filter @dental/web build

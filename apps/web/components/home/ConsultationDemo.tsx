@@ -4,7 +4,7 @@ import { surfaceName } from '@dental/shared';
 import { Button, Icon } from '@dental/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Odontogram } from '../odontogram/Odontogram';
+import { Odontogram } from '@dental/odontogram';
 import { SCRIPT, type ScriptStep } from './script';
 import { formatMoney } from '@/lib/format';
 import styles from './demo.module.css';

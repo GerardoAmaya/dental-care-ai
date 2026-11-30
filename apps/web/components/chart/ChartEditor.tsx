@@ -25,8 +25,7 @@ import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState }
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
-import { WIDE } from '../odontogram/geometry';
-import { Odontogram, type ChartSelection } from '../odontogram/Odontogram';
+import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
 import styles from './chart.module.css';
 
 type Condition = Finding['condition'];

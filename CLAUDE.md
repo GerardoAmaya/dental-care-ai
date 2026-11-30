@@ -63,7 +63,8 @@ apps/web/            Next.js: app del dentista y ruta pública del paciente
 apps/web/messages/   es.json y en.json, con exactamente las mismas llaves
 apps/api/            NestJS + Prisma (prisma/ con el esquema y migraciones)
 packages/shared/     Zod, tipos y catálogo FDI compartidos
-packages/ui/         tokens.css y utilidades de tema
+packages/ui/         tokens.css, utilidades de tema y componentes base
+packages/odontogram/ odontograma en SVG (solo lectura o editable)
 docs/adr/            decisiones de arquitectura
 infra/               Terraform (fase 0, bloque 5)
 help-files/          material de origen del plan (no se versiona)

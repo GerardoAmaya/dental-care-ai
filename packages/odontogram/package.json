@@ -1,0 +1,28 @@
+{
+  "name": "@dental/odontogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Odontograma en SVG con convenciones FDI: solo lectura o editable, dos disposiciones (ancha y compacta).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "dependencies": {
+    "@dental/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

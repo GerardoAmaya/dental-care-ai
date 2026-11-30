@@ -272,8 +272,8 @@ la fase 0 en un teléfono real todavía pendiente.
 
 **Estado:** modelo de datos, dominio compartido, API, odontograma 2D
 interactivo, presupuesto en vivo y lista de precios: hechos, con pruebas y
-desplegados. Falta mover el odontograma a `packages/odontogram` y la
-verificación en un teléfono real.
+desplegados. El odontograma vive en `packages/odontogram`. Falta la verificación en un
+teléfono real.
 
 **Objetivo:** la dentista registra hallazgos en un odontograma 2D, el sistema
 arma el plan con los precios de su clínica y muestra el presupuesto. Todo sobre

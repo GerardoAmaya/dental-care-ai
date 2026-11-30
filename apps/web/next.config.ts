@@ -50,8 +50,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  // @dental/ui se publica como código TypeScript y CSS sin compilar.
-  transpilePackages: ['@dental/ui'],
+  // @dental/ui y @dental/odontogram se publican como TypeScript y CSS sin compilar.
+  transpilePackages: ['@dental/ui', '@dental/odontogram'],
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },

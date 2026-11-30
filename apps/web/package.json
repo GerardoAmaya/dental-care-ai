@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dental/odontogram": "workspace:*",
     "@dental/shared": "workspace:*",
     "@dental/ui": "workspace:*",
     "@sentry/nextjs": "11.20.0",
