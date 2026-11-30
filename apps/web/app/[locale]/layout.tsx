@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -8,6 +9,17 @@ import { routing } from '@/i18n/routing';
 import styles from '@/components/site.module.css';
 import '@dental/ui/tokens.css';
 import '@/styles/base.css';
+
+// Tipografía de la dirección Porcelana. next/font las aloja en el propio sitio
+// (sin pedir nada a Google en ejecución, la CSP sigue siendo de mismo origen) y
+// publica las variables que tokens.css convierte en --font-body y --font-mono.
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-body-loaded', display: 'swap' });
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono-loaded',
+  display: 'swap',
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -26,8 +38,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 export const viewport: Viewport = {
   // Barra del navegador según el tema (mismos valores que --color-background).
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1113' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfcfb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1513' },
   ],
 };
 
@@ -40,7 +52,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     // data-theme lo fija el script antes de pintar; por eso el aviso de
     // hidratación se silencia solo en <html>.
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={`${instrument.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>

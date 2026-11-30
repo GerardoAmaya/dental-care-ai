@@ -151,8 +151,9 @@ help-files/          material de origen del plan (no se versiona)
   horizontal.
 - Toda pantalla nueva se revisa con capturas en escritorio y móvil, en ambos
   temas, antes de darla por terminada.
-- La dirección visual definitiva se elige en la fase 0 (bloque design
-  system). Hasta entonces los tokens son provisionales y neutros.
+- Dirección visual: A, "Porcelana" (blancos con tinte verde, tinta grafito,
+  jade como marca; Instrument Sans e IBM Plex Mono para datos). Referencia:
+  https://claude.ai/artifact/2W6oJE6hsXsz7BQdRSBYcL
 - El trabajo de interfaz usa la skill frontend-design: primero se define la
   dirección visual y después se escribe el código.
 

@@ -2,9 +2,11 @@
  * Tokens de diseño: la única fuente de colores, tipografía, espaciado, radios
  * y sombras. Ningún componente usa valores sueltos (scripts/check-tokens.mjs).
  *
- * PROVISIONALES: paleta neutra hasta elegir la dirección visual en la fase 0
- * (bloque design system). Los nombres de los tokens se mantienen; cambian los
- * valores. tokens.spec.ts comprueba el contraste AA de cada par en ambos temas.
+ * Dirección A, "Porcelana" (elegida el 29 de noviembre de 2026): blancos con
+ * un tinte verde, tinta grafito y un jade de instrumental esterilizado.
+ * Instrument Sans para todo el texto e IBM Plex Mono para datos (fechas,
+ * números de pieza FDI, precios). tokens.spec.ts comprueba el contraste AA de
+ * cada par en ambos temas.
  *
  * Rojo y azul quedan reservados para el odontograma (pendiente y realizado):
  * la interfaz usa --color-brand.
@@ -42,7 +44,7 @@
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
-  --radius-lg: 1rem;
+  --radius-lg: 0.875rem;
   --radius-full: 999px;
 
   /* Área táctil mínima (PLAN.md, definición de terminado). */
@@ -59,31 +61,31 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --color-background: #ffffff;
-  --color-surface: #f3f4f6;
-  --color-border: #d4d7dd;
-  --color-text: #15171a;
-  --color-text-muted: #5a6069;
-  --color-brand: #1f2328;
+  --color-background: #fbfcfb;
+  --color-surface: #eef3f0;
+  --color-border: #d3ddd8;
+  --color-text: #142320;
+  --color-text-muted: #4c5d57;
+  --color-brand: #1f6f55;
   --color-on-brand: #ffffff;
-  --color-focus: #1f2328;
+  --color-focus: #1f6f55;
   --color-danger: #b42318;
   --color-odontogram-pending: #c62828;
   --color-odontogram-done: #1565c0;
-  --shadow-raised: 0 1px 2px color-mix(in srgb, var(--color-text) 12%, transparent);
+  --shadow-raised: 0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
 /* Tema oscuro */
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-background: #0f1113;
-  --color-surface: #181b1f;
-  --color-border: #2f343b;
-  --color-text: #eceef0;
-  --color-text-muted: #a0a7b0;
-  --color-brand: #eceef0;
-  --color-on-brand: #0f1113;
-  --color-focus: #eceef0;
+  --color-background: #0e1513;
+  --color-surface: #16201d;
+  --color-border: #2a3732;
+  --color-text: #e6eeea;
+  --color-text-muted: #9fb0a9;
+  --color-brand: #5cc59d;
+  --color-on-brand: #06231a;
+  --color-focus: #5cc59d;
   --color-danger: #ff7a6e;
   --color-odontogram-pending: #ff6b6b;
   --color-odontogram-done: #6aa9ff;
