@@ -25,6 +25,13 @@ export TF_VAR_neon_owner_password="$(neon "/branches/${BRANCH_ID}/roles/dental_o
 
 # Llave de Claude (opcional): de .env a una variable sensible, sin imprimirla.
 export TF_VAR_anthropic_api_key="$(read_env ANTHROPIC_API_KEY)"
+# Certificado de la clínica (pnpm --filter @dental/api cert:clinic).
+export TF_VAR_clinic_cert_p12="$(read_env CLINIC_CERT_P12)"
+export TF_VAR_clinic_cert_password="$(read_env CLINIC_CERT_PASSWORD)"
+if [ -z "$TF_VAR_clinic_cert_p12" ]; then
+  echo "Falta CLINIC_CERT_P12 en .env: pnpm --filter @dental/api cert:clinic" >&2
+  exit 1
+fi
 
 terraform init -input=false -reconfigure -backend-config="bucket=${STATE_BUCKET}" >/dev/null
 terraform "$@"

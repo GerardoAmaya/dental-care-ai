@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { MAX_AUDIO_BYTES, type ApiError } from '@dental/shared';
+import { raw } from 'express';
 import helmet, { type HelmetOptions } from 'helmet';
 import type { AppConfig } from './config/config.module.js';
 import { AUDIO_TYPES } from './dictation/speech.service.js';
@@ -29,6 +30,9 @@ export function configureApp(app: INestApplication, config: Pick<AppConfig, 'web
   const express = app as NestExpressApplication;
   if (config.trustProxy) express.set('trust proxy', config.trustProxy);
   express.disable('x-powered-by');
+  // El webhook de Stripe se verifica sobre el cuerpo crudo: va antes del
+  // parser JSON, que deja pasar lo que ya se leyó.
+  express.use('/v1/webhooks/stripe', raw({ type: 'application/json', limit: '256kb' }));
   express.useBodyParser('json', { limit: JSON_BODY_LIMIT });
   express.useBodyParser('raw', { type: Object.keys(AUDIO_TYPES), limit: MAX_AUDIO_BYTES });
   app.use(helmet(HELMET_OPTIONS));

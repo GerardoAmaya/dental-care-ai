@@ -3,11 +3,12 @@
 import { patientViewSchema, shareTokenSchema, surfaceName, type PatientView } from '@dental/shared';
 import { Button } from '@dental/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useState, useSyncExternalStore } from 'react';
+import { type FormEvent, useEffect, useState, useSyncExternalStore } from 'react';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { MouthViewer } from '../mouth/MouthViewer';
 import { Presentation } from '../mouth/Presentation';
+import { PatientStages } from '../plan/PatientStages';
 import styles from './patient.module.css';
 
 // El token vive en el fragmento de la URL; se lee en el navegador.
@@ -35,6 +36,25 @@ export function PatientLinkView() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  // Vuelta desde la página de pago (?pago=ok|cancelado): sin token en la URL,
+  // la sesión del paciente (cookie de 30 minutos) basta para seguir.
+  const [returned] = useState<'ok' | 'cancelled' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const value = new URLSearchParams(window.location.search).get('pago');
+    return value === 'ok' ? 'ok' : value === 'cancelado' ? 'cancelled' : null;
+  });
+
+  useEffect(() => {
+    let active = true;
+    apiFetch('/public/view', patientViewSchema)
+      .then((value) => active && setView(value))
+      .catch(() => undefined)
+      .finally(() => active && setRestoring(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +87,7 @@ export function PatientLinkView() {
     }
   }
 
-  if (token === undefined) return <div className={styles.page} aria-busy="true" />;
+  if (token === undefined || (restoring && !view)) return <div className={styles.page} aria-busy="true" />;
 
   if (!view) {
     return (
@@ -160,6 +180,8 @@ export function PatientLinkView() {
         </p>
         <p className={styles.note}>{t('note')}</p>
       </section>
+
+      <PatientStages returned={returned} />
     </div>
   );
 }

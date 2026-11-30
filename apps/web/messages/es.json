@@ -322,5 +322,72 @@
       "rateLimited": "Demasiadas peticiones seguidas. Espera un momento.",
       "save": "No se pudo guardar la nota."
     }
+  },
+  "Plan": {
+    "title": "Etapas del plan",
+    "empty": "Agrupa lo pendiente en etapas para que el paciente las firme y las pague por separado.",
+    "pick": "Tratamientos para la nueva etapa",
+    "name": "Nombre de la etapa",
+    "create": "{count, plural, =0 {Crear etapa} one {Crear etapa con # tratamiento} other {Crear etapa con # tratamientos}}",
+    "created": "Etapa creada.",
+    "createError": "No se pudo crear la etapa.",
+    "withdraw": "Retirar",
+    "withdrawn": "Etapa retirada.",
+    "withdrawError": "No se pudo retirar la etapa.",
+    "total": "Total",
+    "consentPdf": "Ver consentimiento firmado",
+    "noPayments": "El cobro en línea no está configurado: las etapas firmadas se pagan en la clínica.",
+    "loadError": "No se pudieron cargar las etapas.",
+    "status": {
+      "proposed": "Propuesta",
+      "accepted": "Firmada",
+      "paid": "Pagada",
+      "done": "Realizada",
+      "withdrawn": "Retirada"
+    },
+    "suggestions": {
+      "urgent": "Urgente",
+      "restore": "Restauración",
+      "implant": "Implante"
+    }
+  },
+  "PatientPlan": {
+    "title": "Tu plan por etapas",
+    "lead": "Revisa cada etapa, fírmala si estás de acuerdo y págala cuando quieras empezar.",
+    "stageName": "Etapa {number}: {name}",
+    "stageTotal": "Total de la etapa",
+    "on": "pieza {tooth}",
+    "review": "Leer y firmar",
+    "consentTitle": "Consentimiento informado",
+    "consent1": "La dentista me explicó los tratamientos de esta etapa, por qué los necesito, qué alternativas tengo y qué pasa si no me los hago.",
+    "consent2": "Entiendo que todo tratamiento tiene riesgos, como sensibilidad, dolor o inflamación pasajeros, y que pueden aparecer hallazgos que cambien el plan; en ese caso se me explicará y se pedirá de nuevo mi consentimiento.",
+    "consent3": "Acepto el precio de esta etapa. Puedo retirar este consentimiento antes de que empiece el tratamiento.",
+    "name": "Tu nombre completo",
+    "signHere": "Firma aquí con el dedo",
+    "clear": "Borrar la firma",
+    "typeName": "Usar mi nombre como firma",
+    "accept": "Leí el consentimiento y lo acepto",
+    "sign": "Firmar la etapa",
+    "cancel": "Cancelar",
+    "needSignature": "Falta tu firma.",
+    "signed": "Etapa firmada. Te enviamos una copia en PDF aquí mismo.",
+    "signedBy": "Firmada por {name}.",
+    "consentPdf": "Ver el PDF",
+    "pay": "Pagar {amount}",
+    "paid": "Pago recibido.",
+    "payAtClinic": "Esta etapa se paga en la clínica.",
+    "paidReturn": "Recibimos tu pago. La confirmación puede tardar unos segundos.",
+    "cancelledReturn": "No se hizo ningún cobro. Puedes pagar cuando quieras.",
+    "payError": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+    "signError": "No se pudo guardar la firma. Inténtalo de nuevo.",
+    "expired": "Este link ya no es válido. Pide uno nuevo a tu clínica.",
+    "loadError": "No se pudo cargar tu plan.",
+    "status": {
+      "proposed": "Por firmar",
+      "accepted": "Firmada",
+      "paid": "Pagada",
+      "done": "Realizada",
+      "withdrawn": "Retirada"
+    }
   }
 }

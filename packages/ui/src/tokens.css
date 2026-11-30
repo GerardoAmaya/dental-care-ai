@@ -68,6 +68,14 @@
   --layout-text: 38rem;
 }
 
+/* Firma del paciente: papel claro y tinta oscura en los dos temas, porque el
+   trazo termina en un PDF blanco. */
+:root {
+  --color-signature-paper: #fbfcfb;
+  --color-signature-ink: #142320;
+  --color-signature-guide: #7b8a84;
+}
+
 /* Tema claro */
 :root,
 [data-theme='light'] {

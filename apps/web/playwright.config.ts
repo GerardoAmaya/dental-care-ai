@@ -54,6 +54,8 @@ export default defineConfig({
         RATE_LIMIT_SCALE: '20',
         // Dictado con el intérprete por reglas: sin red ni costo (fase 3).
         AI_PROVIDER: 'fake',
+        // Pago con el proveedor de pruebas: cobra en el acto (fase 4).
+        PAYMENT_PROVIDER: 'fake',
       },
     },
     {

@@ -26,6 +26,15 @@ export class ClinicDb {
     });
   }
 
+  // Webhook de pago ya verificado: la transacción solo ve el pago con esa
+  // referencia del proveedor (política payment_access).
+  runForPaymentRef<T>(ref: string, work: (tx: ClinicTx) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.payment_ref', ${ref}, true)`;
+      return work(tx);
+    });
+  }
+
   static async setClinic(tx: ClinicTx, clinicId: string): Promise<void> {
     await tx.$executeRaw`SELECT set_config('app.clinic_id', ${clinicId}, true)`;
   }

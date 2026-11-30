@@ -78,6 +78,21 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "SPEECH_PROVIDER"
         value = "google"
       }
+      # Sello de los consentimientos. Sin llaves de Stripe, el cobro en línea
+      # queda apagado (PAYMENT_PROVIDER por defecto) y la etapa se paga en la
+      # clínica.
+      dynamic "env" {
+        for_each = ["CLINIC_CERT_P12", "CLINIC_CERT_PASSWORD"]
+        content {
+          name = env.value
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.api[lower(replace(env.value, "_", "-"))].secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
       # La demo es parte del portafolio; en producción hay que pedirla.
       env {
         name  = "DEMO_ENABLED"

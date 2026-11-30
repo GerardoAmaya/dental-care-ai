@@ -30,6 +30,7 @@ import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
 import { DictationPanel } from '../dictation/DictationPanel';
 import { NotePanel } from '../dictation/NotePanel';
 import { MouthViewer } from '../mouth/MouthViewer';
+import { PlanStages } from '../plan/PlanStages';
 import { Presentation } from '../mouth/Presentation';
 import styles from './chart.module.css';
 
@@ -457,6 +458,13 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
             </p>
           ) : null}
         </section>
+
+        <div className={styles.panel}>
+          <PlanStages
+            patientId={patientId}
+            version={findings.map((finding) => `${keyString(keyOf(finding))}=${finding.status}`).join('|')}
+          />
+        </div>
 
         <section aria-labelledby="history-title" className={styles.panel}>
           <h3 id="history-title" className={styles.panelTitle}>

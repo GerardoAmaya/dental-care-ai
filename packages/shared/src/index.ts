@@ -9,3 +9,5 @@ export * from './treatments.js';
 export * from './dates.js';
 export * from './share.js';
 export * from './dictation.js';
+export * from './plan.js';
+export * from './money.js';

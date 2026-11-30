@@ -58,3 +58,15 @@ variable "anthropic_api_key" {
   default     = ""
   sensitive   = true
 }
+
+variable "clinic_cert_p12" {
+  description = "Certificado de la clínica (PKCS#12 en base64) para sellar consentimientos. Se genera con pnpm --filter @dental/api cert:clinic."
+  type        = string
+  sensitive   = true
+}
+
+variable "clinic_cert_password" {
+  description = "Contraseña del PKCS#12 de la clínica."
+  type        = string
+  sensitive   = true
+}

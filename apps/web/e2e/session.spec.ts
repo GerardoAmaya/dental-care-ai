@@ -283,3 +283,57 @@ test('dictar, desmarcar lo que no va, agregar y guardar la nota', async ({ page 
   await expect(page.getByText(/registró caries en 16 oclusal \(por dictado\)/)).toBeVisible();
   await expect(page.getByText(/Partió de un borrador de la IA/)).toBeVisible();
 });
+
+test('la dentista arma una etapa y la paciente la firma y la paga desde el link', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const stageName = `Etapa ${testInfo.project.name}`;
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.getByRole('link', { name: /Sofía Hernández/ }).click();
+
+  // Un tratamiento pendiente a una etapa nueva.
+  const builder = page.getByRole('group', { name: 'Tratamientos para la nueva etapa' });
+  await builder.getByRole('checkbox').first().check();
+  await page.getByRole('combobox', { name: 'Nombre de la etapa' }).fill(stageName);
+  await page.getByRole('button', { name: 'Crear etapa con 1 tratamiento' }).click();
+  const staffStage = page.getByRole('listitem').filter({ hasText: stageName });
+  await expect(staffStage.getByText('Propuesta')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Crear link' }).click();
+  const url = await page.getByRole('textbox', { name: 'Copiar link' }).inputValue();
+
+  const patientContext = await browser.newContext();
+  const patient = await patientContext.newPage();
+  await patient.goto(url);
+  await patient.getByLabel('Fecha de nacimiento').fill('1991-04-12');
+  await patient.getByRole('button', { name: 'Ver mi plan' }).click();
+  await expect(patient.getByRole('heading', { name: 'Tu plan por etapas' })).toBeVisible();
+
+  const stage = patient
+    .getByRole('listitem')
+    .filter({ has: patient.getByRole('heading', { name: new RegExp(stageName) }) });
+  await stage.getByRole('button', { name: 'Leer y firmar' }).click();
+  await stage.getByRole('textbox', { name: 'Tu nombre completo' }).fill('Sofía Hernández Alvarado');
+  // Firma con el nombre escrito: la alternativa a dibujar, también para teclado.
+  await stage.getByRole('button', { name: 'Usar mi nombre como firma' }).click();
+  await stage.getByRole('checkbox', { name: 'Leí el consentimiento y lo acepto' }).check();
+  await stage.getByRole('button', { name: 'Firmar la etapa' }).click();
+  await expect(patient.getByRole('status').filter({ hasText: 'Etapa firmada.' })).toBeVisible();
+  await expect(stage.getByText('Firmada por Sofía Hernández Alvarado.')).toBeVisible();
+
+  // El PDF firmado se abre desde el link.
+  const pdfHref = await stage.getByRole('link', { name: 'Ver el PDF' }).getAttribute('href');
+  const pdf = await patient.request.get(pdfHref!);
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+
+  await stage.getByRole('button', { name: /^Pagar \$/ }).click();
+  await expect(patient.getByRole('status').filter({ hasText: 'Pago recibido.' })).toBeVisible();
+  await expect(stage.getByText('Pagada')).toBeVisible();
+  await patientContext.close();
+
+  // La ficha se actualiza sola.
+  await expect(staffStage.getByText('Pagada')).toBeVisible({ timeout: 12_000 });
+});

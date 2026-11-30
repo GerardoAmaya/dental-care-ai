@@ -62,6 +62,17 @@ const envSchema = z
     // Voz a texto en el servidor: google (Speech-to-Text con la cuenta de
     // servicio de Cloud Run) o none (el doctor escribe o pega el dictado).
     SPEECH_PROVIDER: z.enum(['google', 'none']).default('none'),
+    // Certificado de la clínica (PKCS#12 en base64) para sellar los
+    // consentimientos (docs/adr/0008). Sin él, fuera de producción se genera
+    // uno autofirmado en memoria al arrancar.
+    CLINIC_CERT_P12: z.string().min(1).optional(),
+    CLINIC_CERT_PASSWORD: z.string().default(''),
+    // Pago (docs/adr/0010): stripe solo con llaves de prueba; fake cobra al
+    // instante y es solo para pruebas (prohibido en producción); none apaga el
+    // cobro en línea. Por defecto, stripe si hay llave.
+    PAYMENT_PROVIDER: z.enum(['stripe', 'fake', 'none']).optional(),
+    STRIPE_SECRET_KEY: z.string().startsWith('sk_test_', 'solo llaves de prueba').optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
   })
   .transform((env, context) => {
     if (env.RATE_LIMIT_SCALE !== 1 && env.NODE_ENV === 'production') {
@@ -70,6 +81,15 @@ const envSchema = z
     }
     if (env.AI_PROVIDER === 'fake' && env.NODE_ENV === 'production') {
       context.addIssue({ code: 'custom', path: ['AI_PROVIDER'], message: 'no se permite en producción' });
+      return z.NEVER;
+    }
+    if (env.PAYMENT_PROVIDER === 'fake' && env.NODE_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['PAYMENT_PROVIDER'], message: 'no se permite en producción' });
+      return z.NEVER;
+    }
+    const payments = env.PAYMENT_PROVIDER ?? (env.STRIPE_SECRET_KEY ? 'stripe' : 'none');
+    if (payments === 'stripe' && (!env.STRIPE_SECRET_KEY || !env.STRIPE_WEBHOOK_SECRET)) {
+      context.addIssue({ code: 'custom', path: ['STRIPE_WEBHOOK_SECRET'], message: 'Stripe necesita las dos llaves' });
       return z.NEVER;
     }
     if (env.AI_PROVIDER === 'anthropic' && !env.ANTHROPIC_API_KEY) {
@@ -88,6 +108,10 @@ const envSchema = z
       });
       return z.NEVER;
     }
+    if (!env.CLINIC_CERT_P12 && env.NODE_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['CLINIC_CERT_P12'], message: 'obligatorio en producción' });
+      return z.NEVER;
+    }
     return {
       nodeEnv: env.NODE_ENV,
       port: env.API_PORT ?? env.PORT ?? 4000,
@@ -102,6 +126,15 @@ const envSchema = z
         apiKey: env.ANTHROPIC_API_KEY ?? null,
         model: env.AI_MODEL,
         speech: env.SPEECH_PROVIDER,
+      },
+      consent: {
+        certP12: env.CLINIC_CERT_P12 ?? null,
+        certPassword: env.CLINIC_CERT_PASSWORD,
+      },
+      payments: {
+        provider: env.PAYMENT_PROVIDER ?? (env.STRIPE_SECRET_KEY ? 'stripe' : 'none'),
+        stripeSecretKey: env.STRIPE_SECRET_KEY ?? null,
+        stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET ?? null,
       },
       auth: {
         jwtSecret: env.JWT_SECRET,

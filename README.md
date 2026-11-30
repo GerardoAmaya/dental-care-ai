@@ -11,8 +11,10 @@ all data is fictitious).
 
 **Status:** phases 0 to 3 deployed on Cloud Run with Neon: foundations,
 clinical core (events, 2D chart, quotes), 3D viewer with the secure patient
-link and presentation mode, and AI dictation with the clinical note. Next:
-staged consent and payments. See [PLAN.md](PLAN.md).
+link and presentation mode, AI dictation with the clinical note, and staged
+consent: the patient signs each stage on their phone (PDF sealed with PAdES)
+and pays it through Stripe Checkout in test mode. Next: timeline and clinic
+dashboard. See [PLAN.md](PLAN.md).
 
 ## What it does
 

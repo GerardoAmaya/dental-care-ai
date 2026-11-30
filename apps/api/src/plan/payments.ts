@@ -1,0 +1,121 @@
+import type { Locale } from '@dental/shared';
+import Stripe from 'stripe';
+
+export interface CheckoutInput {
+  paymentId: string;
+  description: string;
+  amountCents: number;
+  idempotencyKey: string;
+  successUrl: string;
+  cancelUrl: string;
+  locale: Locale;
+}
+
+export interface CheckoutResult {
+  ref: string;
+  // Página de pago del proveedor; null si quedó pagado en el acto.
+  url: string | null;
+  paid: boolean;
+}
+
+export type WebhookOutcome = { kind: 'paid' | 'expired'; ref: string } | { kind: 'ignored' };
+
+export class InvalidWebhookError extends Error {}
+
+// Pago detrás de una interfaz (docs/adr/0010): el dominio no sabe de Stripe.
+export interface PaymentProvider {
+  readonly name: 'stripe' | 'fake';
+  createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
+  // Cierra un intento abierto para que no quede una segunda forma de pagar.
+  expire(ref: string): Promise<void>;
+  // Verifica la firma y traduce el evento. Lanza InvalidWebhookError si la
+  // firma no es válida.
+  parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome>;
+}
+
+export const PAYMENT_PROVIDER = Symbol('PAYMENT_PROVIDER');
+
+// Stripe Checkout en modo prueba: la página de pago es de Stripe, así que la
+// tarjeta nunca toca esta app. La configuración rechaza llaves que no sean de
+// prueba.
+export class StripeProvider implements PaymentProvider {
+  readonly name = 'stripe' as const;
+  private readonly stripe: Stripe;
+
+  constructor(
+    secretKey: string,
+    private readonly webhookSecret: string,
+  ) {
+    this.stripe = new Stripe(secretKey, { maxNetworkRetries: 2, timeout: 20_000 });
+  }
+
+  async createCheckout(input: CheckoutInput): Promise<CheckoutResult> {
+    const session = await this.stripe.checkout.sessions.create(
+      {
+        mode: 'payment',
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: 'usd',
+              unit_amount: input.amountCents,
+              product_data: { name: input.description },
+            },
+          },
+        ],
+        client_reference_id: input.paymentId,
+        metadata: { paymentId: input.paymentId },
+        locale: input.locale,
+        success_url: input.successUrl,
+        cancel_url: input.cancelUrl,
+        // Media hora: un intento viejo no queda abierto para pagar después.
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      },
+      { idempotencyKey: input.idempotencyKey },
+    );
+    if (!session.url) throw new Error('Stripe no devolvió la página de pago');
+    return { ref: session.id, url: session.url, paid: false };
+  }
+
+  async expire(ref: string): Promise<void> {
+    try {
+      await this.stripe.checkout.sessions.expire(ref);
+    } catch {
+      // Ya vencido o ya pagado: no hay nada que cerrar.
+    }
+  }
+
+  async parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome> {
+    if (!signature) throw new InvalidWebhookError();
+    let event: Stripe.Event;
+    try {
+      event = await this.stripe.webhooks.constructEventAsync(raw, signature, this.webhookSecret);
+    } catch {
+      throw new InvalidWebhookError();
+    }
+    if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+      const session = event.data.object;
+      return session.payment_status === 'paid' ? { kind: 'paid', ref: session.id } : { kind: 'ignored' };
+    }
+    if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
+      return { kind: 'expired', ref: event.data.object.id };
+    }
+    return { kind: 'ignored' };
+  }
+}
+
+// Solo pruebas (PAYMENT_PROVIDER=fake, prohibido en producción): cobra en el
+// acto, para recorrer el flujo sin red.
+export class FakeProvider implements PaymentProvider {
+  readonly name = 'fake' as const;
+
+  async createCheckout(input: CheckoutInput): Promise<CheckoutResult> {
+    return { ref: `fake_${input.paymentId}`, url: null, paid: true };
+  }
+
+  async expire(): Promise<void> {}
+
+  async parseWebhook(): Promise<WebhookOutcome> {
+    throw new InvalidWebhookError();
+  }
+}

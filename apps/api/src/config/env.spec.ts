@@ -14,6 +14,8 @@ describe('parseEnv', () => {
       version: 'dev',
       rateLimitScale: 1,
       ai: { provider: 'none', apiKey: null, model: 'claude-opus-5-5', speech: 'none' },
+      consent: { certP12: null, certPassword: '' },
+      payments: { provider: 'none', stripeSecretKey: null, stripeWebhookSecret: null },
       auth: {
         jwtSecret: SECRET,
         cookieSecure: false,
@@ -39,7 +41,8 @@ describe('parseEnv', () => {
   it('exige DATABASE_URL en producción y cookies seguras por defecto', () => {
     expect(() => parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
     expect(
-      parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' }).auth.cookieSecure,
+      parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a', CLINIC_CERT_P12: 'x' })
+        .auth.cookieSecure,
     ).toBe(true);
   });
 
@@ -54,7 +57,12 @@ describe('parseEnv', () => {
   });
 
   it('no acepta escalar los límites en producción', () => {
-    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' } as const;
+    const prod = {
+      JWT_SECRET: SECRET,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://a',
+      CLINIC_CERT_P12: 'x',
+    } as const;
     expect(() => parseEnv({ ...prod, RATE_LIMIT_SCALE: '20' })).toThrow(/RATE_LIMIT_SCALE/);
     expect(parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'test', RATE_LIMIT_SCALE: '20' }).rateLimitScale).toBe(20);
   });
@@ -64,14 +72,38 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...base, ANTHROPIC_API_KEY: 'sk-ant-test' }).ai.provider).toBe('anthropic');
     expect(parseEnv({ ...base, AI_PROVIDER: 'fake' }).ai.provider).toBe('fake');
     expect(() => parseEnv({ ...base, AI_PROVIDER: 'anthropic' })).toThrow(/ANTHROPIC_API_KEY/);
-    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production' as const, DATABASE_URL: 'postgresql://x@y/z' };
+    const prod = {
+      JWT_SECRET: SECRET,
+      NODE_ENV: 'production' as const,
+      DATABASE_URL: 'postgresql://x@y/z',
+      CLINIC_CERT_P12: 'x',
+    };
     expect(() => parseEnv({ ...prod, AI_PROVIDER: 'fake' })).toThrow(/AI_PROVIDER/);
     // El error nombra la variable, nunca su valor.
     expect(() => parseEnv({ ...base, AI_PROVIDER: 'anthropic' })).not.toThrow(/sk-ant/);
   });
 
+  it('pagos: solo llaves de prueba de Stripe, y el cobro falso nunca en producción', () => {
+    const base = { JWT_SECRET: SECRET, NODE_ENV: 'test' as const };
+    expect(() => parseEnv({ ...base, STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' })).toThrow(
+      /STRIPE_SECRET_KEY/,
+    );
+    expect(() => parseEnv({ ...base, STRIPE_SECRET_KEY: 'sk_test_x' })).toThrow(/STRIPE_WEBHOOK_SECRET/);
+    expect(
+      parseEnv({ ...base, STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' }).payments.provider,
+    ).toBe('stripe');
+    const prod = { ...base, NODE_ENV: 'production' as const, DATABASE_URL: 'postgresql://x@y/z', CLINIC_CERT_P12: 'x' };
+    expect(() => parseEnv({ ...prod, PAYMENT_PROVIDER: 'fake' })).toThrow(/PAYMENT_PROVIDER/);
+    expect(() => parseEnv({ ...prod, CLINIC_CERT_P12: undefined })).toThrow(/CLINIC_CERT_P12/);
+  });
+
   it('la demo falla cerrado: apagada en producción salvo que se pida', () => {
-    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' } as const;
+    const prod = {
+      JWT_SECRET: SECRET,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://a',
+      CLINIC_CERT_P12: 'x',
+    } as const;
     expect(parseEnv(prod).auth.demoEnabled).toBe(false);
     expect(parseEnv({ ...prod, DEMO_ENABLED: 'true' }).auth.demoEnabled).toBe(true);
     expect(parseEnv({ JWT_SECRET: SECRET }).auth.demoEnabled).toBe(true);

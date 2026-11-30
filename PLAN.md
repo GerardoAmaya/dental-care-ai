@@ -340,6 +340,31 @@ Falta probar la grabación en un teléfono real.
 desde el celular, descarta uno, agrega los otros dos y guarda la nota
 corregida; el historial los marca como dictados.
 
+### Fase 4 en detalle
+
+**Objetivo:** el paciente acepta su plan etapa por etapa desde el link: lee el
+consentimiento, firma con el dedo y paga la etapa; la dentista ve el estado de
+cada etapa en la ficha sin recargar (ADR 0008, 0010 y 0016).
+
+| Bloque          | Contenido                                                                                                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Etapas del plan | La dentista agrupa el presupuesto en etapas con nombre y orden. Al publicar, cada ítem guarda su precio (foto del precio): cambiar la lista de precios después no cambia lo que el paciente aceptó |
+| Consentimiento  | Texto por etapa con sus tratamientos y precios; el paciente escribe su nombre y firma en el celular; el servidor arma el PDF, guarda su huella SHA-256 y lo sella con PAdES propio                 |
+| Pago            | `PaymentProvider` con Stripe Checkout en modo prueba, idempotencia por intento y webhook con firma verificada; una etapa se paga solo después de firmada, y una sola vez                           |
+| Estado          | Propuesta, aceptada (firmada), pagada y realizada (cuando todos sus hallazgos están hechos); la ficha se actualiza sola mientras está abierta                                                      |
+| Pruebas         | Firma sin sesión del paciente, etapa de otra clínica, doble pago, webhook sin firma o repetido, PDF alterado detectado; e2e: firmar y pagar la primera etapa en el celular                         |
+
+**Estado:** etapas con foto del precio, consentimiento firmado en el celular y
+sellado con PAdES (huella SHA-256, verificada en las pruebas con un byte
+alterado), pago idempotente con webhook verificado y estado que se actualiza
+solo en la ficha: hechos, con pruebas. En producción el cobro en línea está
+apagado hasta tener llaves de prueba de Stripe; la etapa firmada dice que se
+paga en la clínica.
+
+**Verificación de la fase 4:** en un teléfono real, la paciente firma la
+primera etapa, abre el PDF y la paga con la tarjeta de prueba 4242; la ficha
+de la dentista pasa a "Pagada" sin recargar.
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.

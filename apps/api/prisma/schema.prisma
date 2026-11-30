@@ -61,6 +61,7 @@ model User {
   findingEvents FindingEvent[]
   shareLinks    ShareLink[]
   clinicalNotes ClinicalNote[]
+  planStages    PlanStage[]
 
   @@index([clinicId])
   @@map("user")
@@ -99,6 +100,7 @@ model Patient {
   visits        Visit[]
   findingStates FindingState[]
   shareLinks    ShareLink[]
+  planStages    PlanStage[]
 
   @@unique([id, clinicId], map: "patient_id_clinic_key")
   @@index([clinicId])
@@ -254,4 +256,91 @@ model ClinicalNote {
 
   @@index([patientId, createdAt])
   @@map("clinical_note")
+}
+
+// ---------------------------------------------------------------------------
+// Fase 4: etapas del plan, consentimiento firmado y pago (docs/adr/0008, 0010
+// y 0016). Restricciones, RLS y permisos en el SQL de la migración.
+// ---------------------------------------------------------------------------
+
+// Etapa del plan. Solo cambia su estado: proposed -> accepted (firmada) ->
+// paid, o withdrawn si la dentista la retira antes de que se firme.
+model PlanStage {
+  id          String   @id @default(uuid()) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  patientId   String   @map("patient_id") @db.Uuid
+  name        String
+  position    Int
+  status      String   @default("proposed")
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  patient   Patient    @relation(fields: [patientId, clinicId], references: [id, clinicId], map: "plan_stage_patient_fkey", onDelete: NoAction, onUpdate: NoAction)
+  createdBy User       @relation(fields: [createdById], references: [id], map: "plan_stage_created_by_fkey", onDelete: NoAction, onUpdate: NoAction)
+  items     PlanItem[]
+  consent   Consent?
+  payments  Payment[]
+
+  @@unique([id, clinicId, patientId], map: "plan_stage_id_clinic_patient_key")
+  @@index([patientId, position])
+  @@map("plan_stage")
+}
+
+// Un tratamiento de la etapa con su precio del momento en que se armó (foto):
+// cambiar la lista de precios después no cambia lo que el paciente aceptó.
+model PlanItem {
+  id         String @id @default(uuid()) @db.Uuid
+  clinicId   String @map("clinic_id") @db.Uuid
+  patientId  String @map("patient_id") @db.Uuid
+  stageId    String @map("stage_id") @db.Uuid
+  tooth      Int
+  surface    String @default("")
+  condition  String
+  treatment  String
+  priceCents Int    @map("price_cents")
+
+  stage PlanStage @relation(fields: [stageId, clinicId, patientId], references: [id, clinicId, patientId], map: "plan_item_stage_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([stageId])
+  @@map("plan_item")
+}
+
+// Consentimiento firmado: el PDF sellado y su huella. Solo alta.
+model Consent {
+  id         String   @id @default(uuid()) @db.Uuid
+  clinicId   String   @map("clinic_id") @db.Uuid
+  patientId  String   @map("patient_id") @db.Uuid
+  stageId    String   @unique @map("stage_id") @db.Uuid
+  signerName String   @map("signer_name")
+  signedAt   DateTime @default(now()) @map("signed_at") @db.Timestamptz(3)
+  ip         String?
+  pdf        Bytes
+  pdfSha256  String   @map("pdf_sha256")
+
+  stage PlanStage @relation(fields: [stageId, clinicId, patientId], references: [id, clinicId, patientId], map: "consent_stage_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([stageId, clinicId, patientId], map: "consent_stage_clinic_patient_key")
+  @@map("consent")
+}
+
+// Intento de pago de una etapa. idempotencyKey evita cobrar dos veces el mismo
+// intento; el índice parcial de la migración, dos pagos exitosos por etapa.
+model Payment {
+  id             String   @id @default(uuid()) @db.Uuid
+  clinicId       String   @map("clinic_id") @db.Uuid
+  patientId      String   @map("patient_id") @db.Uuid
+  stageId        String   @map("stage_id") @db.Uuid
+  provider       String
+  providerRef    String?  @unique @map("provider_ref")
+  amountCents    Int      @map("amount_cents")
+  status         String   @default("pending")
+  idempotencyKey String   @unique @map("idempotency_key")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  stage PlanStage @relation(fields: [stageId, clinicId, patientId], references: [id, clinicId, patientId], map: "payment_stage_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([stageId])
+  @@map("payment")
 }

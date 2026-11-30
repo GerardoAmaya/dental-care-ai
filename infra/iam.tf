@@ -7,7 +7,7 @@ resource "google_service_account" "api" {
 }
 
 resource "google_secret_manager_secret_iam_member" "api_reads" {
-  for_each  = toset(["jwt-secret", "database-url", "proxy-shared-secret"])
+  for_each  = toset(["jwt-secret", "database-url", "proxy-shared-secret", "clinic-cert-p12", "clinic-cert-password"])
   secret_id = google_secret_manager_secret.api[each.key].id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.api.email}"

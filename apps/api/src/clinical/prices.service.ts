@@ -50,6 +50,10 @@ export class PricesService {
     });
   }
 
+  listIn(tx: ClinicTx, session: SessionContext): Promise<PriceList> {
+    return this.read(tx, session);
+  }
+
   private async read(tx: ClinicTx, session: SessionContext): Promise<PriceList> {
     const rows = await tx.price.findMany({ where: { clinicId: session.clinicId }, orderBy: { treatment: 'asc' } });
     return priceListSchema.parse({

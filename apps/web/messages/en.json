@@ -322,5 +322,72 @@
       "rateLimited": "Too many requests in a row. Wait a moment.",
       "save": "The note could not be saved."
     }
+  },
+  "Plan": {
+    "title": "Plan stages",
+    "empty": "Group pending work into stages so the patient signs and pays for each one separately.",
+    "pick": "Treatments for the new stage",
+    "name": "Stage name",
+    "create": "{count, plural, =0 {Create stage} one {Create stage with # treatment} other {Create stage with # treatments}}",
+    "created": "Stage created.",
+    "createError": "The stage could not be created.",
+    "withdraw": "Withdraw",
+    "withdrawn": "Stage withdrawn.",
+    "withdrawError": "The stage could not be withdrawn.",
+    "total": "Total",
+    "consentPdf": "View signed consent",
+    "noPayments": "Online payment is not set up: signed stages are paid at the clinic.",
+    "loadError": "The stages could not be loaded.",
+    "status": {
+      "proposed": "Proposed",
+      "accepted": "Signed",
+      "paid": "Paid",
+      "done": "Done",
+      "withdrawn": "Withdrawn"
+    },
+    "suggestions": {
+      "urgent": "Urgent",
+      "restore": "Restoration",
+      "implant": "Implant"
+    }
+  },
+  "PatientPlan": {
+    "title": "Your plan in stages",
+    "lead": "Review each stage, sign it if you agree and pay when you want to start.",
+    "stageName": "Stage {number}: {name}",
+    "stageTotal": "Stage total",
+    "on": "tooth {tooth}",
+    "review": "Read and sign",
+    "consentTitle": "Informed consent",
+    "consent1": "The dentist explained the treatments in this stage, why I need them, what alternatives I have and what happens if I do not have them.",
+    "consent2": "I understand every treatment carries risks, such as temporary sensitivity, pain or swelling, and that new findings may change the plan; if so, it will be explained to me and my consent asked again.",
+    "consent3": "I accept the price of this stage. I can withdraw this consent before the treatment starts.",
+    "name": "Your full name",
+    "signHere": "Sign here with your finger",
+    "clear": "Clear signature",
+    "typeName": "Use my name as signature",
+    "accept": "I read the consent and accept it",
+    "sign": "Sign the stage",
+    "cancel": "Cancel",
+    "needSignature": "Your signature is missing.",
+    "signed": "Stage signed. Your PDF copy is right here.",
+    "signedBy": "Signed by {name}.",
+    "consentPdf": "View the PDF",
+    "pay": "Pay {amount}",
+    "paid": "Payment received.",
+    "payAtClinic": "This stage is paid at the clinic.",
+    "paidReturn": "We received your payment. Confirmation may take a few seconds.",
+    "cancelledReturn": "Nothing was charged. You can pay whenever you like.",
+    "payError": "The payment could not start. Try again.",
+    "signError": "The signature could not be saved. Try again.",
+    "expired": "This link is no longer valid. Ask your clinic for a new one.",
+    "loadError": "Your plan could not be loaded.",
+    "status": {
+      "proposed": "To sign",
+      "accepted": "Signed",
+      "paid": "Paid",
+      "done": "Done",
+      "withdrawn": "Withdrawn"
+    }
   }
 }
