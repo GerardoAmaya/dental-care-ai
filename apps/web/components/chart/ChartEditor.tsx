@@ -26,6 +26,7 @@ import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
+import { MouthViewer } from '../mouth/MouthViewer';
 import styles from './chart.module.css';
 
 type Condition = Finding['condition'];
@@ -73,6 +74,7 @@ type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; chart: Ch
 export function ChartEditor({ patientId, patientName }: { patientId: string; patientName: string }) {
   const t = useTranslations('Chart');
   const o = useTranslations('Odontogram');
+  const m = useTranslations('Mouth');
   const format = useFormatter();
   const locale = useLocale();
   const router = useRouter();
@@ -347,6 +349,8 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           <summary>{t('shortcutsTitle')}</summary>
           <p id="chart-shortcuts">{t('shortcuts')}</p>
         </details>
+
+        <MouthViewer findings={findings} title={m('staffTitle')} chartLabel={t('editorLabel', { name: patientName })} />
       </div>
 
       <aside className={styles.side}>

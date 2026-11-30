@@ -238,5 +238,19 @@
       "extraction": "Se saca un diente que no se puede salvar. Se hace con anestesia local.",
       "implant": "Un tornillo de titanio reemplaza la raíz de un diente que falta y sostiene un diente nuevo. Lleva varias citas a lo largo de unos meses."
     }
+  },
+  "Mouth": {
+    "title": "Tu boca en 3D",
+    "staffTitle": "Vista 3D",
+    "views": "Vista",
+    "view": {
+      "clinical": "Marcada",
+      "today": "Hoy",
+      "after": "Después del plan"
+    },
+    "label": "Boca en 3D: {view}. Arrastra para girarla.",
+    "hint": "Arrastra para girarla; pellizca o usa la rueda para acercar.",
+    "loading": "Cargando la vista 3D",
+    "fallback": "Este dispositivo no muestra 3D. Aquí tienes el odontograma."
   }
 }

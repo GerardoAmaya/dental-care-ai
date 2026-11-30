@@ -238,5 +238,19 @@
       "extraction": "A tooth that cannot be saved is removed, with local anesthesia.",
       "implant": "A titanium post replaces the root of a missing tooth and holds a new tooth. It takes several visits over a few months."
     }
+  },
+  "Mouth": {
+    "title": "Your mouth in 3D",
+    "staffTitle": "3D view",
+    "views": "View",
+    "view": {
+      "clinical": "Marked",
+      "today": "Today",
+      "after": "After the plan"
+    },
+    "label": "Mouth in 3D: {view}. Drag to rotate it.",
+    "hint": "Drag to rotate; pinch or use the wheel to zoom.",
+    "loading": "Loading the 3D view",
+    "fallback": "This device cannot show 3D. Here is the odontogram instead."
   }
 }

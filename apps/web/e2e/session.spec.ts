@@ -142,7 +142,7 @@ test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', a
   await expect(total).toContainText('$45');
 
   // Abajo a la 45 y corona (O) planeada: el total suma la corona.
-  await page.getByRole('radio', { name: 'Plan' }).check();
+  await page.getByRole('radio', { name: 'Plan', exact: true }).check();
   await editor.focus();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('o');
@@ -209,6 +209,9 @@ test('la dentista manda el link y la paciente lo abre en otro navegador', async 
   await expect(patient.getByRole('heading', { level: 1 })).toHaveText('Hola, Sofía');
   await expect(patient.getByText('Plan de Clínica Dental Los Volcanes')).toBeVisible();
   await expect(patient.getByRole('heading', { name: 'Implante' })).toBeVisible();
+  // La boca en 3D, o el odontograma 2D si el navegador no tiene WebGL.
+  await expect(patient.getByRole('heading', { name: 'Tu boca en 3D' })).toBeVisible();
+  await expect(patient.locator('canvas').or(patient.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
   await expect(patient.getByText('Total del plan')).toBeVisible();
   await patientContext.close();
 });

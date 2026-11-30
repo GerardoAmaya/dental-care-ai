@@ -171,7 +171,10 @@ help-files/          material de origen del plan (no se versiona)
 
 ## 3D (desde la fase 2)
 
-- GLB con Meshopt (`EXT_meshopt_compression`) y texturas WebP. Nunca Draco: su
+- Las piezas se generan por código (ADR 0014) en `packages/odontogram/src/three`:
+  sin modelos que descargar. three.js se importa solo desde
+  `@dental/odontogram/three` con `next/dynamic` y sin SSR.
+- Si algún día se usan modelos: GLB con Meshopt (`EXT_meshopt_compression`) y texturas WebP. Nunca Draco: su
   decodificador se descarga de un tercero y obliga a abrir la CSP (ADR 0006).
 - Menos de 3 MB de modelos en total y respaldo 2D sin WebGL.
 - Todo recurso de terceros lleva su crédito en `CREDITS.md`.

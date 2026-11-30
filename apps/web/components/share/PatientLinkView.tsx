@@ -1,12 +1,12 @@
 'use client';
 
-import { Odontogram } from '@dental/odontogram';
 import { patientViewSchema, shareTokenSchema, surfaceName, type PatientView } from '@dental/shared';
 import { Button } from '@dental/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState, useSyncExternalStore } from 'react';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
+import { MouthViewer } from '../mouth/MouthViewer';
 import styles from './patient.module.css';
 
 // El token vive en el fragmento de la URL; se lee en el navegador.
@@ -26,6 +26,7 @@ type Problem = 'wrong' | 'locked' | 'gone' | 'invalid' | 'generic';
 export function PatientLinkView() {
   const t = useTranslations('PatientLink');
   const o = useTranslations('Odontogram');
+  const m = useTranslations('Mouth');
   const locale = useLocale();
   const token = useSyncExternalStore(subscribe, readToken, () => undefined);
   const [view, setView] = useState<PatientView | null>(null);
@@ -112,9 +113,7 @@ export function PatientLinkView() {
         <h1 className={styles.title}>{t('hello', { name: view.firstName })}</h1>
       </header>
 
-      <div className={styles.chart}>
-        <Odontogram findings={view.findings} label={t('chartLabel')} />
-      </div>
+      <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} />
 
       <section aria-labelledby="treatments-title" className={styles.treatments}>
         <h2 id="treatments-title" className={styles.subtitle}>
