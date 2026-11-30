@@ -12,6 +12,7 @@ describe('parseEnv', () => {
       webOrigins: ['http://localhost:3000'],
       databaseUrl: LOCAL_DATABASE_URL,
       version: 'dev',
+      rateLimitScale: 1,
       auth: {
         jwtSecret: SECRET,
         cookieSecure: false,
@@ -48,6 +49,12 @@ describe('parseEnv', () => {
       expect(String(error)).toMatch(/JWT_SECRET/);
       expect(String(error)).not.toContain('corto-y-secreto');
     }
+  });
+
+  it('no acepta escalar los límites en producción', () => {
+    const prod = { JWT_SECRET: SECRET, NODE_ENV: 'production', DATABASE_URL: 'postgresql://a' } as const;
+    expect(() => parseEnv({ ...prod, RATE_LIMIT_SCALE: '20' })).toThrow(/RATE_LIMIT_SCALE/);
+    expect(parseEnv({ JWT_SECRET: SECRET, NODE_ENV: 'test', RATE_LIMIT_SCALE: '20' }).rateLimitScale).toBe(20);
   });
 
   it('la demo falla cerrado: apagada en producción salvo que se pida', () => {

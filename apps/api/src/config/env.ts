@@ -45,10 +45,18 @@ const envSchema = z
     // Llave compartida con el servidor de la web. Solo con ella la API cree la
     // cabecera x-client-ip que pone el proxy de la web (common/client-ip.ts).
     PROXY_SHARED_SECRET: z.string().min(32, 'mínimo 32 caracteres').optional(),
+    // Multiplica los límites de peticiones. Solo para las pruebas de navegador,
+    // que entran con la demo decenas de veces por minuto desde una IP. En
+    // producción no se define (1) y no se acepta en NODE_ENV=production.
+    RATE_LIMIT_SCALE: z.coerce.number().int().min(1).max(100).default(1),
     // Versión desplegada (commit), para /health. La pone el CI.
     APP_VERSION: z.string().min(1).default('dev'),
   })
   .transform((env, context) => {
+    if (env.RATE_LIMIT_SCALE !== 1 && env.NODE_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['RATE_LIMIT_SCALE'], message: 'no se permite en producción' });
+      return z.NEVER;
+    }
     if (!env.DATABASE_URL && env.NODE_ENV === 'production') {
       context.addIssue({
         code: 'custom',
@@ -65,6 +73,7 @@ const envSchema = z
       webOrigins: env.WEB_ORIGIN,
       databaseUrl: env.DATABASE_URL ?? LOCAL_DATABASE_URL,
       version: env.APP_VERSION,
+      rateLimitScale: env.RATE_LIMIT_SCALE,
       auth: {
         jwtSecret: env.JWT_SECRET,
         cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',

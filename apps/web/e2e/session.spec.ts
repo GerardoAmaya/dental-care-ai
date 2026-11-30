@@ -158,3 +158,27 @@ test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', a
   await page.reload();
   await expect(page.locator('p', { hasText: 'Total' }).last()).toContainText('$45');
 });
+
+test('la dentista ve los precios pero no los cambia', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByRole('link', { name: 'Precios' }).click();
+  await expect(page.getByText('Solo la dueña o el dueño de la clínica puede cambiar los precios.')).toBeVisible();
+  await expect(page.getByLabel('Resina')).toHaveAttribute('readonly', '');
+  await expect(page.getByRole('button', { name: 'Guardar precios' })).toHaveCount(0);
+});
+
+test('la dueña cambia un precio y queda guardado', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByLabel('Correo').fill('duena@losvolcanes.test');
+  await page.getByLabel('Contraseña').fill('test-password-for-seed-users');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  await page.getByRole('link', { name: 'Precios' }).click();
+  await page.getByLabel('Sellante').fill('27.50');
+  await page.getByRole('button', { name: 'Guardar precios' }).click();
+  await expect(page.getByText('Precios guardados.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Sellante')).toHaveValue('27.50');
+});

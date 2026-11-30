@@ -97,7 +97,8 @@
     "noMatches": "No patient matches “{query}”.",
     "age": "{years, plural, one {# year old} other {# years old}}",
     "openPatient": "Open {name}’s record",
-    "results": "{shown} of {total}"
+    "results": "{shown} of {total}",
+    "pricesLink": "Prices"
   },
   "Odontogram": {
     "surfaces": {
@@ -177,5 +178,18 @@
     "quoteTotal": "Total",
     "quoteMissing": "No price in the clinic’s list: {treatments}. They are not added to the total.",
     "noPrice": "No price"
+  },
+  "Prices": {
+    "title": "Prices",
+    "lead": "The price of each treatment in your clinic. Every patient’s quote uses this list.",
+    "readOnly": "Only the clinic owner can change prices.",
+    "treatment": "Treatment",
+    "price": "Price in dollars",
+    "save": "Save prices",
+    "saved": "Prices saved.",
+    "invalid": "Check the prices: they must be numbers from 0 to 100,000, with up to two decimals.",
+    "error": "The prices were not saved. Try again.",
+    "loadError": "The price list could not be loaded.",
+    "retry": "Try again"
   }
 }

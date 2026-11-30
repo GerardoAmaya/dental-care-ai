@@ -91,6 +91,11 @@ solo imprime nombres de archivo y usa credenciales desechables.
   HTML con datos (el único `dangerouslySetInnerHTML` es el script fijo del tema)
   y todo lo demás de la CSP es de mismo origen.
 
+- **`RATE_LIMIT_SCALE`.** Multiplica los límites de peticiones solo en las
+  pruebas de navegador, que entran con la demo decenas de veces por minuto
+  desde una IP. La configuración la rechaza con `NODE_ENV=production`, y un
+  test lo comprueba.
+
 ## Secretos
 
 - Ningún secreto en el repositorio: solo `.env.example` con nombres de

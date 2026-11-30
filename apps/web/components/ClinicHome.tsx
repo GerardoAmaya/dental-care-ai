@@ -1,7 +1,7 @@
 'use client';
 
 import { patientListSchema, sessionUserSchema, type PatientList, type SessionUser } from '@dental/shared';
-import { Button, DURATION, EASE_OUT, Field, Icon } from '@dental/ui';
+import { Button, buttonClass, DURATION, EASE_OUT, Field, Icon } from '@dental/ui';
 import { MotionConfig, motion } from 'motion/react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useDeferredValue, useEffect, useMemo, useState, ViewTransition } from 'react';
@@ -108,10 +108,15 @@ export function ClinicHome() {
             <h1 className={styles.heading}>{t('greeting', { name: user.name })}</h1>
             <p className={styles.who}>{t(`roles.${user.role}`)}</p>
           </div>
-          <Button variant="ghost" onClick={() => void logout()}>
-            <Icon name="logOut" size={18} />
-            {t('logout')}
-          </Button>
+          <div className={styles.topActions}>
+            <Link href="/app/prices" className={buttonClass({ variant: 'secondary' })}>
+              {t('pricesLink')}
+            </Link>
+            <Button variant="ghost" onClick={() => void logout()}>
+              <Icon name="logOut" size={18} />
+              {t('logout')}
+            </Button>
+          </div>
         </div>
 
         <section className={styles.listHeader} aria-labelledby="patients-title">

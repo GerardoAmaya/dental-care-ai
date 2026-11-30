@@ -97,7 +97,8 @@
     "noMatches": "Ningún paciente coincide con “{query}”.",
     "age": "{years, plural, one {# año} other {# años}}",
     "openPatient": "Abrir el expediente de {name}",
-    "results": "{shown} de {total}"
+    "results": "{shown} de {total}",
+    "pricesLink": "Precios"
   },
   "Odontogram": {
     "surfaces": {
@@ -177,5 +178,18 @@
     "quoteTotal": "Total",
     "quoteMissing": "Sin precio en la lista de la clínica: {treatments}. No se suman al total.",
     "noPrice": "Sin precio"
+  },
+  "Prices": {
+    "title": "Precios",
+    "lead": "Precio de cada tratamiento en tu clínica. El presupuesto de cada paciente usa esta lista.",
+    "readOnly": "Solo la dueña o el dueño de la clínica puede cambiar los precios.",
+    "treatment": "Tratamiento",
+    "price": "Precio en dólares",
+    "save": "Guardar precios",
+    "saved": "Precios guardados.",
+    "invalid": "Revisa los precios: deben ser números de 0 a 100,000, con hasta dos decimales.",
+    "error": "No se guardaron los precios. Vuelve a intentarlo.",
+    "loadError": "No se pudo cargar la lista de precios.",
+    "retry": "Reintentar"
   }
 }

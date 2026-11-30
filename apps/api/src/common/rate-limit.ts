@@ -50,9 +50,10 @@ export class RateLimitGuard implements CanActivate {
     const response = context.switchToHttp().getResponse<Response>();
     const route = request.route?.path ?? request.path;
     const ip = clientIp(request, this.config.auth.proxySharedSecret);
+    const scale = this.config.rateLimitScale;
 
     if (options.by === 'ip+email' && options.perIpLimit) {
-      this.hit(`${route}|${ip}|*`, options.perIpLimit, options.windowMs, response);
+      this.hit(`${route}|${ip}|*`, options.perIpLimit * scale, options.windowMs, response);
     }
     const email =
       options.by === 'ip+email'
@@ -61,7 +62,7 @@ export class RateLimitGuard implements CanActivate {
             .toLowerCase()
             .slice(0, 254)
         : '';
-    this.hit(`${route}|${ip}|${email}`, options.limit, options.windowMs, response);
+    this.hit(`${route}|${ip}|${email}`, options.limit * scale, options.windowMs, response);
     return true;
   }
 

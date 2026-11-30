@@ -21,7 +21,7 @@ import {
 } from '@dental/shared';
 import { Button, Icon } from '@dental/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
@@ -81,7 +81,6 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
   const [attempt, setAttempt] = useState(0);
   const [selection, setSelection] = useState<ChartSelection>({ tooth: 16, surface: 'occlusal' });
   const [status, setStatus] = useState<FindingStatus>('diagnosis');
-  const [undoStack, setUndoStack] = useState<FindingOp[]>([]);
   const [announcement, setAnnouncement] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [startingVisit, setStartingVisit] = useState(false);
@@ -112,41 +111,74 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
     [o],
   );
 
+  // Cola de guardado: las operaciones llegan al servidor en el orden en que la
+  // dentista las hizo, y solo la última respuesta actualiza la pantalla. Sin
+  // esto, registrar y deshacer rápido mandaba dos peticiones a la vez y la
+  // respuesta vieja podía pisar a la nueva (o el servidor aplicarlas al revés).
+  const findingsRef = useRef<Finding[]>([]);
+  const undoRef = useRef<FindingOp[]>([]);
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  const seqRef = useRef(0);
+  const [undoCount, setUndoCount] = useState(0);
+
+  useEffect(() => {
+    if (load.kind === 'ready' && seqRef.current === 0) findingsRef.current = load.chart.findings;
+  }, [load]);
+
   const save = useCallback(
-    async (op: FindingOp, undoing: boolean) => {
-      if (load.kind !== 'ready' || !visit) return;
-      const before = load.chart;
-      const optimistic = foldFindings([...before.findings.map((finding) => ({ op: 'record' as const, finding })), op]);
-      setLoad({ ...load, chart: { ...before, findings: optimistic } });
+    (op: FindingOp, undoing: boolean) => {
+      if (!visit) return;
+      const before = findingsRef.current;
+      const next = foldFindings([...before.map((finding) => ({ op: 'record' as const, finding })), op]);
+      findingsRef.current = next;
+      setLoad((current) =>
+        current.kind === 'ready' ? { ...current, chart: { ...current.chart, findings: next } } : current,
+      );
       setError(null);
-      if (!undoing) setUndoStack((stack) => [...stack, inverseOf(op, before.findings)]);
-      try {
-        const saved = await apiFetch(`/patients/${patientId}/findings`, chartSchema, {
-          method: 'POST',
-          body: JSON.stringify({ visitId: visit.id, batchId: crypto.randomUUID(), ops: [op] }),
-        });
-        setLoad((current) => (current.kind === 'ready' ? { ...current, chart: saved } : current));
-        const key = op.op === 'record' ? keyOf(op.finding) : op.key;
-        const what = o(`conditions.${key.condition}`);
-        setAnnouncement(
-          undoing
-            ? t('undone')
-            : op.op === 'record'
-              ? t('recorded', {
-                  what,
-                  where: where(key),
-                  status: t(`status.${op.finding.status}`).toLocaleLowerCase(locale),
-                })
-              : t('removed', { what, where: where(key) }),
-        );
-      } catch {
-        // Revertir: el estado vuelve a lo que estaba guardado.
-        setLoad((current) => (current.kind === 'ready' ? { ...current, chart: before } : current));
-        if (!undoing) setUndoStack((stack) => stack.slice(0, -1));
-        setError(t('saveError'));
+      if (!undoing) {
+        undoRef.current.push(inverseOf(op, before));
+        setUndoCount(undoRef.current.length);
       }
+      const mine = ++seqRef.current;
+      const key = op.op === 'record' ? keyOf(op.finding) : op.key;
+      const what = o(`conditions.${key.condition}`);
+      const message = undoing
+        ? t('undone')
+        : op.op === 'record'
+          ? t('recorded', {
+              what,
+              where: where(key),
+              status: t(`status.${op.finding.status}`).toLocaleLowerCase(locale),
+            })
+          : t('removed', { what, where: where(key) });
+
+      queueRef.current = queueRef.current.then(async () => {
+        try {
+          const saved = await apiFetch(`/patients/${patientId}/findings`, chartSchema, {
+            method: 'POST',
+            body: JSON.stringify({ visitId: visit.id, batchId: crypto.randomUUID(), ops: [op] }),
+          });
+          if (mine === seqRef.current) {
+            findingsRef.current = saved.findings;
+            setLoad((current) => (current.kind === 'ready' ? { ...current, chart: saved } : current));
+          }
+          setAnnouncement(message);
+        } catch {
+          // Algo no se guardó: se vuelve al estado real del servidor y se avisa.
+          setError(t('saveError'));
+          undoRef.current = [];
+          setUndoCount(0);
+          try {
+            const fresh = await apiFetch(`/patients/${patientId}/chart`, chartSchema);
+            findingsRef.current = fresh.findings;
+            setLoad((current) => (current.kind === 'ready' ? { ...current, chart: fresh } : current));
+          } catch {
+            // Sin conexión: queda el aviso; al reintentar se recarga todo.
+          }
+        }
+      });
     },
-    [load, visit, patientId, o, t, where, locale],
+    [visit, patientId, o, t, where, locale],
   );
 
   const apply = useCallback(
@@ -154,23 +186,22 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
       const key: FindingKey = SURFACE_CONDITIONS.has(condition)
         ? ({ scope: 'surface', tooth: selection.tooth, surface: selection.surface, condition } as FindingKey)
         : ({ scope: 'tooth', tooth: selection.tooth, condition } as FindingKey);
-      const existing = findings.find((finding) => sameKey(keyOf(finding), key));
+      const existing = findingsRef.current.find((finding) => sameKey(keyOf(finding), key));
       // La misma condición con el mismo estado la quita; si no, la registra.
       const op: FindingOp =
         existing && existing.status === status
           ? { op: 'remove', key }
           : { op: 'record', finding: { ...key, status } as Finding };
-      void save(op, false);
+      save(op, false);
     },
-    [findings, selection, status, save],
+    [selection, status, save],
   );
 
   const undo = useCallback(() => {
-    const last = undoStack.at(-1);
-    if (!last) return;
-    setUndoStack((stack) => stack.slice(0, -1));
-    void save(last, true);
-  }, [undoStack, save]);
+    const last = undoRef.current.pop();
+    setUndoCount(undoRef.current.length);
+    if (last) save(last, true);
+  }, [save]);
 
   function select(next: ChartSelection) {
     setSelection(next);
@@ -307,12 +338,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
               <kbd className={styles.kbd}>{letter.toUpperCase()}</kbd>
             </button>
           ))}
-          <Button
-            variant="secondary"
-            disabled={undoStack.length === 0}
-            onClick={undo}
-            aria-keyshortcuts="Control+Z Meta+Z"
-          >
+          <Button variant="secondary" disabled={undoCount === 0} onClick={undo} aria-keyshortcuts="Control+Z Meta+Z">
             <Icon name="replay" size={18} />
             {t('undo')}
           </Button>

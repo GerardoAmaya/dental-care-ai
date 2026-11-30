@@ -49,6 +49,9 @@ export default defineConfig({
         DATABASE_URL: appDatabaseUrl,
         WEB_ORIGIN: WEB_URL,
         JWT_SECRET: 'e2e-secret-only-for-tests-0123456789abcdef',
+        // Decenas de entradas con la demo por minuto desde una IP: sin esto, el
+        // límite real de la demo (10 por minuto) corta las pruebas.
+        RATE_LIMIT_SCALE: '20',
       },
     },
     {

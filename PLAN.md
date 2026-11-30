@@ -265,9 +265,15 @@ desplegada, se entra con el usuario de demo, se cambia idioma y tema; el CI
 está en verde con el test de BOLA corriendo; `terraform apply` levanta el
 entorno desde cero.
 
-### Fase 1 en detalle (propuesta)
+### Fase 1 en detalle
 
-Empieza cuando la fase 0 quede verificada en un teléfono real.
+Empezó el 30 de noviembre de 2026 por indicación del dueño, con la prueba de
+la fase 0 en un teléfono real todavía pendiente.
+
+**Estado:** modelo de datos, dominio compartido, API, odontograma 2D
+interactivo, presupuesto en vivo y lista de precios: hechos, con pruebas y
+desplegados. Falta mover el odontograma a `packages/odontogram` y la
+verificación en un teléfono real.
 
 **Objetivo:** la dentista registra hallazgos en un odontograma 2D, el sistema
 arma el plan con los precios de su clínica y muestra el presupuesto. Todo sobre

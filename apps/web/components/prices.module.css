@@ -1,0 +1,74 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.table {
+  width: 100%;
+  max-width: 28rem;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-weight: var(--weight-regular);
+}
+
+.table thead th {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.table td {
+  width: 10rem;
+}
+
+.money {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+}
+
+.money input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.money input:read-only {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ok,
+.error {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+}
+
+.ok {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
