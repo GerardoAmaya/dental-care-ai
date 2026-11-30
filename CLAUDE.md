@@ -117,6 +117,8 @@ help-files/          material de origen del plan (no se versiona)
   temas, antes de darla por terminada.
 - La dirección visual definitiva se elige en la fase 0 (bloque design
   system). Hasta entonces los tokens son provisionales y neutros.
+- El trabajo de interfaz usa la skill frontend-design: primero se define la
+  dirección visual y después se escribe el código.
 
 ## 3D (desde la fase 2)
 

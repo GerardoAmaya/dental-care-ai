@@ -261,7 +261,7 @@ entorno desde cero.
 
 ## Herramientas para Claude Code
 
-- Una sola skill de diseño: frontend-design (oficial) o Impeccable, no las dos.
+- Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.
 - shadcn MCP y skill, para componentes reales del registro.
 - Playwright MCP, para abrir el sitio, tomar capturas y corregir lo que se ve.
 - Figma queda fuera: el diseño se lleva directo a código con tokens.
