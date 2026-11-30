@@ -33,8 +33,13 @@ describe('aislamiento entre clínicas', () => {
   it('cada clínica ve solo sus pacientes', async () => {
     const listA = patientListSchema.parse((await http().get('/v1/patients').set('Cookie', cookieA).expect(200)).body);
     const listB = patientListSchema.parse((await http().get('/v1/patients').set('Cookie', cookieB).expect(200)).body);
-    expect(listA.items.map((p) => p.fullName).sort()).toEqual(CLINIC_A.patients.map(([name]) => name).sort());
-    expect(listB.items.map((p) => p.fullName).sort()).toEqual(CLINIC_B.patients.map(([name]) => name).sort());
+    // Independiente del orden de los archivos: otros tests crean pacientes.
+    const namesA = listA.items.map((p) => p.fullName);
+    const namesB = listB.items.map((p) => p.fullName);
+    for (const [name] of CLINIC_A.patients) expect(namesA).toContain(name);
+    for (const [name] of CLINIC_B.patients) expect(namesB).toContain(name);
+    for (const [name] of CLINIC_B.patients) expect(namesA).not.toContain(name);
+    for (const [name] of CLINIC_A.patients) expect(namesB).not.toContain(name);
   });
 
   it('pedir por id un paciente de otra clínica responde 404, igual que uno inexistente', async () => {

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { PatientList, PatientSummary } from '@dental/shared';
+import type { CreatePatient, PatientList, PatientSummary } from '@dental/shared';
 import { ClinicDb } from '../common/clinic-db.service.js';
 import type { SessionContext } from '../common/session.js';
 
@@ -39,6 +39,29 @@ export class PatientsService {
           action: 'patient.read',
           entityType: 'patient',
           entityId: id,
+        },
+      });
+      return toSummary(row);
+    });
+  }
+
+  create(session: SessionContext, input: CreatePatient): Promise<PatientSummary> {
+    return this.clinicDb.run(session, async (tx) => {
+      const row = await tx.patient.create({
+        data: {
+          clinicId: session.clinicId,
+          fullName: input.fullName,
+          birthDate: new Date(`${input.birthDate}T00:00:00Z`),
+        },
+        select: SUMMARY,
+      });
+      await tx.auditLog.create({
+        data: {
+          clinicId: session.clinicId,
+          actorId: session.userId,
+          action: 'patient.create',
+          entityType: 'patient',
+          entityId: row.id,
         },
       });
       return toSummary(row);

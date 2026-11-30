@@ -1,5 +1,6 @@
-import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
-import type { PatientList, PatientSummary } from '@dental/shared';
+import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { createPatientSchema, type PatientList, type PatientSummary } from '@dental/shared';
+import { parseInput } from '../common/validation.js';
 import { z } from 'zod';
 import { Session, type SessionContext } from '../common/session.js';
 import { PatientsService } from './patients.service.js';
@@ -13,6 +14,11 @@ export class PatientsController {
   @Get()
   list(@Session() session: SessionContext): Promise<PatientList> {
     return this.patients.list(session);
+  }
+
+  @Post()
+  create(@Session() session: SessionContext, @Body() body: unknown): Promise<PatientSummary> {
+    return this.patients.create(session, parseInput(createPatientSchema, body));
   }
 
   // Un id mal formado y uno de otra clínica responden igual: 404. Un 403

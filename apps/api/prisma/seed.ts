@@ -5,7 +5,7 @@
 // sigue funcionando si algún día el dueño pierde ese atributo.
 //
 // Uso: pnpm --filter @dental/api db:seed (borra y vuelve a sembrar).
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,12 +15,23 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 
 type Role = 'owner' | 'dentist' | 'assistant';
 
+interface SeedFinding {
+  tooth: number;
+  surface?: 'occlusal' | 'mesial' | 'distal' | 'buccal' | 'lingual';
+  condition: string;
+  status: 'diagnosis' | 'planned' | 'done' | 'existing';
+}
+
 interface SeedClinic {
   id: string;
   name: string;
   slug: string;
   users: { email: string; name: string; role: Role; demo?: boolean }[];
   patients: [string, string][];
+  // Precios en centavos (docs/adr/0013).
+  prices: Record<string, number>;
+  // Una consulta de ejemplo: paciente, quien la atiende y lo que encontró.
+  visit?: { patient: string; dentist: string; findings: SeedFinding[] };
 }
 
 // Ids fijos: los tests y la demo pueden referirse a ellos.
@@ -44,6 +55,20 @@ export const SEED_CLINICS: SeedClinic[] = [
       ['Valeria Guzmán', '2010-08-14'],
       ['Manuel Aguilar Castro', '1972-03-27'],
     ],
+    prices: { resin: 4500, sealant: 2500, root_canal: 18000, crown: 32000, extraction: 4000, implant: 95000 },
+    visit: {
+      patient: 'Sofía Hernández Alvarado',
+      dentist: 'demo@dentalcare.test',
+      findings: [
+        { tooth: 16, surface: 'occlusal', condition: 'caries', status: 'diagnosis' },
+        { tooth: 24, surface: 'mesial', condition: 'caries', status: 'diagnosis' },
+        { tooth: 21, surface: 'mesial', condition: 'resin', status: 'existing' },
+        { tooth: 36, condition: 'root_canal', status: 'planned' },
+        { tooth: 36, condition: 'crown', status: 'planned' },
+        { tooth: 46, condition: 'missing', status: 'existing' },
+        { tooth: 46, condition: 'implant', status: 'planned' },
+      ],
+    },
   },
   {
     id: '7c2d4b8a-1f3e-4e6b-8d2a-5b9c0e1f2a02',
@@ -59,15 +84,17 @@ export const SEED_CLINICS: SeedClinic[] = [
       ['Claudia Navarrete', '1969-05-03'],
       ['Fernando Ayala', '2001-10-25'],
     ],
+    prices: { resin: 5000, sealant: 3000, root_canal: 20000, crown: 35000, extraction: 4500, implant: 110000 },
   },
 ];
 
 export async function runSeed(ownerUrl: string, userPassword: string): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: ownerUrl }) });
   try {
-    // TRUNCATE no pasa por RLS y solo lo puede hacer el dueño.
+    // TRUNCATE no pasa por RLS y solo lo puede hacer el dueño. Tampoco dispara
+    // el trigger que impide borrar eventos: solo la semilla local lo usa.
     await prisma.$executeRawUnsafe(
-      'TRUNCATE audit_log, patient, refresh_token, "user", clinic RESTART IDENTITY CASCADE',
+      'TRUNCATE finding_state, finding_event, visit, price, audit_log, patient, refresh_token, "user", clinic RESTART IDENTITY CASCADE',
     );
     const passwordHash = await hash(userPassword);
     // La cuenta demo entra solo por el botón de demo: su contraseña es
@@ -96,6 +123,39 @@ export async function runSeed(ownerUrl: string, userPassword: string): Promise<v
             birthDate: new Date(`${birthDate}T00:00:00Z`),
           })),
         });
+        await tx.price.createMany({
+          data: Object.entries(clinic.prices).map(([treatment, priceCents]) => ({
+            clinicId: clinic.id,
+            treatment,
+            priceCents,
+          })),
+        });
+        if (clinic.visit) {
+          const patient = await tx.patient.findFirstOrThrow({
+            where: { clinicId: clinic.id, fullName: clinic.visit.patient },
+          });
+          const dentist = await tx.user.findUniqueOrThrow({ where: { email: clinic.visit.dentist } });
+          const visit = await tx.visit.create({
+            data: { clinicId: clinic.id, patientId: patient.id, dentistId: dentist.id },
+          });
+          // Los hallazgos entran como eventos; el trigger arma la proyección.
+          const batchId = randomUUID();
+          await tx.findingEvent.createMany({
+            data: clinic.visit.findings.map((finding, seq) => ({
+              clinicId: clinic.id,
+              patientId: patient.id,
+              visitId: visit.id,
+              authorId: dentist.id,
+              batchId,
+              seq,
+              op: 'record' as const,
+              tooth: finding.tooth,
+              surface: finding.surface ?? '',
+              condition: finding.condition,
+              status: finding.status,
+            })),
+          });
+        }
       });
     }
   } finally {

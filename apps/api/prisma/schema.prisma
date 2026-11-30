@@ -37,6 +37,7 @@ model Clinic {
   users     User[]
   patients  Patient[]
   auditLogs AuditLog[]
+  prices    Price[]
 
   @@map("clinic")
 }
@@ -56,6 +57,8 @@ model User {
 
   clinic        Clinic         @relation(fields: [clinicId], references: [id])
   refreshTokens RefreshToken[]
+  visits        Visit[]
+  findingEvents FindingEvent[]
 
   @@index([clinicId])
   @@map("user")
@@ -90,8 +93,11 @@ model Patient {
   phone     String?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  clinic Clinic @relation(fields: [clinicId], references: [id])
+  clinic        Clinic         @relation(fields: [clinicId], references: [id])
+  visits        Visit[]
+  findingStates FindingState[]
 
+  @@unique([id, clinicId], map: "patient_id_clinic_key")
   @@index([clinicId])
   @@map("patient")
 }
@@ -110,4 +116,91 @@ model AuditLog {
 
   @@index([clinicId, at])
   @@map("audit_log")
+}
+
+// ---------------------------------------------------------------------------
+// Fase 1: núcleo clínico (docs/adr/0002, 0012 y 0013). Restricciones de
+// dominio, RLS, permisos y la inmutabilidad de los eventos viven en el SQL de
+// la migración clinical_core.
+// ---------------------------------------------------------------------------
+
+enum FindingOpKind {
+  record
+  remove
+}
+
+// Una consulta. Los hallazgos de esa consulta cuelgan de ella.
+model Visit {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  patientId String   @map("patient_id") @db.Uuid
+  dentistId String   @map("dentist_id") @db.Uuid
+  visitedOn DateTime @default(dbgenerated("CURRENT_DATE")) @map("visited_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  patient Patient        @relation(fields: [patientId, clinicId], references: [id, clinicId], map: "visit_patient_fkey", onDelete: NoAction, onUpdate: NoAction)
+  dentist User           @relation(fields: [dentistId], references: [id], map: "visit_dentist_fkey", onDelete: NoAction, onUpdate: NoAction)
+  events  FindingEvent[]
+
+  @@unique([id, clinicId, patientId], map: "visit_id_clinic_patient_key")
+  @@index([patientId, visitedOn])
+  @@map("visit")
+}
+
+// Evento de hallazgo: solo se agrega, nunca se cambia ni se borra (un trigger
+// lo impide incluso al dueño). batchId + seq hacen idempotente cada lote.
+model FindingEvent {
+  id        BigInt        @id @default(autoincrement())
+  clinicId  String        @map("clinic_id") @db.Uuid
+  patientId String        @map("patient_id") @db.Uuid
+  visitId   String        @map("visit_id") @db.Uuid
+  authorId  String        @map("author_id") @db.Uuid
+  batchId   String        @map("batch_id") @db.Uuid
+  seq       Int
+  op        FindingOpKind
+  tooth     Int
+  // Vacío en las condiciones de pieza completa.
+  surface   String        @default("")
+  condition String
+  // Null en las bajas.
+  status    String?
+  at        DateTime      @default(now()) @db.Timestamptz(3)
+
+  visit  Visit @relation(fields: [visitId, clinicId, patientId], references: [id, clinicId, patientId], map: "finding_event_visit_fkey", onDelete: NoAction, onUpdate: NoAction)
+  author User  @relation(fields: [authorId], references: [id], map: "finding_event_author_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([batchId, seq])
+  @@index([patientId, id])
+  @@map("finding_event")
+}
+
+// Proyección: el estado actual de cada hallazgo, para leer rápido. Es un caché
+// de los eventos y se puede reconstruir desde ellos.
+model FindingState {
+  clinicId    String   @map("clinic_id") @db.Uuid
+  patientId   String   @map("patient_id") @db.Uuid
+  tooth       Int
+  surface     String   @default("")
+  condition   String
+  status      String
+  lastEventId BigInt   @map("last_event_id")
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  patient Patient @relation(fields: [patientId, clinicId], references: [id, clinicId], map: "finding_state_patient_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([patientId, tooth, surface, condition])
+  @@map("finding_state")
+}
+
+// Precio de cada tratamiento en una clínica, en centavos (docs/adr/0013).
+model Price {
+  clinicId   String   @map("clinic_id") @db.Uuid
+  treatment  String
+  priceCents Int      @map("price_cents")
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], map: "price_clinic_fkey", onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([clinicId, treatment])
+  @@map("price")
 }
