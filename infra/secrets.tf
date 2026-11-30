@@ -29,8 +29,9 @@ locals {
     "jwt-secret"            = random_password.jwt.result
     "database-app-password" = random_password.db_app.result
     "database-url"          = "postgresql://dental_app:${random_password.db_app.result}@${var.neon_pooler_host}/${var.database_name}?sslmode=verify-full"
-    # Directo, sin pooler: Prisma migrate usa bloqueos de sesión.
-    "database-owner-url" = "postgresql://dental_owner:${var.neon_owner_password}@${var.neon_direct_host}/${var.database_name}?sslmode=verify-full"
+    # Directo, sin pooler: Prisma migrate usa bloqueos de sesión. connect_timeout
+    # largo: Neon suspende la base sin tráfico y despertar tarda unos segundos.
+    "database-owner-url" = "postgresql://dental_owner:${var.neon_owner_password}@${var.neon_direct_host}/${var.database_name}?sslmode=verify-full&connect_timeout=30"
   }
 }
 

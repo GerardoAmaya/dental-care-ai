@@ -71,7 +71,13 @@ jobs:
           echo "::add-mask::${APP_PASSWORD}"
           pnpm install --frozen-lockfile --filter @dental/api...
           pnpm --filter @dental/shared build
-          DATABASE_OWNER_URL="${OWNER_URL}" DATABASE_APP_PASSWORD="${APP_PASSWORD}" pnpm --filter @dental/api db:migrate
+          # Neon suspende la base sin tráfico: el primer intento puede chocar
+          # con el arranque en frío. Hasta tres intentos antes de fallar.
+          for attempt in 1 2 3; do
+            DATABASE_OWNER_URL="${OWNER_URL}" pnpm --filter @dental/api db:migrate && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 10
+          done
           DATABASE_OWNER_URL="${OWNER_URL}" DATABASE_APP_PASSWORD="${APP_PASSWORD}" pnpm --filter @dental/api db:app-role
 
       - name: Desplegar en Cloud Run
