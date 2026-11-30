@@ -23,6 +23,11 @@ variable "neon_pooler_host" {
   type        = string
 }
 
+variable "neon_direct_host" {
+  description = "Host directo (sin pooler) de la rama production: las migraciones de Prisma no funcionan a través del pooler."
+  type        = string
+}
+
 variable "neon_owner_password" {
   description = "Contraseña de dental_owner en Neon (migraciones)."
   type        = string

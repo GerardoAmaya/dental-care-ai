@@ -1,7 +1,8 @@
 // Datos semilla: dos clínicas ficticias con usuarios de los tres roles y
-// pacientes inventados. Corre como el dueño de la base, que también está
-// sujeto a RLS (FORCE): cada clínica se siembra en su propia transacción con
-// app.clinic_id fijado, igual que hace la API.
+// pacientes inventados. Corre como el dueño de la base. El dueño tiene
+// BYPASSRLS (igual que en Neon), pero cada clínica se siembra igual en su
+// propia transacción con app.clinic_id fijado, como hace la API: así la semilla
+// sigue funcionando si algún día el dueño pierde ese atributo.
 //
 // Uso: pnpm --filter @dental/api db:seed (borra y vuelve a sembrar).
 import { randomBytes } from 'node:crypto';

@@ -133,6 +133,36 @@ describe('aislamiento entre clínicas', () => {
       await expect(db.query('DELETE FROM patient')).rejects.toThrow(/permission denied/);
     });
 
+    it('el rol de la API no salta RLS ni puede tomar otro rol (verificado igual en Neon)', async () => {
+      const { rows } = await db.query(
+        `SELECT r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb,
+                (SELECT count(*)::int FROM pg_auth_members m WHERE m.member = r.oid) AS memberships
+         FROM pg_roles r WHERE r.rolname = current_user`,
+      );
+      expect(rows[0]).toEqual({
+        rolsuper: false,
+        rolbypassrls: false,
+        rolcreaterole: false,
+        rolcreatedb: false,
+        memberships: 0,
+      });
+      await expect(db.query('SET ROLE dental_owner')).rejects.toThrow(/permission denied/);
+    });
+
+    it('las tablas de clínica tienen RLS activo y forzado', async () => {
+      const { rows } = await db.query(
+        `SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class
+         WHERE relname IN ('clinic', 'patient', 'audit_log') ORDER BY relname`,
+      );
+      expect(rows).toEqual(
+        ['audit_log', 'clinic', 'patient'].map((relname) => ({
+          relname,
+          relrowsecurity: true,
+          relforcerowsecurity: true,
+        })),
+      );
+    });
+
     it('no puede modificar ni borrar la auditoría', async () => {
       await asClinic(CLINIC_A.id);
       await expect(db.query(`UPDATE audit_log SET action = 'x'`)).rejects.toThrow(/permission denied/);

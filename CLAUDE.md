@@ -94,17 +94,17 @@ help-files/          material de origen del plan (no se versiona)
 ### Base de datos y roles
 
 - Tres roles: `dental_owner` (dueño de las tablas: migraciones y semilla),
-  `dental_app` (la API) y, solo en local, el superusuario de Docker. En local
-  el dueño **no** es superusuario, igual que en Neon: un superusuario se salta
-  RLS y escondería errores de aislamiento.
+  `dental_app` (la API) y, solo en local, el superusuario de Docker. El dueño
+  se crea igual que en Neon: sin superusuario y con `BYPASSRLS`. La barrera de
+  RLS es `dental_app`, que no tiene `BYPASSRLS` ni membresías.
 - Datos de una clínica: siempre con `ClinicDb.run(scope, tx => ...)`
   (`apps/api/src/common/clinic-db.service.ts`), además del `where` explícito
   por `clinicId`. Nunca `PrismaService` directo para esas tablas.
 - Toda migración que crea una tabla declara sus `GRANT` a `dental_app` (sin
   DELETE en expedientes), activa RLS con `FORCE` y crea su política.
 - `user` y `refresh_token` solo se tocan con las funciones `app_auth.*`
-  (`SECURITY DEFINER`, `search_path` fijo). Una función así no puede leer
-  tablas con `FORCE` RLS sin fijar `app.clinic_id`.
+  (`SECURITY DEFINER`, `search_path` fijo). Corren como el dueño, que salta
+  RLS: nunca leen tablas de clínica y solo reciben valores ya verificados.
 - La web reenvía `/api/v1/*` a la API desde `proxy.ts`, en tiempo de
   ejecución. No usar `rewrites` de `next.config`: se fijan al compilar.
 - Ruta nueva: exige sesión por defecto. Solo se abre con `@Public()` y un

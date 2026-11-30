@@ -83,9 +83,9 @@ jobs:
       DATABASE_APP_PASSWORD: dental_app_ci_only
     steps:
       - uses: actions/checkout@v7
-      - name: Dueño de la base sin superusuario, igual que en Neon
-        # Con el superusuario del contenedor, RLS no aplicaría y las pruebas de
-        # aislamiento pasarían sin probar nada (docs/adr/0003).
+      - name: Roles de la base igual que en Neon
+        # Dueño sin superusuario y con BYPASSRLS, como en Neon; la API se conecta
+        # como dental_app, que no salta RLS (docs/adr/0003).
         run: docker exec -i ${{ job.services.db.id }} psql -U dental -d dental -v ON_ERROR_STOP=1 < docker/postgres/init/01-owner.sql
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7

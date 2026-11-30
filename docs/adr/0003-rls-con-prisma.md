@@ -47,10 +47,16 @@ Opción 3, además de la validación en la API:
   en el esquema `app_auth` (login, perfil, emitir, rotar y revocar refresh
   tokens). El rol de la API no tiene ningún privilegio sobre `user` ni
   `refresh_token`: el hash de la contraseña solo sale por `login_lookup`.
-- Esas funciones corren como el dueño, y `FORCE` también aplica al dueño: no
-  pueden leer tablas de clínica sin fijar `app.clinic_id`. Por eso
-  `user_profile` no hace JOIN con `clinic`.
-- En local el dueño (`dental_owner`) no es superusuario, igual que en Neon. Con
-  el superusuario de Docker, RLS no aplica y los errores quedarían escondidos;
-  así se detectó el JOIN de `user_profile` antes de llegar a Neon.
+- **Corrección del 29 de noviembre de 2026, verificada en Neon.** En Neon el
+  dueño del proyecto (`dental_owner`) no es superusuario pero tiene
+  `BYPASSRLS`: `FORCE` no lo frena y ve todas las filas. Antes se asumía lo
+  contrario. Lo que sostiene el aislamiento es el rol de la API:
+  `dental_app` no tiene `BYPASSRLS`, no es miembro de ningún rol y no puede
+  hacer `SET ROLE` a `neon_superuser` ni al dueño. Un test lo fija
+  (`bola.e2e-spec.ts`). El dueño local y el del CI se crean igual que en Neon
+  (`docker/postgres/init/01-owner.sql`).
+- Consecuencia: las funciones `SECURITY DEFINER` corren como el dueño y por lo
+  tanto saltan RLS en producción. Regla: nunca leen tablas de clínica y solo
+  reciben valores ya verificados (hashes de token, el id del usuario del JWT).
+  `user_profile` no hace JOIN con `clinic` por esa regla, no por un fallo.
 - Costo: una transacción por petición. Medirlo en la fase 1.

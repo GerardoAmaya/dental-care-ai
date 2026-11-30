@@ -17,7 +17,9 @@ fi
 neon() { curl -sf -H "Authorization: Bearer ${NEON_API_KEY}" -H 'Accept: application/json' "https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}$1"; }
 BRANCH_ID="$(neon /branches | python3 -c 'import json,sys; print(next(b["id"] for b in json.load(sys.stdin)["branches"] if b.get("default")))')"
 ENDPOINT_HOST="$(neon "/branches/${BRANCH_ID}/endpoints" | python3 -c 'import json,sys; print(next(e["host"] for e in json.load(sys.stdin)["endpoints"] if e["type"]=="read_write"))')"
-# El host con pooler agrega "-pooler" al primer segmento.
+# El host con pooler agrega "-pooler" al primer segmento. La API usa el pooler;
+# las migraciones, el directo.
+export TF_VAR_neon_direct_host="${ENDPOINT_HOST}"
 export TF_VAR_neon_pooler_host="${ENDPOINT_HOST/./-pooler.}"
 export TF_VAR_neon_owner_password="$(neon "/branches/${BRANCH_ID}/roles/dental_owner/reveal_password" | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')"
 
