@@ -2,9 +2,9 @@
 
 import { isPending, type Finding } from '@dental/shared';
 import { OrbitControls } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
-import { BoxGeometry, Color, ConeGeometry, CylinderGeometry, Matrix4, Quaternion, Vector3 } from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type Group, BoxGeometry, Color, ConeGeometry, CylinderGeometry, Matrix4, Quaternion, Vector3 } from 'three';
 import {
   basis,
   BOX_FACES,
@@ -206,6 +206,34 @@ function Tooth({
   );
 }
 
+// Distancia de la cámara según la proporción del recuadro: la boca es más ancha
+// que alta, así que en un recuadro angosto (celular) la cámara se aleja hasta
+// que entra completa. Pensada para una proporción de 1,55 o más ancha.
+const CAMERA = [0, 16, 108] as const;
+const FIT_ASPECT = 1.55;
+function FitCamera() {
+  const camera = useThree((state) => state.camera);
+  const { width, height } = useThree((state) => state.size);
+  useEffect(() => {
+    const aspect = width / Math.max(1, height);
+    const scale = Math.max(1, FIT_ASPECT / aspect);
+    camera.position.set(CAMERA[0] * scale, CAMERA[1] * scale, CAMERA[2] * scale);
+    camera.updateProjectionMatrix();
+  }, [camera, width, height]);
+  return null;
+}
+
+// Vaivén suave de la boca (portada): unos 12° a cada lado, siempre de frente,
+// así nunca sale del encuadre como con un giro completo.
+function Sway({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    ref.current.rotation.y = enabled ? Math.sin(clock.elapsedTime * 0.45) * 0.22 : 0;
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
 // Boca completa en 3D a partir de los mismos hallazgos que el 2D. Dibuja solo
 // cuando algo cambia (frameloop "demand"): no gasta batería quieta.
 // focusTooth (modo presentación): esa pieza se ve normal y las demás se
@@ -215,11 +243,15 @@ export function Mouth3D({
   view,
   label,
   focusTooth = null,
+  sway = false,
 }: {
   findings: readonly Finding[];
   view: MouthView;
   label: string;
   focusTooth?: number | null;
+  // Vaivén lento (portada). Mientras se mueve dibuja cada cuadro; quieto, solo
+  // al cambiar algo. Quien lo usa lo apaga con movimiento reducido.
+  sway?: boolean;
 }) {
   const palette = useThemePalette();
   const placements = useMemo(() => placeTeeth(), []);
@@ -231,11 +263,11 @@ export function Mouth3D({
 
   return (
     <Canvas
-      frameloop="demand"
+      frameloop={sway ? 'always' : 'demand'}
       dpr={[1, 1.5]}
       // De frente y un poco arriba: se ven las caras vestibulares de las dos
       // arcadas; girando se ven las oclusales.
-      camera={{ position: [0, 16, 108], fov: 32, near: 1, far: 500 }}
+      camera={{ position: [...CAMERA], fov: 32, near: 1, far: 500 }}
       aria-label={label}
       role="img"
       gl={{ antialias: true }}
@@ -243,20 +275,23 @@ export function Mouth3D({
       <ambientLight intensity={0.85} />
       <directionalLight position={[20, 60, 50]} intensity={1.6} />
       <directionalLight position={[-30, -20, 40]} intensity={0.5} />
-      <group position={[0, 0, 18]}>
-        {oriented.map(({ placement, quaternion, mirrored }) => (
-          <Tooth
-            key={placement.tooth}
-            placement={placement}
-            quaternion={quaternion}
-            look={dimUnlessFocused(lookFor(placement, shown, view, palette, mirrored), placement.tooth, focusTooth)}
-          />
-        ))}
-      </group>
+      <FitCamera />
+      <Sway enabled={sway}>
+        <group position={[0, 0, 18]}>
+          {oriented.map(({ placement, quaternion, mirrored }) => (
+            <Tooth
+              key={placement.tooth}
+              placement={placement}
+              quaternion={quaternion}
+              look={dimUnlessFocused(lookFor(placement, shown, view, palette, mirrored), placement.tooth, focusTooth)}
+            />
+          ))}
+        </group>
+      </Sway>
       <OrbitControls
         enablePan={false}
         minDistance={55}
-        maxDistance={140}
+        maxDistance={220}
         target={[0, 0, -8]}
         maxPolarAngle={Math.PI * 0.8}
       />

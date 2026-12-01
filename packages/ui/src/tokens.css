@@ -92,7 +92,17 @@
   --color-danger: #b42318;
   --color-odontogram-pending: #c62828;
   --color-odontogram-done: #1565c0;
+  /* Placa: verde casi negro, como una radiografía a contraluz. La única
+     superficie oscura del tema claro; da el contraste de la portada. */
+  --color-film: #0c1714;
+  --color-film-raised: #15241f;
+  --color-film-line: #27392f;
+  --color-on-film: #e2ebe6;
+  --color-on-film-muted: #9db1a8;
+  --color-film-accent: #6fd0aa;
   --shadow-raised: 0 1px 2px color-mix(in srgb, var(--color-text) 10%, transparent);
+  /* Elevación de un escenario (la boca en 3D de la portada). */
+  --shadow-stage: 0 40px 80px -40px color-mix(in srgb, var(--color-brand) 45%, transparent);
 }
 
 /* Tema oscuro */
@@ -110,5 +120,13 @@
   --color-danger: #ff7a6e;
   --color-odontogram-pending: #ff6b6b;
   --color-odontogram-done: #6aa9ff;
+  /* En oscuro la placa queda un tono sobre el fondo, no por debajo. */
+  --color-film: #13201c;
+  --color-film-raised: #1a2b26;
+  --color-film-line: #2c4038;
+  --color-on-film: #e6eeea;
+  --color-on-film-muted: #a3b5ad;
+  --color-film-accent: #6fd0aa;
   --shadow-raised: 0 1px 2px color-mix(in srgb, #000000 50%, transparent);
+  --shadow-stage: 0 40px 80px -40px color-mix(in srgb, #000000 70%, transparent);
 }

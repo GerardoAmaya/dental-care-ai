@@ -1,0 +1,155 @@
+/* Escenario de la portada: la boca en 3D sobre una luz de porcelana, con la
+   transcripción del dictado encima, abajo, y el presupuesto arriba. */
+.stage {
+  position: relative;
+  display: grid;
+  margin: 0;
+  min-width: 0;
+}
+
+.scene {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 42%,
+      color-mix(in srgb, var(--color-brand) 16%, var(--color-background)),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--color-background), var(--color-surface));
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-stage);
+}
+
+@media (min-width: 40rem) {
+  .scene {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+.scene canvas {
+  display: block;
+}
+
+.flat {
+  position: absolute;
+  inset: var(--space-6);
+  display: grid;
+  align-content: center;
+  container: odontogram / inline-size;
+}
+
+/* Presupuesto: arriba a la derecha, la cifra en mono. */
+.total {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  justify-items: end;
+  gap: 0.125rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+/* Transcripción: una hoja translúcida sobre la escena. */
+.transcript {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  background: color-mix(in srgb, var(--color-background) 86%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-raised);
+}
+
+@media (min-width: 40rem) {
+  .transcript {
+    right: auto;
+    max-width: 26rem;
+  }
+}
+
+.transcriptLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-brand);
+  font-weight: var(--weight-medium);
+}
+
+.phrase {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--color-brand);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Mientras corre: atenuado pero enfocable (aria-disabled), para que el foco
+   del teclado no se pierda al repetir. */
+.waiting {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

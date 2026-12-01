@@ -17,43 +17,53 @@
     "switchToShort": "ES"
   },
   "Home": {
-    "title": "The consultation ends in a plan the patient understands, signs and pays for.",
-    "lead": "The dentist dictates what she sees, the odontogram fills in and the quote builds itself. The patient gets the plan on their phone, with every treatment explained and priced.",
+    "title": "The visit ends in a plan the patient understands, signs and pays.",
+    "lead": "The dentist dictates what she sees and the mouth marks itself, in 3D. The patient gets the plan on their phone: every treatment explained, its price, the signature and the payment.",
     "ctaDemo": "Try the demo",
-    "ctaSignIn": "Sign in with your account",
+    "ctaSignIn": "Sign in",
     "demoNote": "You enter a fictitious clinic with made-up data.",
-    "stepsTitle": "From consultation to payment",
+    "stage": {
+      "dictating": "Live dictation",
+      "total": "Quote",
+      "caption": "Sample visit with made-up data.",
+      "replay": "Play again",
+      "mouthFilling": "Mouth in 3D while the dentist dictates the findings.",
+      "mouthDone": "Mouth in 3D with caries on 16 occlusal and 24 mesial, an existing filling on 21, root canal and crown on 36, and a planned implant on the missing 46.",
+      "say": {
+        "0": "Occlusal caries on 16.",
+        "1": "Mesial caries on 24.",
+        "2": "Existing filling, mesial of 21.",
+        "3": "36 needs a root canal…",
+        "4": "…and a crown.",
+        "5": "46 is missing.",
+        "6": "Implant planned on 46."
+      }
+    },
+    "stepsTitle": "One visit, from the chair to payment",
+    "stepsLead": "Four steps, with what was measured in each. The AI proposes and the dentist confirms: nothing reaches the record without her.",
     "steps": {
       "dictate": {
         "title": "Dictate",
-        "body": "The dentist describes the findings out loud. The AI proposes them on the odontogram and she confirms each one."
+        "body": "The dentist talks; the AI proposes findings on the chart as she speaks.",
+        "measure": "12 of 12 dictations exact, 2.1 s"
       },
-      "explain": {
-        "title": "Explain",
-        "body": "The patient gets a link to their odontogram, each treatment in plain words and what it costs."
+      "read": {
+        "title": "Read the radiograph",
+        "body": "The AI suggests what it sees on a panoramic. A suggestion, never a diagnosis.",
+        "measure": "19 of 24 hidden caries, 0 false alarms"
+      },
+      "show": {
+        "title": "Show",
+        "body": "The patient opens their mouth in 3D from WhatsApp, every treatment in plain words.",
+        "measure": "3D in about 2 s on a phone, 241 KB"
       },
       "sign": {
         "title": "Sign and pay",
-        "body": "They accept stage by stage, sign the consent on their phone and pay for the first stage."
+        "body": "They sign each stage with a finger and pay on Stripe. The PDF is sealed.",
+        "measure": "PAdES, SHA-256, one charge per stage"
       }
     },
-    "demo": {
-      "patient": "Example patient",
-      "visit": "Visit on {date}",
-      "chartLabel": "Example odontogram with caries on 16 occlusal and 24 mesial, an existing filling on 21, a planned root canal and crown on 36, and a planned implant on missing 46.",
-      "dictation": "Dictation",
-      "plan": "Quote",
-      "planItem": "{treatment} on {tooth}",
-      "lineSurface": "{tooth} {surface}: {condition}{status}",
-      "lineTooth": "{tooth}: {condition}{status}",
-      "total": "Total",
-      "caption": "Made-up data. This is a consultation as the dentist dictates it.",
-      "replay": "Play again",
-      "chartLabelFilling": "Example odontogram while the dentist dictates the findings."
-    },
-    "status": "Phase 0: foundations under construction.",
-    "cta": "Sign in",
-    "roadmap": "Today the demo shows clinic sign-in, patients and their records. The interactive odontogram, plans and payments arrive in the next phases."
+    "filmNote": "Fictitious data. Payments in test mode."
   },
   "NotFound": {
     "title": "This page does not exist",

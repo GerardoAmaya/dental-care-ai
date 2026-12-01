@@ -18,42 +18,52 @@
   },
   "Home": {
     "title": "La consulta termina en un plan que el paciente entiende, firma y paga.",
-    "lead": "La dentista dicta lo que ve, el odontograma se llena y el presupuesto se arma solo. El paciente recibe su plan en el celular, con cada tratamiento explicado y su precio.",
+    "lead": "La dentista dicta lo que ve y la boca se marca sola, en 3D. El paciente recibe su plan en el celular: cada tratamiento explicado, su precio, la firma y el pago.",
     "ctaDemo": "Probar la demo",
     "ctaSignIn": "Entrar con tu cuenta",
     "demoNote": "Entras a una clínica ficticia, con datos inventados.",
-    "stepsTitle": "De la consulta al pago",
+    "stage": {
+      "dictating": "Dictado en vivo",
+      "total": "Presupuesto",
+      "caption": "Consulta de ejemplo con datos inventados.",
+      "replay": "Ver de nuevo",
+      "mouthFilling": "Boca en 3D mientras la dentista dicta los hallazgos.",
+      "mouthDone": "Boca en 3D con caries en 16 oclusal y 24 mesial, resina existente en 21, endodoncia y corona en 36, y un implante planeado en 46, que falta.",
+      "say": {
+        "0": "Caries oclusal en la 16.",
+        "1": "Caries mesial en la 24.",
+        "2": "Resina existente, mesial de la 21.",
+        "3": "La 36 necesita endodoncia…",
+        "4": "…y una corona.",
+        "5": "Falta la 46.",
+        "6": "Se planifica un implante en la 46."
+      }
+    },
+    "stepsTitle": "Una consulta, de la silla al pago",
+    "stepsLead": "Cuatro pasos, con lo que se midió en cada uno. La IA propone y la dentista confirma: nada entra al expediente sin ella.",
     "steps": {
       "dictate": {
         "title": "Dictar",
-        "body": "La dentista describe los hallazgos en voz alta. La IA los propone en el odontograma y ella confirma cada uno."
+        "body": "La dentista habla; la IA propone los hallazgos en el odontograma mientras escucha.",
+        "measure": "12 de 12 dictados exactos, 2,1 s"
       },
-      "explain": {
-        "title": "Explicar",
-        "body": "El paciente recibe un link con su odontograma, cada tratamiento en palabras simples y lo que cuesta."
+      "read": {
+        "title": "Leer la radiografía",
+        "body": "La IA sugiere lo que ve en una panorámica. Es una sugerencia, nunca un diagnóstico.",
+        "measure": "19 de 24 caries ocultas, 0 falsas alarmas"
+      },
+      "show": {
+        "title": "Mostrar",
+        "body": "El paciente abre su boca en 3D por WhatsApp, con cada tratamiento en palabras simples.",
+        "measure": "3D en unos 2 s en celular, 241 KB"
       },
       "sign": {
         "title": "Firmar y pagar",
-        "body": "Acepta por etapas, firma el consentimiento en su celular y paga la primera etapa."
+        "body": "Firma cada etapa con el dedo y paga en Stripe. El PDF queda sellado.",
+        "measure": "PAdES, SHA-256, un cobro por etapa"
       }
     },
-    "demo": {
-      "patient": "Paciente de ejemplo",
-      "visit": "Consulta del {date}",
-      "chartLabel": "Odontograma de ejemplo con caries en 16 oclusal y 24 mesial, resina existente en 21, endodoncia y corona planeadas en 36, y un implante planeado en 46, que falta.",
-      "dictation": "Dictado",
-      "plan": "Presupuesto",
-      "planItem": "{treatment} en {tooth}",
-      "lineSurface": "{tooth} {surface}: {condition}{status}",
-      "lineTooth": "{tooth}: {condition}{status}",
-      "total": "Total",
-      "caption": "Datos inventados. Así se ve una consulta cuando la dentista dicta.",
-      "replay": "Ver de nuevo",
-      "chartLabelFilling": "Odontograma de ejemplo mientras la dentista dicta los hallazgos."
-    },
-    "status": "Fase 0: fundaciones en construcción.",
-    "cta": "Entrar",
-    "roadmap": "Hoy la demo muestra el acceso por clínica, los pacientes y su expediente. El odontograma interactivo, los planes y los pagos llegan en las próximas fases."
+    "filmNote": "Datos ficticios. Pagos en modo de prueba."
   },
   "NotFound": {
     "title": "Esta página no existe",

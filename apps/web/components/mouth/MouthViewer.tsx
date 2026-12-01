@@ -5,7 +5,8 @@ import type { MouthView } from '@dental/odontogram/three';
 import type { Finding } from '@dental/shared';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useState } from 'react';
+import { useWebGL } from './webgl';
 import styles from './mouth.module.css';
 
 // three.js solo se descarga cuando esta vista se monta.
@@ -15,21 +16,6 @@ const Mouth3D = dynamic(() => import('@dental/odontogram/three').then((module) =
 });
 
 const VIEWS: MouthView[] = ['clinical', 'today', 'after'];
-
-// ¿Hay WebGL? Se pregunta una vez en el navegador; en el servidor, null.
-let webglSupport: boolean | null = null;
-function hasWebGL(): boolean {
-  if (webglSupport === null) {
-    try {
-      const canvas = document.createElement('canvas');
-      webglSupport = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-    } catch {
-      webglSupport = false;
-    }
-  }
-  return webglSupport;
-}
-const noSubscribe = () => () => undefined;
 
 // Boca en 3D con selector de vista y respaldo 2D sin WebGL (PLAN.md, fase 2).
 export function MouthViewer({
@@ -57,7 +43,7 @@ export function MouthViewer({
   const [view, setView] = useState<MouthView>(views[0] ?? 'clinical');
   const Heading = level === 3 ? 'h3' : 'h2';
   const viewName = (value: MouthView) => viewLabels[value] ?? t(`view.${value}`);
-  const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => null);
+  const webgl = useWebGL();
 
   return (
     <section className={styles.panel} aria-labelledby={titleId}>

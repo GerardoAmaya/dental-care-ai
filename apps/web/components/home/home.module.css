@@ -1,29 +1,31 @@
-/* Portada: texto a la izquierda (5 columnas) y la consulta de ejemplo a la
-   derecha (7). En celular se apilan y la consulta va después del botón. */
+/* Portada. Arriba, el texto y el escenario 3D; abajo, una franja "placa"
+   (verde casi negro, como una radiografía a contraluz) con la consulta en
+   cuatro pasos y lo que se midió en cada uno. */
 .hero {
   display: grid;
-  gap: var(--space-12);
-  align-items: start;
+  gap: var(--space-8);
+  align-items: center;
 }
 
 .copy {
   display: grid;
   gap: var(--space-6);
-  max-width: 34rem;
+  max-width: 36rem;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(2rem, 1.5rem + 2vw, 3.125rem);
+  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
   font-weight: var(--weight-bold);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .lead {
   margin: 0;
   font-size: var(--text-lg);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted);
   max-width: 34em;
 }
@@ -38,83 +40,110 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  max-width: 34em;
 }
 
-.steps {
+/* Franja placa: el fondo va de borde a borde con border-image (no agranda el
+   documento, así no hay scroll horizontal) y el contenido sigue alineado. */
+.film {
   margin-top: var(--space-16);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--color-border);
+  margin-bottom: calc(-1 * var(--space-16));
+  padding-block: var(--space-16);
+  border-image: linear-gradient(var(--color-film), var(--color-film)) fill 0 / /0 100vw;
+  color: var(--color-on-film);
 }
 
-.stepsTitle {
-  margin: 0 0 var(--space-6);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.01em;
+.filmInner {
+  display: grid;
+  gap: var(--space-6);
 }
 
-/* Los tres pasos sí son una secuencia: el número dice el orden. */
-.stepList {
+.filmTitle {
   margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  max-width: 22ch;
+}
+
+.filmLead {
+  margin: 0;
+  color: var(--color-on-film-muted);
+  max-width: 52ch;
+}
+
+.stepList {
+  display: grid;
+  gap: var(--space-6);
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: var(--space-8);
-  counter-reset: step;
 }
 
+/* Cada paso: el número grande y fino, como el rótulo de una placa. */
 .step {
   display: grid;
   align-content: start;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-1) var(--space-4);
-  counter-increment: step;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-film-line);
 }
 
-.step::before {
-  content: counter(step);
-  grid-row: span 2;
+.stepNumber {
   font-family: var(--font-mono);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-normal);
-  color: var(--color-brand);
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-film-accent);
 }
 
 .stepTitle {
   margin: 0;
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
 }
 
 .stepBody {
   margin: 0;
-  color: var(--color-text-muted);
-  max-width: 32ch;
+  color: var(--color-on-film-muted);
+  max-width: 34ch;
 }
 
-.roadmap {
-  margin: var(--space-8) 0 0;
+/* Lo medido: dato, en mono. */
+.stepMeasure {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  max-width: 60ch;
+  color: var(--color-on-film);
+  text-wrap: balance;
+}
+
+.filmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.filmNote {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-on-film-muted);
+}
+
+@media (min-width: 48rem) {
+  .stepList {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (min-width: 64rem) {
   .hero {
-    grid-template-columns: minmax(0, 10fr) minmax(0, 14fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-12);
   }
 
-  .copy {
-    position: sticky;
-    top: var(--space-8);
-    padding-top: var(--space-6);
-  }
-
   .stepList {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }

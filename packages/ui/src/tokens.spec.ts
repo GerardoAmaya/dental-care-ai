@@ -45,6 +45,11 @@ const PAIRS: [string, string, number][] = [
   ['color-border-strong', 'color-surface', 3],
   ['color-odontogram-pending', 'color-background', 4.5],
   ['color-odontogram-done', 'color-background', 4.5],
+  ['color-on-film', 'color-film', 4.5],
+  ['color-on-film-muted', 'color-film', 4.5],
+  ['color-film-accent', 'color-film', 4.5],
+  ['color-on-film', 'color-film-raised', 4.5],
+  ['color-on-film-muted', 'color-film-raised', 4.5],
 ];
 
 describe.each([
