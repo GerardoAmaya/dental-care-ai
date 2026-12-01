@@ -1,16 +1,32 @@
-# Previews por PR (docs/adr/0017). Identidad aparte de producción: un pool de
-# federación propio (el permiso de suplantar se da por pool; en el mismo pool
-# que producción, un PR podría suplantar al deployer de main), una cuenta que
-# solo toca servicios pr-* y una cuenta de ejecución sin acceso a secretos.
+# Previews por PR (docs/adr/0017). Corren en un proyecto de GCP aparte: ahí la
+# cuenta de previews administra Cloud Run sin condiciones, y no tiene ningún
+# permiso sobre los servicios, secretos ni base de producción. (IAM no expone el
+# nombre de un servicio de Cloud Run a las condiciones, así que "solo servicios
+# pr-*" no se puede expresar dentro del mismo proyecto.)
 
+resource "google_project" "previews" {
+  project_id      = var.preview_project_id
+  name            = "Dental Care AI previews"
+  billing_account = var.billing_account
+  deletion_policy = "DELETE"
+}
+
+resource "google_project_service" "previews" {
+  for_each           = toset(["run.googleapis.com", "iam.googleapis.com"])
+  project            = google_project.previews.project_id
+  service            = each.value
+  disable_on_destroy = false
+}
+
+# Federación propia: el permiso de suplantar se da por pool, y en el mismo pool
+# que producción un PR podría suplantar al deployer de main. Solo PRs de este
+# repositorio abiertos por el dueño: ni forks (no reciben token) ni Dependabot.
 resource "google_iam_workload_identity_pool" "github_preview" {
   workload_identity_pool_id = "github-preview"
   display_name              = "GitHub Actions (previews)"
   depends_on                = [google_project_service.enabled]
 }
 
-# Solo PRs de este repositorio abiertos por el dueño: ni forks (no reciben
-# token) ni Dependabot.
 resource "google_iam_workload_identity_pool_provider" "github_preview" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github_preview.workload_identity_pool_id
   workload_identity_pool_provider_id = "github-oidc"
@@ -41,7 +57,7 @@ resource "google_service_account_iam_member" "github_impersonates_preview" {
   member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github_preview.name}/attribute.repository/${var.github_repository}"
 }
 
-# Imágenes en el mismo repositorio (etiquetas pr-N).
+# En producción solo sube imágenes (etiquetas pr-N) al repositorio de siempre.
 resource "google_artifact_registry_repository_iam_member" "preview_push" {
   repository = google_artifact_registry_repository.images.name
   location   = var.region
@@ -49,39 +65,43 @@ resource "google_artifact_registry_repository_iam_member" "preview_push" {
   member     = "serviceAccount:${google_service_account.preview_deployer.email}"
 }
 
-# Cloud Run solo sobre servicios cuyo nombre empieza con pr-: producción
-# (api y web) queda fuera de su alcance. Admin y no developer porque el preview
-# es público (allUsers como invocador), lo que exige cambiar la política IAM
-# del servicio; la condición lo limita a los suyos.
-resource "google_project_iam_member" "preview_run" {
-  project = var.project_id
+# En el proyecto de previews administra Cloud Run por completo.
+resource "google_project_iam_member" "preview_run_admin" {
+  project = google_project.previews.project_id
   role    = "roles/run.admin"
   member  = "serviceAccount:${google_service_account.preview_deployer.email}"
-  condition {
-    title      = "solo-servicios-pr"
-    expression = "resource.name.startsWith(\"projects/${var.project_id}/locations/${var.region}/services/pr-\")"
-  }
 }
 
-# Leer servicios y operaciones (sin condición: describe y list no tienen
-# nombre de servicio que comparar). No permite cambiar nada.
-resource "google_project_iam_member" "preview_run_viewer" {
-  project = var.project_id
-  role    = "roles/run.viewer"
-  member  = "serviceAccount:${google_service_account.preview_deployer.email}"
-}
-
-# Las revisiones de preview corren con una cuenta sin permisos: no lee
-# secretos de producción ni nada del proyecto.
+# Las revisiones corren con una cuenta sin permisos.
 resource "google_service_account" "preview_runtime" {
+  project      = google_project.previews.project_id
   account_id   = "preview-runtime"
   display_name = "Previews de PR (Cloud Run), sin permisos"
+  depends_on   = [google_project_service.previews]
 }
 
 resource "google_service_account_iam_member" "preview_acts_as_runtime" {
   service_account_id = google_service_account.preview_runtime.name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.preview_deployer.email}"
+}
+
+# Cloud Run del proyecto de previews baja las imágenes del repositorio de
+# producción (solo lectura).
+resource "google_artifact_registry_repository_iam_member" "previews_pull" {
+  repository = google_artifact_registry_repository.images.name
+  location   = var.region
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:service-${google_project.previews.number}@serverless-robot-prod.iam.gserviceaccount.com"
+  depends_on = [google_project_service.previews]
+}
+
+output "preview_project_id" {
+  value = google_project.previews.project_id
+}
+
+output "preview_project_number" {
+  value = google_project.previews.number
 }
 
 output "preview_workload_identity_provider" {

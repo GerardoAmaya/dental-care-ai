@@ -135,11 +135,12 @@ encontraron sólidos. Lo encontrado y cómo quedó:
   pago de su referencia (política RLS). La configuración rechaza llaves de
   Stripe que no sean de prueba.
 
-- **Previews por PR (ADR 0017).** Corren código sin revisar con una identidad
-  aparte: pool de federación propio (el permiso de suplantar al deployer de
-  producción se da por pool), cuenta que solo administra servicios `pr-*`,
-  cuenta de ejecución sin permisos, llave de Neon limitada al proyecto y
-  contraseñas propias en cada rama. Solo PRs del dueño; ni forks ni Dependabot.
+- **Previews por PR (ADR 0017).** Corren código sin revisar en un proyecto de
+  GCP aparte (`dental-care-ai-pr`), con pool de federación propio (el permiso
+  de suplantar al deployer de producción se da por pool), una cuenta que en
+  producción solo sube imágenes, cuenta de ejecución sin permisos, llave de
+  Neon limitada al proyecto y contraseñas propias en cada rama. Solo PRs del
+  dueño; ni forks ni Dependabot.
 
 - **Token del link en el fragmento.** `/es/p#token`: el navegador no manda el
   fragmento al servidor, así el token no queda en los logs de Cloud Run ni en

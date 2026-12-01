@@ -20,7 +20,9 @@ permissions:
 
 env:
   REGION: us-east1
-  PROJECT_NUMBER: '548809583346'
+  # Proyecto aparte de producción (docs/adr/0017).
+  PREVIEW_PROJECT: ${{ vars.GCP_PREVIEW_PROJECT }}
+  PREVIEW_PROJECT_NUMBER: ${{ vars.GCP_PREVIEW_PROJECT_NUMBER }}
   REPOSITORY: us-east1-docker.pkg.dev/dental-care-ai/dental
   PR: ${{ github.event.pull_request.number }}
   NEON_API: https://console.neon.tech/api/v2/projects/${{ vars.NEON_PROJECT_ID }}
@@ -136,8 +138,8 @@ jobs:
         env:
           APP_URL: ${{ steps.neon.outputs.app_url }}
         run: |
-          API_URL="https://pr-${PR}-api-${PROJECT_NUMBER}.${REGION}.run.app"
-          WEB_URL="https://pr-${PR}-web-${PROJECT_NUMBER}.${REGION}.run.app"
+          API_URL="https://pr-${PR}-api-${PREVIEW_PROJECT_NUMBER}.${REGION}.run.app"
+          WEB_URL="https://pr-${PR}-web-${PREVIEW_PROJECT_NUMBER}.${REGION}.run.app"
           # Sin IA, sin pagos ni voz a texto; certificado y JWT desechables.
           JWT="$(openssl rand -hex 32)"
           echo "::add-mask::${JWT}"
@@ -145,7 +147,7 @@ jobs:
           openssl pkcs12 -export -inkey p.key -in p.crt -passout pass:preview -out p.p12
           CERT="$(base64 -w0 p.p12)"
           rm p.key p.crt p.p12
-          COMMON="--region=${REGION} --service-account=${{ vars.GCP_PREVIEW_RUNTIME_SA }} --allow-unauthenticated --min-instances=0 --max-instances=1 --quiet"
+          COMMON="--project=${PREVIEW_PROJECT} --region=${REGION} --service-account=${{ vars.GCP_PREVIEW_RUNTIME_SA }} --allow-unauthenticated --min-instances=0 --max-instances=1 --quiet"
           gcloud run deploy "pr-${PR}-api" ${COMMON} --image "${REPOSITORY}/api:${TAG}" \
             --set-env-vars "^@^NODE_ENV=production@TRUST_PROXY=1@DEMO_ENABLED=true@AI_PROVIDER=none@PAYMENT_PROVIDER=none@APP_VERSION=${TAG}@WEB_ORIGIN=${WEB_URL}@DATABASE_URL=${APP_URL}@JWT_SECRET=${JWT}@CLINIC_CERT_P12=${CERT}@CLINIC_CERT_PASSWORD=preview"
           gcloud run deploy "pr-${PR}-web" ${COMMON} --image "${REPOSITORY}/web:${TAG}" \
@@ -185,7 +187,7 @@ jobs:
           NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
         run: |
           for svc in "pr-${PR}-api" "pr-${PR}-web"; do
-            gcloud run services delete "${svc}" --region "${REGION}" --quiet || true
+            gcloud run services delete "${svc}" --project "${PREVIEW_PROJECT}" --region "${REGION}" --quiet || true
           done
           if [ -n "${NEON_KEY}" ]; then
             neon() { curl -sf -H "Authorization: Bearer ${NEON_KEY}" -H 'Accept: application/json' "$@"; }

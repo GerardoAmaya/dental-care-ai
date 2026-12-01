@@ -90,3 +90,15 @@ variable "preview_actor" {
   type        = string
   default     = "GerardoAmaya"
 }
+
+variable "preview_project_id" {
+  description = "Proyecto de GCP aparte para los previews por PR (docs/adr/0017)."
+  type        = string
+  default     = "dental-care-ai-pr"
+}
+
+variable "billing_account" {
+  description = "Cuenta de facturación a la que se vincula el proyecto de previews (la misma de producción)."
+  type        = string
+  default     = "011FB2-73BB5F-112CAD"
+}
