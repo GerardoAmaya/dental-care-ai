@@ -146,7 +146,14 @@
         "label": "with pending treatment and over 30 days away",
         "title": "{count, plural, one {# patient away over 30 days} other {# patients away over 30 days}}"
       }
-    }
+    },
+    "columns": {
+      "patient": "Patient",
+      "lastVisit": "Last visit",
+      "pending": "Pending",
+      "plan": "Plan"
+    },
+    "visitAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}"
   },
   "Odontogram": {
     "surfaces": {

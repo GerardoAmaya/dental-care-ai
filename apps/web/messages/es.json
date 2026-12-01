@@ -146,7 +146,14 @@
         "label": "con pendientes y más de 30 días sin venir",
         "title": "{count, plural, one {# paciente sin venir hace más de 30 días} other {# pacientes sin venir hace más de 30 días}}"
       }
-    }
+    },
+    "columns": {
+      "patient": "Paciente",
+      "lastVisit": "Última consulta",
+      "pending": "Pendientes",
+      "plan": "Plan"
+    },
+    "visitAgo": "{days, plural, =0 {hoy} one {hace # día} other {hace # días}}"
   },
   "Odontogram": {
     "surfaces": {

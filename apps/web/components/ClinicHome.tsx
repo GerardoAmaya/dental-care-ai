@@ -159,32 +159,60 @@ export function ClinicHome() {
         </div>
 
         <div className={styles.homeGrid}>
-          <section className={styles.listHeader} aria-labelledby="patients-title">
-            <div className={styles.listTop}>
-              <h2 id="patients-title" className={styles.sectionTitle}>
-                {filter === 'all'
-                  ? t('patients', { count: patients.items.length })
-                  : t(`filters.${filter}.title`, { count: filtered.length })}
+          {/* Para mover hoy: cuatro indicadores en fila que filtran la lista. */}
+          <section className={styles.today} aria-labelledby="summary-title">
+            <div className={styles.todayHead}>
+              <h2 id="summary-title" className={styles.sectionTitle}>
+                {t('summary.title')}
               </h2>
-              {filter !== 'all' ? (
-                <Button variant="ghost" onClick={() => setFilter('all')}>
-                  {t('filters.clear')}
-                </Button>
+              <p className={styles.results}>{t('summary.note')}</p>
+            </div>
+            <ul className={styles.tiles}>
+              {FILTERS.map((key) => (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className={styles.tile}
+                    aria-pressed={filter === key}
+                    data-empty={counts[key] === 0}
+                    onClick={() => setFilter(filter === key ? 'all' : key)}
+                  >
+                    <span className={styles.tileCount}>{counts[key]}</span>
+                    <span className={styles.tileLabel}>{t(`filters.${key}.label`)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={styles.listCard} aria-labelledby="patients-title">
+            <div className={styles.listBar}>
+              <div className={styles.listTop}>
+                <h2 id="patients-title" className={styles.sectionTitle}>
+                  {filter === 'all'
+                    ? t('patients', { count: patients.items.length })
+                    : t(`filters.${filter}.title`, { count: filtered.length })}
+                </h2>
+                {filter !== 'all' ? (
+                  <Button variant="ghost" onClick={() => setFilter('all')}>
+                    {t('filters.clear')}
+                  </Button>
+                ) : null}
+              </div>
+              {patients.items.length > 0 ? (
+                <div className={styles.search}>
+                  <Field
+                    label={t('search')}
+                    id="patient-search"
+                    type="search"
+                    placeholder={t('searchPlaceholder')}
+                    autoComplete="off"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </div>
               ) : null}
             </div>
-            {patients.items.length > 0 ? (
-              <div className={styles.search}>
-                <Field
-                  label={t('search')}
-                  id="patient-search"
-                  type="search"
-                  placeholder={t('searchPlaceholder')}
-                  autoComplete="off"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </div>
-            ) : null}
 
             <p className={styles.results} role="status">
               {deferredQuery.trim() ? t('results', { shown: visible.length, total: patients.items.length }) : ''}
@@ -197,74 +225,70 @@ export function ClinicHome() {
                 {deferredQuery.trim() ? t('noMatches', { query: deferredQuery.trim() }) : t('filters.none')}
               </p>
             ) : (
-              <ul className={styles.list}>
-                {visible.map((patient, index) => {
-                  const days = daysSince(patient.lastVisitOn);
-                  return (
-                    <motion.li
-                      key={patient.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: Math.min(index, 8) * 0.03 }}
-                    >
-                      <Link
-                        href={`/app/patients/${patient.id}`}
-                        className={styles.row}
-                        aria-label={t('openPatient', { name: patient.fullName })}
+              <div className={styles.rows}>
+                {/* Encabezados de columna (solo vista ancha; cada fila es un link). */}
+                <div className={styles.columns} aria-hidden="true">
+                  <span />
+                  <span>{t('columns.patient')}</span>
+                  <span>{t('columns.lastVisit')}</span>
+                  <span>{t('columns.pending')}</span>
+                  <span>{t('columns.plan')}</span>
+                  <span />
+                </div>
+                <ul className={styles.list}>
+                  {visible.map((patient, index) => {
+                    const days = daysSince(patient.lastVisitOn);
+                    const visit = days === null ? t('noVisits') : t('lastVisit', { days });
+                    return (
+                      <motion.li
+                        key={patient.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: Math.min(index, 8) * 0.03 }}
                       >
-                        <span className={styles.initials} aria-hidden="true">
-                          {initials(patient.fullName)}
-                        </span>
-                        <span className={styles.who2}>
-                          <ViewTransition name={`patient-${patient.id}`} share="patient-name" default="none">
-                            <span className={styles.name}>{patient.fullName}</span>
-                          </ViewTransition>
-                          <span className={styles.meta}>
-                            {t('age', { years: ageOn(patient.birthDate) })},{' '}
-                            {days === null ? t('noVisits') : t('lastVisit', { days })}
+                        <Link
+                          href={`/app/patients/${patient.id}`}
+                          className={styles.row}
+                          aria-label={t('openPatient', { name: patient.fullName })}
+                        >
+                          <span className={styles.initials} aria-hidden="true">
+                            {initials(patient.fullName)}
                           </span>
-                        </span>
-                        <span className={styles.signals}>
-                          {patient.pendingCount > 0 ? (
-                            <span className={styles.chip}>{t('pending', { count: patient.pendingCount })}</span>
-                          ) : null}
-                          {patient.planState !== 'none' ? (
-                            <span className={styles.chip} data-tone={patient.planState}>
-                              {t(`planState.${patient.planState}`)}
+                          <span className={styles.who2}>
+                            <ViewTransition name={`patient-${patient.id}`} share="patient-name" default="none">
+                              <span className={styles.name}>{patient.fullName}</span>
+                            </ViewTransition>
+                            <span className={styles.meta}>
+                              {t('age', { years: ageOn(patient.birthDate) })}
+                              <span className={styles.metaVisit}>, {visit}</span>
                             </span>
-                          ) : null}
-                        </span>
-                        <Icon name="chevronRight" size={18} className={styles.chevron} />
-                      </Link>
-                    </motion.li>
-                  );
-                })}
-              </ul>
+                          </span>
+                          <span className={styles.visit} data-away={days !== null && days > REMINDER_AFTER_DAYS}>
+                            {days === null ? t('noVisits') : t('visitAgo', { days })}
+                          </span>
+                          <span className={styles.signals}>
+                            <span className={styles.cell}>
+                              {patient.pendingCount > 0 ? (
+                                <span className={styles.chip}>{t('pending', { count: patient.pendingCount })}</span>
+                              ) : null}
+                            </span>
+                            <span className={styles.cell}>
+                              {patient.planState !== 'none' ? (
+                                <span className={styles.chip} data-tone={patient.planState}>
+                                  {t(`planState.${patient.planState}`)}
+                                </span>
+                              ) : null}
+                            </span>
+                          </span>
+                          <Icon name="chevronRight" size={18} className={styles.chevron} />
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </div>
             )}
           </section>
-
-          <aside className={styles.summary} aria-labelledby="summary-title">
-            <h2 id="summary-title" className={styles.summaryTitle}>
-              {t('summary.title')}
-            </h2>
-            <ul className={styles.summaryList}>
-              {FILTERS.map((key) => (
-                <li key={key}>
-                  <button
-                    type="button"
-                    className={styles.summaryItem}
-                    aria-pressed={filter === key}
-                    data-empty={counts[key] === 0}
-                    onClick={() => setFilter(filter === key ? 'all' : key)}
-                  >
-                    <span className={styles.summaryCount}>{counts[key]}</span>
-                    <span>{t(`filters.${key}.label`)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.summaryNote}>{t('summary.note')}</p>
-          </aside>
         </div>
       </div>
     </MotionConfig>
