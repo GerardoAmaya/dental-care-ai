@@ -13,4 +13,8 @@ const config = app.get<AppConfig>(APP_CONFIG);
 configureApp(app, config);
 await initApp(app);
 await app.listen(config.port, config.host);
-console.log(`API en http://${config.host}:${config.port} (estado: /health)`);
+// Cuánto tardó el proceso de Node en quedar listo (ADR 0020): separa el
+// arranque del contenedor de la carga de la app.
+console.log(
+  `API en http://${config.host}:${config.port} (estado: /health), lista ${process.uptime().toFixed(1)} s después de iniciar Node`,
+);
