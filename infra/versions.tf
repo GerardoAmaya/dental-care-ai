@@ -22,4 +22,8 @@ terraform {
 provider "google" {
   project = var.project_id
   region  = var.region
+  # Algunas APIs (presupuestos de facturación) exigen un proyecto de cuota
+  # cuando se usan credenciales de usuario: se cobra la cuota a producción.
+  user_project_override = true
+  billing_project       = var.project_id
 }

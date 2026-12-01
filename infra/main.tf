@@ -16,6 +16,11 @@ locals {
     "cloudtrace.googleapis.com",
     # Voz a texto del dictado (60 minutos gratis al mes).
     "speech.googleapis.com",
+    # Terraform usa producción como proyecto de cuota (versions.tf).
+    "cloudresourcemanager.googleapis.com",
+    "serviceusage.googleapis.com",
+    # Diagnóstico de permisos IAM (se usó para los previews, ADR 0017).
+    "policytroubleshooter.googleapis.com",
   ]
 }
 
