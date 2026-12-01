@@ -440,3 +440,21 @@ test('la radiografía de ejemplo se lee con IA y muestra la calificación y las 
   await expect(panel.getByText(/Las caries ocultas eran:/)).toBeVisible();
   await expect(panel.getByRole('status').filter({ hasText: 'La IA no encontró nada nuevo' })).toBeVisible();
 });
+
+test('la vista 3D gira a un ángulo, acerca y vuelve al inicio con botones', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.getByRole('link', { name: /Sofía Hernández/ }).click();
+  const panel = page.getByRole('region', { name: 'Vista 3D' });
+  await expect(panel.locator('canvas').or(panel.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
+  // Sin WebGL no hay cámara que mover: la prueba termina en el respaldo 2D.
+  if (!(await panel.locator('canvas').isVisible())) return;
+  await expect(panel.getByText('Giro 0°')).toBeVisible();
+  await panel.getByRole('button', { name: 'Ver desde el lado izquierdo del paciente' }).click();
+  await expect(panel.getByText('Giro 75°')).toBeVisible();
+  await panel.getByRole('button', { name: 'Acercar' }).click();
+  await expect(panel.getByText('Zoom 125 %')).toBeVisible();
+  await panel.getByRole('button', { name: 'Volver a la vista inicial' }).click();
+  await expect(panel.getByText('Giro 0°')).toBeVisible();
+  await expect(panel.getByText('Zoom 100 %')).toBeVisible();
+});

@@ -315,7 +315,28 @@
     "label": "Mouth in 3D: {view}. Drag to rotate it.",
     "hint": "Drag to rotate; pinch or use the wheel to zoom.",
     "loading": "Loading the 3D view",
-    "fallback": "This device cannot show 3D. Here is the odontogram instead."
+    "fallback": "This device cannot show 3D. Here is the odontogram instead.",
+    "camera": {
+      "label": "3D view camera",
+      "turn": "Turn {degrees}°",
+      "tilt": "Tilt {degrees}°",
+      "zoom": "Zoom {percent}%",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Back to the starting view",
+      "preset": {
+        "front": "Front",
+        "right": "Right",
+        "left": "Left",
+        "top": "Top"
+      },
+      "presetLabel": {
+        "front": "View from the front",
+        "right": "View from the patient's right side",
+        "left": "View from the patient's left side",
+        "top": "View from above"
+      }
+    }
   },
   "Presentation": {
     "start": "See the plan step by step",

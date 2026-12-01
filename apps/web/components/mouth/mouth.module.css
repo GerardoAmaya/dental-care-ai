@@ -95,3 +95,80 @@
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* Barra de cámara bajo la vista: lectura del ángulo a la izquierda, ángulos
+   rápidos y zoom a la derecha. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.presets,
+.zoom {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.preset,
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--touch-target) - 0.5rem);
+  min-height: calc(var(--touch-target) - 0.5rem);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.iconButton {
+  padding: 0;
+}
+
+.preset:hover,
+.iconButton:hover {
+  background: var(--color-background);
+}
+
+.preset:focus-visible,
+.iconButton:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset,
+  .iconButton {
+    transition: none;
+  }
+}

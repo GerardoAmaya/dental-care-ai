@@ -1,11 +1,12 @@
 'use client';
 
 import { Odontogram } from '@dental/odontogram';
-import type { MouthView } from '@dental/odontogram/three';
+import type { CameraPreset, CameraReadout, MouthCamera, MouthView } from '@dental/odontogram/three';
 import type { Finding } from '@dental/shared';
+import { Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useWebGL } from './webgl';
 import styles from './mouth.module.css';
 
@@ -16,6 +17,7 @@ const Mouth3D = dynamic(() => import('@dental/odontogram/three').then((module) =
 });
 
 const VIEWS: MouthView[] = ['clinical', 'today', 'after'];
+const PRESETS: CameraPreset[] = ['front', 'right', 'left', 'top'];
 
 // Boca en 3D con selector de vista y respaldo 2D sin WebGL (PLAN.md, fase 2).
 export function MouthViewer({
@@ -44,6 +46,8 @@ export function MouthViewer({
   const Heading = level === 3 ? 'h3' : 'h2';
   const viewName = (value: MouthView) => viewLabels[value] ?? t(`view.${value}`);
   const webgl = useWebGL();
+  const camera = useRef<MouthCamera | null>(null);
+  const [readout, setReadout] = useState<CameraReadout>({ turn: 0, tilt: 0, zoom: 100 });
 
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
@@ -86,7 +90,62 @@ export function MouthViewer({
               view={view}
               focusTooth={focusTooth}
               label={t('label', { view: viewName(view) })}
+              cameraRef={camera}
+              onCamera={setReadout}
             />
+          </div>
+          {/* Debajo de la vista, no encima: la lectura del ángulo y los
+              botones de cámara. */}
+          <div className={styles.controls}>
+            <p className={styles.readout} aria-hidden="true">
+              <span>{t('camera.turn', { degrees: readout.turn })}</span>
+              <span>{t('camera.tilt', { degrees: readout.tilt })}</span>
+              <span>{t('camera.zoom', { percent: readout.zoom })}</span>
+            </p>
+            <div className={styles.tools} role="group" aria-label={t('camera.label')}>
+              <div className={styles.presets}>
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={styles.preset}
+                    aria-label={t(`camera.presetLabel.${preset}`)}
+                    onClick={() => camera.current?.preset(preset)}
+                  >
+                    {t(`camera.preset.${preset}`)}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.zoom}>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  aria-label={t('camera.zoomOut')}
+                  title={t('camera.zoomOut')}
+                  onClick={() => camera.current?.zoom(0.8)}
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  aria-label={t('camera.zoomIn')}
+                  title={t('camera.zoomIn')}
+                  onClick={() => camera.current?.zoom(1.25)}
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  aria-label={t('camera.reset')}
+                  title={t('camera.reset')}
+                  onClick={() => camera.current?.reset()}
+                >
+                  <Icon name="replay" size={18} />
+                </button>
+              </div>
+            </div>
           </div>
           <p className={styles.hint}>{t('hint')}</p>
         </>

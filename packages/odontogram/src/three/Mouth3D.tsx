@@ -3,8 +3,28 @@
 import { isPending, type Finding } from '@dental/shared';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { type Group, BoxGeometry, Color, ConeGeometry, CylinderGeometry, Matrix4, Quaternion, Vector3 } from 'three';
+import {
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  type Group,
+  BoxGeometry,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  MathUtils,
+  Matrix4,
+  Quaternion,
+  Spherical,
+  Vector3,
+} from 'three';
 import {
   basis,
   BOX_FACES,
@@ -211,15 +231,132 @@ function Tooth({
 // que entra completa. Pensada para una proporción de 1,55 o más ancha.
 const CAMERA = [0, 16, 108] as const;
 const FIT_ASPECT = 1.55;
-function FitCamera() {
+const TARGET = new Vector3(0, 0, -8);
+const MIN_DISTANCE = 55;
+const MAX_DISTANCE = 220;
+// Inclinación de la vista de frente (ángulo polar de la cámara inicial).
+const FRONT_PHI = new Spherical().setFromVector3(new Vector3(...CAMERA).sub(TARGET)).phi;
+
+// Ángulos rápidos: de frente, de cada lado (del paciente) y desde arriba.
+export type CameraPreset = 'front' | 'right' | 'left' | 'top';
+const PRESETS: Record<CameraPreset, { theta: number; phi: number }> = {
+  front: { theta: 0, phi: FRONT_PHI },
+  // El lado derecho del paciente queda a la izquierda de quien mira (-x).
+  right: { theta: -MathUtils.degToRad(75), phi: FRONT_PHI },
+  left: { theta: MathUtils.degToRad(75), phi: FRONT_PHI },
+  top: { theta: 0, phi: MathUtils.degToRad(22) },
+};
+
+// Lo que la pantalla puede pedirle a la cámara.
+export interface MouthCamera {
+  zoom: (factor: number) => void;
+  reset: () => void;
+  preset: (preset: CameraPreset) => void;
+}
+
+// Lectura para mostrar: giro e inclinación en grados respecto del frente, y
+// zoom en porcentaje de la distancia inicial.
+export interface CameraReadout {
+  turn: number;
+  tilt: number;
+  zoom: number;
+}
+
+type Controls = ComponentRef<typeof OrbitControls>;
+
+// Encuadre inicial, controles por botones y lectura del ángulo. Los cambios
+// pedidos se animan unos cuadros (inmediatos con movimiento reducido).
+function CameraRig({
+  controls,
+  changed,
+  cameraRef,
+  onCamera,
+}: {
+  controls: { current: Controls | null };
+  // Los controles avisan aquí cuando la cámara se mueve al arrastrar.
+  changed: { current: (() => void) | null };
+  cameraRef?: Ref<MouthCamera | null>;
+  onCamera?: (readout: CameraReadout) => void;
+}) {
   const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   const { width, height } = useThree((state) => state.size);
+  const base = useRef(new Vector3(...CAMERA).distanceTo(TARGET));
+  const goal = useRef<Spherical | null>(null);
+  const last = useRef('');
+
+  const current = () => new Spherical().setFromVector3(camera.position.clone().sub(TARGET));
+  const report = () => {
+    if (!onCamera) return;
+    const spherical = current();
+    const readout = {
+      turn: Math.round(MathUtils.radToDeg(spherical.theta)),
+      tilt: Math.round(MathUtils.radToDeg(FRONT_PHI - spherical.phi)),
+      zoom: Math.round((base.current / spherical.radius) * 100),
+    };
+    const key = `${readout.turn}|${readout.tilt}|${readout.zoom}`;
+    if (key === last.current) return;
+    last.current = key;
+    onCamera(readout);
+  };
+  const reportRef = useRef(report);
+  reportRef.current = report;
+  changed.current = () => reportRef.current();
+
   useEffect(() => {
     const aspect = width / Math.max(1, height);
     const scale = Math.max(1, FIT_ASPECT / aspect);
     camera.position.set(CAMERA[0] * scale, CAMERA[1] * scale, CAMERA[2] * scale);
     camera.updateProjectionMatrix();
-  }, [camera, width, height]);
+    base.current = camera.position.distanceTo(TARGET);
+    controls.current?.update();
+    reportRef.current();
+    invalidate();
+  }, [camera, width, height, controls, invalidate]);
+
+  const go = (next: Spherical) => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      camera.position.setFromSpherical(next).add(TARGET);
+      controls.current?.update();
+      reportRef.current();
+    } else {
+      goal.current = next;
+    }
+    invalidate();
+  };
+
+  useImperativeHandle(cameraRef, () => ({
+    zoom: (factor) => {
+      const next = (goal.current ?? current()).clone();
+      next.radius = MathUtils.clamp(next.radius / factor, MIN_DISTANCE, MAX_DISTANCE);
+      go(next);
+    },
+    reset: () => go(new Spherical(base.current, PRESETS.front.phi, PRESETS.front.theta)),
+    preset: (preset) => go(new Spherical(current().radius, PRESETS[preset].phi, PRESETS[preset].theta)),
+  }));
+
+  useFrame(() => {
+    const target = goal.current;
+    if (!target) return;
+    const now = current();
+    const step = (from: number, to: number) => from + (to - from) * 0.2;
+    const next = new Spherical(
+      step(now.radius, target.radius),
+      step(now.phi, target.phi),
+      step(now.theta, target.theta),
+    );
+    const done =
+      Math.abs(next.radius - target.radius) < 0.2 &&
+      Math.abs(next.phi - target.phi) < 0.002 &&
+      Math.abs(next.theta - target.theta) < 0.002;
+    camera.position.setFromSpherical(done ? target : next).add(TARGET);
+    controls.current?.update();
+    reportRef.current();
+    if (done) goal.current = null;
+    invalidate();
+  });
+
   return null;
 }
 
@@ -245,6 +382,8 @@ export function Mouth3D({
   focusTooth = null,
   sway = false,
   limited = false,
+  cameraRef,
+  onCamera,
 }: {
   findings: readonly Finding[];
   view: MouthView;
@@ -256,8 +395,13 @@ export function Mouth3D({
   // Giro acotado (portada): se puede mover un poco, pero la boca siempre queda
   // de frente y no se puede poner de lado.
   limited?: boolean;
+  // Botones de la pantalla (zoom, ángulos) y lectura del ángulo actual.
+  cameraRef?: Ref<MouthCamera | null>;
+  onCamera?: (readout: CameraReadout) => void;
 }) {
   const palette = useThemePalette();
+  const controls = useRef<Controls | null>(null);
+  const changed = useRef<(() => void) | null>(null);
   const placements = useMemo(() => placeTeeth(), []);
   const oriented = useMemo(
     () => placements.map((placement) => ({ placement, ...orientation(placement) })),
@@ -279,7 +423,7 @@ export function Mouth3D({
       <ambientLight intensity={0.85} />
       <directionalLight position={[20, 60, 50]} intensity={1.6} />
       <directionalLight position={[-30, -20, 40]} intensity={0.5} />
-      <FitCamera />
+      <CameraRig controls={controls} changed={changed} cameraRef={cameraRef} onCamera={onCamera} />
       <Sway enabled={sway}>
         <group position={[0, 0, 18]}>
           {oriented.map(({ placement, quaternion, mirrored }) => (
@@ -293,10 +437,13 @@ export function Mouth3D({
         </group>
       </Sway>
       <OrbitControls
+        ref={controls}
         enablePan={false}
-        minDistance={55}
-        maxDistance={220}
-        target={[0, 0, -8]}
+        minDistance={MIN_DISTANCE}
+        maxDistance={MAX_DISTANCE}
+        target={[TARGET.x, TARGET.y, TARGET.z]}
+        // Al arrastrar: la lectura sigue a la cámara.
+        onChange={() => changed.current?.()}
         maxPolarAngle={limited ? Math.PI * 0.56 : Math.PI * 0.8}
         minPolarAngle={limited ? Math.PI * 0.38 : 0}
         minAzimuthAngle={limited ? -0.5 : -Infinity}

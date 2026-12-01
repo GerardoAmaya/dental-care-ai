@@ -315,7 +315,28 @@
     "label": "Boca en 3D: {view}. Arrastra para girarla.",
     "hint": "Arrastra para girarla; pellizca o usa la rueda para acercar.",
     "loading": "Cargando la vista 3D",
-    "fallback": "Este dispositivo no muestra 3D. Aquí tienes el odontograma."
+    "fallback": "Este dispositivo no muestra 3D. Aquí tienes el odontograma.",
+    "camera": {
+      "label": "Cámara de la vista 3D",
+      "turn": "Giro {degrees}°",
+      "tilt": "Inclinación {degrees}°",
+      "zoom": "Zoom {percent} %",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "reset": "Volver a la vista inicial",
+      "preset": {
+        "front": "Frente",
+        "right": "Derecha",
+        "left": "Izquierda",
+        "top": "Arriba"
+      },
+      "presetLabel": {
+        "front": "Ver de frente",
+        "right": "Ver desde el lado derecho del paciente",
+        "left": "Ver desde el lado izquierdo del paciente",
+        "top": "Ver desde arriba"
+      }
+    }
   },
   "Presentation": {
     "start": "Ver el plan paso a paso",
