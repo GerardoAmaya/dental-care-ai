@@ -361,10 +361,18 @@ test('el panel muestra a quién recordar y la línea de tiempo compara consultas
   await expect(page.getByRole('heading', { name: 'Línea de tiempo' })).toBeVisible();
   const slider = page.getByRole('slider', { name: 'Consulta' });
   await expect(slider).toHaveAttribute('aria-valuetext', /consulta 3 de 3/);
+  const mouthTitle = page.getByRole('region', { name: /La boca en 3D el/ }).getByRole('heading', { level: 3 });
+  const lastVisitTitle = (await mouthTitle.textContent())!;
   await slider.focus();
   await page.keyboard.press('ArrowLeft');
   await expect(slider).toHaveAttribute('aria-valuetext', /consulta 2 de 3/);
   await expect(page.getByText(/4 cambios en esa consulta/)).toBeVisible();
+  // El 3D sigue al deslizador: muestra la boca de esa consulta, sin "Hoy".
+  const mouth = page.getByRole('region', { name: /La boca en 3D el/ });
+  await expect(mouthTitle).not.toHaveText(lastVisitTitle);
+  await expect(mouth.locator('canvas').or(mouth.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
+  await expect(mouth.getByRole('radio', { name: 'Realista' })).toBeVisible();
+  await expect(mouth.getByRole('radio', { name: 'Hoy' })).toHaveCount(0);
 
   // Comparar con la primera consulta: la endodoncia de la 36 pasó a realizada.
   await page.getByRole('combobox', { name: 'Comparar con' }).selectOption({ index: 1 });

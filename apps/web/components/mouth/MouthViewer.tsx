@@ -37,27 +37,38 @@ export function MouthViewer({
   title,
   chartLabel,
   focusTooth = null,
+  level = 2,
+  views = VIEWS,
+  viewLabels = {},
 }: {
   findings: readonly Finding[];
   title: string;
   chartLabel: string;
   focusTooth?: number | null;
+  // Nivel del título según dónde vive el visor (dentro de otra sección, 3).
+  level?: 2 | 3;
+  // Vistas que se ofrecen y, si hace falta, otro nombre para alguna (en la
+  // línea de tiempo "Hoy" sería engañoso: es la boca de esa consulta).
+  views?: MouthView[];
+  viewLabels?: Partial<Record<MouthView, string>>;
 }) {
   const t = useTranslations('Mouth');
   const titleId = useId();
-  const [view, setView] = useState<MouthView>('clinical');
+  const [view, setView] = useState<MouthView>(views[0] ?? 'clinical');
+  const Heading = level === 3 ? 'h3' : 'h2';
+  const viewName = (value: MouthView) => viewLabels[value] ?? t(`view.${value}`);
   const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => null);
 
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
       <div className={styles.head}>
-        <h2 id={titleId} className={styles.title}>
+        <Heading id={titleId} className={styles.title}>
           {title}
-        </h2>
+        </Heading>
         {webgl ? (
           <fieldset className={styles.views}>
             <legend className={styles.legend}>{t('views')}</legend>
-            {VIEWS.map((value) => (
+            {views.map((value) => (
               <label key={value} className={styles.option}>
                 <input
                   type="radio"
@@ -66,7 +77,7 @@ export function MouthViewer({
                   checked={view === value}
                   onChange={() => setView(value)}
                 />
-                <span>{t(`view.${value}`)}</span>
+                <span>{viewName(value)}</span>
               </label>
             ))}
           </fieldset>
@@ -88,7 +99,7 @@ export function MouthViewer({
               findings={findings}
               view={view}
               focusTooth={focusTooth}
-              label={t('label', { view: t(`view.${view}`) })}
+              label={t('label', { view: viewName(view) })}
             />
           </div>
           <p className={styles.hint}>{t('hint')}</p>

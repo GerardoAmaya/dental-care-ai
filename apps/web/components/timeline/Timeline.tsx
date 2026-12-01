@@ -11,6 +11,7 @@ import { Odontogram } from '@dental/odontogram';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { MouthViewer } from '../mouth/MouthViewer';
 import styles from './timeline.module.css';
 
 // Línea de tiempo entre consultas (fase 5): el deslizador recorre las visitas y
@@ -169,6 +170,17 @@ export function Timeline({ patientId }: { patientId: string }) {
           <Odontogram findings={current.findings} label={t('chartAt', { date: when(current.visitedOn) })} />
         </figure>
       )}
+
+      {/* La misma consulta del deslizador, en 3D. Uno solo aunque se comparen
+          dos: un segundo lienzo WebGL pesa demasiado en un celular. */}
+      <MouthViewer
+        level={3}
+        findings={current.findings}
+        title={t('mouthAt', { date: when(current.visitedOn) })}
+        chartLabel={t('chartAt', { date: when(current.visitedOn) })}
+        views={['clinical', 'today']}
+        viewLabels={{ today: t('realistic') }}
+      />
     </section>
   );
 }

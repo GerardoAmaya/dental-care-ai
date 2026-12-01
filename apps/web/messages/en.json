@@ -405,7 +405,9 @@
     "noChanges": "Nothing changed between those visits.",
     "added": "{what} recorded on {where}, {status}",
     "removed": "{what} removed on {where}",
-    "changed": "On {where}, {what} went from {from} to {to}"
+    "changed": "On {where}, {what} went from {from} to {to}",
+    "mouthAt": "The mouth in 3D on {date}",
+    "realistic": "Realistic"
   },
   "Dashboard": {
     "title": "Clinic dashboard",

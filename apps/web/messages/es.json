@@ -405,7 +405,9 @@
     "noChanges": "Nada cambió entre esas consultas.",
     "added": "Se registró {what} en {where}, {status}",
     "removed": "Se quitó {what} en {where}",
-    "changed": "En {where}, {what} pasó de {from} a {to}"
+    "changed": "En {where}, {what} pasó de {from} a {to}",
+    "mouthAt": "La boca en 3D el {date}",
+    "realistic": "Realista"
   },
   "Dashboard": {
     "title": "Panel de la clínica",
