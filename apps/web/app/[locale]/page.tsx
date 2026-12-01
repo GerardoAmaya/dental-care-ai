@@ -4,6 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { use } from 'react';
 import { DemoButton } from '@/components/DemoButton';
 import { HeroStage } from '@/components/home/HeroStage';
+import { WakeApi } from '@/components/WakeApi';
 import styles from '@/components/home/home.module.css';
 import { Link } from '@/i18n/navigation';
 
@@ -21,6 +22,7 @@ function Home() {
   const t = useTranslations('Home');
   return (
     <>
+      <WakeApi />
       <div className={styles.hero}>
         <div className={styles.copy}>
           <h1 className={styles.title}>{t('title')}</h1>

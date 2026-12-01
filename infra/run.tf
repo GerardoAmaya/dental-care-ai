@@ -27,6 +27,9 @@ resource "google_cloud_run_v2_service" "api" {
       resources {
         limits   = { cpu = "1", memory = "512Mi" }
         cpu_idle = true
+        # Más CPU solo mientras arranca la instancia (ADR 0020): el arranque en
+        # frío de la API tardaba ~15 s con un CPU.
+        startup_cpu_boost = true
       }
       env {
         name  = "NODE_ENV"
@@ -177,6 +180,9 @@ resource "google_cloud_run_v2_service" "web" {
       resources {
         limits   = { cpu = "1", memory = "512Mi" }
         cpu_idle = true
+        # Más CPU solo mientras arranca la instancia (ADR 0020): el arranque en
+        # frío de la API tardaba ~15 s con un CPU.
+        startup_cpu_boost = true
       }
       env {
         name  = "API_URL"

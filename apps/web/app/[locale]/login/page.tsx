@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { use } from 'react';
 import { RADIOGRAPH } from '@/components/home/script';
 import { LoginForm } from '@/components/LoginForm';
+import { WakeApi } from '@/components/WakeApi';
 import styles from '@/components/login.module.css';
 import site from '@/components/site.module.css';
 
@@ -32,6 +33,7 @@ function Login() {
   const t = useTranslations('Login');
   return (
     <div className={styles.page}>
+      <WakeApi />
       <div className={styles.intro}>
         <h1 className={site.title}>{t('title')}</h1>
         <p className={site.lead}>{t('lead')}</p>

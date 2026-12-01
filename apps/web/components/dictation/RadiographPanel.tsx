@@ -100,10 +100,14 @@ export function RadiographPanel({
     reset();
     setPhase('analyzing');
     try {
-      const result = await apiFetch(`/patients/${patientId}/radiograph/analyze?locale=${locale}`, radiographResultSchema, {
-        method: 'POST',
-        body: JSON.stringify({ image, ...(hidden ? { hidden } : {}) }),
-      });
+      const result = await apiFetch(
+        `/patients/${patientId}/radiograph/analyze?locale=${locale}`,
+        radiographResultSchema,
+        {
+          method: 'POST',
+          body: JSON.stringify({ image, ...(hidden ? { hidden } : {}) }),
+        },
+      );
       setRows(result.proposals.map((proposal) => rowOf(proposal)));
       setUnrecognized(result.unrecognized);
       setScore(result.score);

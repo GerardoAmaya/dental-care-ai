@@ -79,6 +79,15 @@ export const ROUTES: Route[] = [
     access: 'public',
     response: healthResponseSchema,
   },
+  {
+    method: 'get',
+    path: '/wake',
+    summary: 'Despierta la API y la base antes de entrar (sin respuesta)',
+    tag: 'health',
+    access: 'public',
+    responseType: 'empty',
+    status: 204,
+  },
 
   {
     method: 'post',

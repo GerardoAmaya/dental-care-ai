@@ -39,6 +39,12 @@ describe('app', () => {
     expect(response.headers['cache-control']).toBe('no-store');
   });
 
+  it('/v1/wake responde 204 sin cuerpo, aunque la base no conteste', async () => {
+    const response = await request(app.getHttpServer()).get('/v1/wake').expect(204);
+    expect(response.text).toBe('');
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+
   it('envía las cabeceras de seguridad y no dice qué servidor es', async () => {
     const response = await request(app.getHttpServer()).get('/health');
     expect(response.headers['content-security-policy']).toContain("default-src 'none'");
