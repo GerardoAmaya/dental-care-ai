@@ -282,6 +282,59 @@
   .layout {
     grid-template-columns: minmax(0, 1fr) 20rem;
   }
+
+  /* La columna lateral acompaña al editor mientras se baja por la ficha. */
+  .side {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+/* Entre bloques de la columna lateral, una línea fina en vez de cajas. */
+.side > .panel + .panel {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Presupuesto: la placa oscura de la marca, con el total como cifra grande.
+   Es lo que el paciente va a firmar, por eso es lo que más pesa al lado. */
+.side > .quote,
+.side > .quote + .panel {
+  border-top: 0;
+}
+
+.quote {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-film);
+  color: var(--color-on-film);
+}
+
+.quote .muted {
+  color: var(--color-on-film-muted);
+}
+
+.quote .list,
+.quote .list li {
+  border-color: var(--color-film-line);
+}
+
+.quote .total {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  color: var(--color-on-film-muted);
+}
+
+.quote .total .money {
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-on-film);
+}
+
+.quote .warning {
+  color: var(--color-on-film);
 }
 
 /* Los nombres de condición vienen en minúscula (se usan dentro de frases). */

@@ -484,7 +484,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           ) : null}
         </section>
 
-        <section aria-labelledby="quote-title" className={styles.panel}>
+        <section aria-labelledby="quote-title" className={`${styles.panel} ${styles.quote}`}>
           <h3 id="quote-title" className={styles.panelTitle}>
             {t('quoteTitle')}
           </h3>

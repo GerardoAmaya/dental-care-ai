@@ -6,14 +6,15 @@
 }
 
 .surface {
-  fill: var(--color-background);
+  fill: var(--color-surface);
   stroke: var(--color-border-strong);
-  stroke-width: 1;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 
 .number {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   fill: var(--color-text-muted);
   text-anchor: middle;
   font-variant-numeric: tabular-nums;
@@ -34,15 +35,16 @@
 }
 
 .fill {
-  fill: var(--mark);
+  fill: color-mix(in srgb, var(--mark) 88%, transparent);
   stroke: var(--mark);
-  stroke-width: 0.9;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 
 .line {
   fill: none;
   stroke: var(--mark);
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
 }
 
@@ -103,7 +105,7 @@
 }
 
 .interactive .surface:hover {
-  fill: color-mix(in srgb, var(--color-brand) 14%, var(--color-background));
+  fill: color-mix(in srgb, var(--color-brand) 22%, var(--color-surface));
 }
 
 .interactive .fill,
@@ -117,11 +119,12 @@
 .selection rect {
   fill: none;
   stroke: var(--color-brand);
-  stroke-width: 2;
+  stroke-width: 1.6;
 }
 
 .selection polygon {
-  fill: color-mix(in srgb, var(--color-brand) 22%, transparent);
+  fill: color-mix(in srgb, var(--color-brand) 18%, transparent);
   stroke: var(--color-brand);
-  stroke-width: 2;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
