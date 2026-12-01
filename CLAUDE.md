@@ -66,6 +66,7 @@ packages/shared/     Zod, tipos y catálogo FDI compartidos
 packages/ui/         tokens.css, utilidades de tema y componentes base
 packages/odontogram/ odontograma en SVG (solo lectura o editable)
 docs/adr/            decisiones de arquitectura
+examples/radiographs/ panorámicas sintéticas con su respuesta, para probar la IA
 infra/               Terraform (fase 0, bloque 5)
 help-files/          material de origen del plan (no se versiona)
 ```
