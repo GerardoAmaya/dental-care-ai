@@ -42,6 +42,9 @@ interface SeedClinic {
     visits: { daysAgo: number; ops: (SeedFinding | { remove: Omit<SeedFinding, 'status'> })[] }[];
     stages: { name: string; status: 'proposed' | 'accepted' | 'paid'; items: Omit<SeedFinding, 'status'>[] }[];
   };
+  // Casos ya cerrados en meses pasados (consulta, tratamiento hecho, etapa
+  // firmada y pagada): le dan al panel meses de actividad que mostrar.
+  activity?: { daysAgo: number; patient: string; stage: string; items: Omit<SeedFinding, 'status'>[] }[];
 }
 
 // Ids fijos: los tests y la demo pueden referirse a ellos.
@@ -117,6 +120,101 @@ export const SEED_CLINICS: SeedClinic[] = [
         { name: 'Implante', status: 'proposed', items: [{ tooth: 37, condition: 'implant' }] },
       ],
     },
+    activity: [
+      {
+        daysAgo: 330,
+        patient: 'Manuel Aguilar Castro',
+        stage: 'Endodoncia',
+        items: [{ tooth: 46, condition: 'root_canal' }],
+      },
+      {
+        daysAgo: 300,
+        patient: 'Valeria Guzmán',
+        stage: 'Sellantes',
+        items: [
+          { tooth: 26, surface: 'occlusal', condition: 'sealant' },
+          { tooth: 36, surface: 'occlusal', condition: 'sealant' },
+        ],
+      },
+      {
+        daysAgo: 268,
+        patient: 'Daniela Rivas Orellana',
+        stage: 'Resinas',
+        items: [
+          { tooth: 25, surface: 'mesial', condition: 'resin' },
+          { tooth: 14, surface: 'distal', condition: 'resin' },
+        ],
+      },
+      {
+        daysAgo: 238,
+        patient: 'Ricardo Flores Menjívar',
+        stage: 'Extracción',
+        items: [{ tooth: 48, condition: 'extraction' }],
+      },
+      { daysAgo: 212, patient: 'Manuel Aguilar Castro', stage: 'Corona', items: [{ tooth: 46, condition: 'crown' }] },
+      { daysAgo: 181, patient: 'Daniela Rivas Orellana', stage: 'Corona', items: [{ tooth: 11, condition: 'crown' }] },
+      {
+        daysAgo: 152,
+        patient: 'Valeria Guzmán',
+        stage: 'Sellantes',
+        items: [
+          { tooth: 46, surface: 'occlusal', condition: 'sealant' },
+          { tooth: 16, surface: 'occlusal', condition: 'sealant' },
+        ],
+      },
+      {
+        daysAgo: 121,
+        patient: 'Ricardo Flores Menjívar',
+        stage: 'Resinas',
+        items: [
+          { tooth: 27, surface: 'occlusal', condition: 'resin' },
+          { tooth: 17, surface: 'occlusal', condition: 'resin' },
+        ],
+      },
+      {
+        daysAgo: 94,
+        patient: 'Manuel Aguilar Castro',
+        stage: 'Implante',
+        items: [{ tooth: 35, condition: 'implant' }],
+      },
+      {
+        daysAgo: 68,
+        patient: 'Daniela Rivas Orellana',
+        stage: 'Endodoncia y corona',
+        items: [
+          { tooth: 21, condition: 'root_canal' },
+          { tooth: 21, condition: 'crown' },
+        ],
+      },
+      { daysAgo: 40, patient: 'Ricardo Flores Menjívar', stage: 'Corona', items: [{ tooth: 26, condition: 'crown' }] },
+      {
+        daysAgo: 25,
+        patient: 'Valeria Guzmán',
+        stage: 'Resina',
+        items: [{ tooth: 46, surface: 'buccal', condition: 'resin' }],
+      },
+      {
+        daysAgo: 12,
+        patient: 'Manuel Aguilar Castro',
+        stage: 'Extracción y resina',
+        items: [
+          { tooth: 18, condition: 'extraction' },
+          { tooth: 45, surface: 'distal', condition: 'resin' },
+        ],
+      },
+      {
+        daysAgo: 6,
+        patient: 'Daniela Rivas Orellana',
+        stage: 'Resina',
+        items: [{ tooth: 24, surface: 'occlusal', condition: 'resin' }],
+      },
+      {
+        daysAgo: 3,
+        patient: 'Ricardo Flores Menjívar',
+        stage: 'Implante',
+        items: [{ tooth: 37, condition: 'implant' }],
+      },
+    ],
   },
   {
     id: '7c2d4b8a-1f3e-4e6b-8d2a-5b9c0e1f2a02',
@@ -210,55 +308,147 @@ async function seedHistory(tx: SeedTx, clinic: SeedClinic): Promise<void> {
       })),
     });
     if (stage.status === 'proposed') continue;
-    const totalCents = items.reduce((sum, item) => sum + item.priceCents, 0);
-    const { pdf, sha256 } = await buildSignedConsent(
-      {
-        locale: 'es',
-        clinicName: clinic.name,
-        patientName: patient.fullName,
-        stageName: stage.name,
-        items: items.map((item) => ({
-          key: item.surface
-            ? { scope: 'surface', tooth: item.tooth, surface: item.surface, condition: item.condition as 'caries' }
-            : { scope: 'tooth', tooth: item.tooth, condition: item.condition as 'crown' },
-          treatment: item.treatment as 'resin',
-          priceCents: item.priceCents,
-        })),
-        totalCents,
-        signerName: patient.fullName,
-        signature: SAMPLE_SIGNATURE,
-        signedAt,
-        ip: null,
-      },
-      { p12: developmentCertificate(), password: '' },
-    );
-    await tx.consent.create({
+    // Firmada hace 50 días; la pagada, al día siguiente.
+    await signStage(tx, clinic, patient, created.id, stage.name, items, signedAt);
+    if (stage.status === 'paid') await payStage(tx, clinic, patient, created.id, items, addDays(signedAt, 1));
+  }
+}
+
+type StageItem = Omit<SeedFinding, 'status'> & { treatment: string; priceCents: number };
+
+const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 24 * 3600_000);
+const totalOf = (items: StageItem[]) => items.reduce((sum, item) => sum + item.priceCents, 0);
+
+// Consentimiento sellado con el certificado de desarrollo; la etapa queda aceptada.
+async function signStage(
+  tx: SeedTx,
+  clinic: SeedClinic,
+  patient: { id: string; fullName: string },
+  stageId: string,
+  stageName: string,
+  items: StageItem[],
+  signedAt: Date,
+): Promise<void> {
+  const { pdf, sha256 } = await buildSignedConsent(
+    {
+      locale: 'es',
+      clinicName: clinic.name,
+      patientName: patient.fullName,
+      stageName,
+      items: items.map((item) => ({
+        key: item.surface
+          ? { scope: 'surface', tooth: item.tooth, surface: item.surface, condition: item.condition as 'caries' }
+          : { scope: 'tooth', tooth: item.tooth, condition: item.condition as 'crown' },
+        treatment: item.treatment as 'resin',
+        priceCents: item.priceCents,
+      })),
+      totalCents: totalOf(items),
+      signerName: patient.fullName,
+      signature: SAMPLE_SIGNATURE,
+      signedAt,
+      ip: null,
+    },
+    { p12: developmentCertificate(), password: '' },
+  );
+  await tx.consent.create({
+    data: {
+      clinicId: clinic.id,
+      patientId: patient.id,
+      stageId,
+      signerName: patient.fullName,
+      signedAt,
+      pdf: new Uint8Array(pdf),
+      pdfSha256: sha256,
+    },
+  });
+  await tx.planStage.update({ where: { id: stageId }, data: { status: 'accepted', updatedAt: signedAt } });
+}
+
+// Pago de ejemplo confirmado; la etapa queda pagada.
+async function payStage(
+  tx: SeedTx,
+  clinic: SeedClinic,
+  patient: { id: string },
+  stageId: string,
+  items: StageItem[],
+  paidAt: Date,
+): Promise<void> {
+  await tx.payment.create({
+    data: {
+      clinicId: clinic.id,
+      patientId: patient.id,
+      stageId,
+      provider: 'fake',
+      providerRef: `seed_${stageId}`,
+      amountCents: totalOf(items),
+      status: 'succeeded',
+      idempotencyKey: randomUUID(),
+      createdAt: paidAt,
+      updatedAt: paidAt,
+    },
+  });
+  await tx.planStage.update({ where: { id: stageId }, data: { status: 'paid', updatedAt: paidAt } });
+}
+
+// Casos cerrados: una consulta con el tratamiento hecho, la etapa firmada ese
+// día y pagada dos días después (o hoy, si cae en el futuro).
+async function seedActivity(tx: SeedTx, clinic: SeedClinic): Promise<void> {
+  const today = Date.parse(`${civilDate()}T00:00:00Z`);
+  const dentist = await tx.user.findFirstOrThrow({ where: { clinicId: clinic.id, role: 'dentist' } });
+  for (const entry of clinic.activity!) {
+    const patient = await tx.patient.findFirstOrThrow({ where: { clinicId: clinic.id, fullName: entry.patient } });
+    const day = new Date(today - entry.daysAgo * 24 * 3600_000);
+    const at = addDays(day, 0.6);
+    const visit = await tx.visit.create({
+      data: { clinicId: clinic.id, patientId: patient.id, dentistId: dentist.id, visitedOn: day, createdAt: at },
+    });
+    const batchId = randomUUID();
+    await tx.findingEvent.createMany({
+      data: entry.items.map((item, seq) => ({
+        clinicId: clinic.id,
+        patientId: patient.id,
+        visitId: visit.id,
+        authorId: dentist.id,
+        batchId,
+        seq,
+        op: 'record' as const,
+        tooth: item.tooth,
+        surface: item.surface ?? '',
+        condition: item.condition,
+        status: 'done',
+        at: new Date(at.getTime() + seq * 60_000),
+      })),
+    });
+    const stage = await tx.planStage.create({
       data: {
         clinicId: clinic.id,
         patientId: patient.id,
-        stageId: created.id,
-        signerName: patient.fullName,
-        signedAt,
-        pdf: new Uint8Array(pdf),
-        pdfSha256: sha256,
+        name: entry.stage,
+        position: 0,
+        createdById: dentist.id,
+        createdAt: at,
       },
     });
-    await tx.planStage.update({ where: { id: created.id }, data: { status: 'accepted' } });
-    if (stage.status === 'paid') {
-      await tx.payment.create({
-        data: {
-          clinicId: clinic.id,
-          patientId: patient.id,
-          stageId: created.id,
-          provider: 'fake',
-          providerRef: `seed_${created.id}`,
-          amountCents: totalCents,
-          status: 'succeeded',
-          idempotencyKey: randomUUID(),
-        },
-      });
-      await tx.planStage.update({ where: { id: created.id }, data: { status: 'paid' } });
-    }
+    const items = entry.items.map((item) => ({
+      ...item,
+      treatment: TREATMENT[item.condition]!,
+      priceCents: clinic.prices[TREATMENT[item.condition]!]!,
+    }));
+    await tx.planItem.createMany({
+      data: items.map((item) => ({
+        clinicId: clinic.id,
+        patientId: patient.id,
+        stageId: stage.id,
+        tooth: item.tooth,
+        surface: item.surface ?? '',
+        condition: item.condition,
+        treatment: item.treatment,
+        priceCents: item.priceCents,
+      })),
+    });
+    await signStage(tx, clinic, patient, stage.id, entry.stage, items, at);
+    const paidAt = addDays(at, 2).getTime() > Date.now() ? new Date() : addDays(at, 2);
+    await payStage(tx, clinic, patient, stage.id, items, paidAt);
   }
 }
 
@@ -336,6 +526,7 @@ export async function runSeed(ownerUrl: string, userPassword: string): Promise<v
           });
         }
         if (clinic.history) await seedHistory(tx, clinic);
+        if (clinic.activity) await seedActivity(tx, clinic);
       });
     }
   } finally {

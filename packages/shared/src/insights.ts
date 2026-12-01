@@ -42,7 +42,39 @@ export function diffFindings(before: readonly Finding[], after: readonly Finding
 // aparece para recordarle.
 export const REMINDER_AFTER_DAYS = 30;
 
+// Meses que devuelve el panel (el actual incluido); la web muestra 6 o 12.
+export const DASHBOARD_MONTHS = 12;
+
+// Actividad de un mes del calendario de la clínica (AAAA-MM).
+export const dashboardMonthSchema = z.object({
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  visits: z.number().int().nonnegative(),
+  // Tratamientos marcados como realizados ese mes.
+  treatmentsDone: z.number().int().nonnegative(),
+  // Valor de las etapas firmadas ese mes.
+  signedCents: z.number().int().nonnegative(),
+  // Pagos confirmados ese mes.
+  collectedCents: z.number().int().nonnegative(),
+});
+export type DashboardMonth = z.infer<typeof dashboardMonthSchema>;
+
+// Paciente con algo abierto: tratamientos pendientes o etapas sin firmar o
+// sin pagar.
+export const openPlanSchema = z.object({
+  patientId: z.uuid(),
+  fullName: z.string(),
+  lastVisitOn: z.iso.date().nullable(),
+  daysSince: z.number().int().nonnegative().nullable(),
+  pendingCount: z.number().int().nonnegative(),
+  toSignCents: z.number().int().nonnegative(),
+  toPayCents: z.number().int().nonnegative(),
+});
+export type OpenPlan = z.infer<typeof openPlanSchema>;
+
 export const dashboardSchema = z.object({
+  // Del mes más antiguo al actual.
+  months: z.array(dashboardMonthSchema).length(DASHBOARD_MONTHS),
+  openPlans: z.array(openPlanSchema),
   // Ítems aceptados (firmados o pagados) entre ítems propuestos en etapas.
   acceptance: z.object({
     proposed: z.number().int().nonnegative(),

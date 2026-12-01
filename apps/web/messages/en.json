@@ -469,11 +469,38 @@
     "acceptanceBar": "{percent}% accepted",
     "moneyTitle": "Accepted, not yet done",
     "moneyDetail": "in signed treatments still to be done; {paid} of it is already paid",
-    "remindersTitle": "Pending plan and more than {days} days without a visit",
-    "remindersEmpty": "Nobody with a pending plan has been away that long.",
-    "reminderDetail": "Last visit on {date}, {days} days ago. {count, plural, one {# pending treatment} other {# pending treatments}}.",
     "remind": "Remind on WhatsApp",
-    "whatsappText": "Hi {name}, this is {clinic}. You have pending treatments in your plan. Shall we book your next visit?"
+    "whatsappText": "Hi {name}, this is {clinic}. You have pending treatments in your plan. Shall we book your next visit?",
+    "lead": "{month} against the month before. Tap an indicator to see it by month.",
+    "metricsLabel": "Chart indicator",
+    "metrics": {
+      "visits": "Visits",
+      "treatmentsDone": "Treatments done",
+      "signedCents": "Signed",
+      "collectedCents": "Collected"
+    },
+    "delta": "{change} vs {month}",
+    "deltaNew": "No activity in {month}",
+    "deltaNone": "No activity this month or the last",
+    "chartTitle": "By month",
+    "periodLabel": "Chart period",
+    "period": "{months} months",
+    "barValue": "{month}: {value}",
+    "asTable": "See the data as a table",
+    "month": "Month",
+    "openPlansTitle": "Open plans",
+    "openPlansLead": "{count, plural, =0 {Nobody has anything pending.} one {# patient with something pending} other {# patients with something pending}}",
+    "openPlansEmpty": "Nobody has pending treatments or stages to sign or pay.",
+    "columns": {
+      "name": "Patient",
+      "lastVisit": "Last visit",
+      "pending": "Pending",
+      "toSign": "To sign",
+      "toPay": "To pay",
+      "actions": "Actions"
+    },
+    "noVisits": "No visits",
+    "daysAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}"
   },
   "Radiograph": {
     "title": "AI radiograph reading",

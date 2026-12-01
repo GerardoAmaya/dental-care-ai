@@ -72,7 +72,12 @@ describe('línea de tiempo y panel', () => {
     const other = dashboardSchema.parse(
       (await http().get('/v1/clinic/dashboard').set('Cookie', ownerB).expect(200)).body,
     );
+    // La otra clínica no tiene actividad: meses en cero y sin planes abiertos.
+    expect(other.months).toHaveLength(12);
+    expect(other.months.every((month) => month.visits === 0 && month.collectedCents === 0)).toBe(true);
     expect(other).toEqual({
+      months: other.months,
+      openPlans: [],
       acceptance: { proposed: 0, accepted: 0, rate: null },
       acceptedNotDoneCents: 0,
       paidNotDoneCents: 0,

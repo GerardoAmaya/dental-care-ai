@@ -469,11 +469,38 @@
     "acceptanceBar": "{percent} % aceptado",
     "moneyTitle": "Aceptado y sin hacer",
     "moneyDetail": "en tratamientos firmados que faltan por hacer; {paid} de eso ya está pagado",
-    "remindersTitle": "Plan pendiente y más de {days} días sin consulta",
-    "remindersEmpty": "Nadie con plan pendiente lleva tanto sin venir.",
-    "reminderDetail": "Última consulta el {date}, hace {days} días. {count, plural, one {# tratamiento pendiente} other {# tratamientos pendientes}}.",
     "remind": "Recordar por WhatsApp",
-    "whatsappText": "Hola {name}, te escribimos de {clinic}. Tienes tratamientos pendientes en tu plan. ¿Te agendamos la próxima cita?"
+    "whatsappText": "Hola {name}, te escribimos de {clinic}. Tienes tratamientos pendientes en tu plan. ¿Te agendamos la próxima cita?",
+    "lead": "Lo de {month} contra el mes anterior. Toca un indicador para verlo por mes.",
+    "metricsLabel": "Indicador de la gráfica",
+    "metrics": {
+      "visits": "Consultas",
+      "treatmentsDone": "Tratamientos realizados",
+      "signedCents": "Firmado",
+      "collectedCents": "Cobrado"
+    },
+    "delta": "{change} frente a {month}",
+    "deltaNew": "Sin actividad en {month}",
+    "deltaNone": "Sin actividad este mes ni el anterior",
+    "chartTitle": "Por mes",
+    "periodLabel": "Periodo de la gráfica",
+    "period": "{months} meses",
+    "barValue": "{month}: {value}",
+    "asTable": "Ver los datos en tabla",
+    "month": "Mes",
+    "openPlansTitle": "Planes abiertos",
+    "openPlansLead": "{count, plural, =0 {Nadie tiene algo pendiente.} one {# paciente con algo pendiente} other {# pacientes con algo pendiente}}",
+    "openPlansEmpty": "Nadie tiene tratamientos pendientes ni etapas por firmar o pagar.",
+    "columns": {
+      "name": "Paciente",
+      "lastVisit": "Última consulta",
+      "pending": "Pendientes",
+      "toSign": "Por firmar",
+      "toPay": "Por pagar",
+      "actions": "Acciones"
+    },
+    "noVisits": "Sin consultas",
+    "daysAgo": "{days, plural, =0 {hoy} one {hace # día} other {hace # días}}"
   },
   "Radiograph": {
     "title": "Radiografía con IA",

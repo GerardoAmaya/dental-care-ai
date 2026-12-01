@@ -153,7 +153,7 @@ test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', a
   await expect(
     page.getByRole('status').filter({ hasText: 'Registrado: caries en 15 vestibular, diagnóstico.' }),
   ).toBeVisible();
-  const total = page.locator('p', { hasText: 'Total' }).last();
+  const total = page.getByRole('region', { name: 'Presupuesto' }).locator('p', { hasText: 'Total' });
   await expect(total).toContainText('$45');
 
   // Abajo a la 45 y corona (O) planeada: el total suma la corona.
@@ -174,7 +174,9 @@ test('registrar hallazgos solo con el teclado, deshacer y ver el presupuesto', a
 
   // Al recargar, todo sigue ahí: se guardó en la API.
   await page.reload();
-  await expect(page.locator('p', { hasText: 'Total' }).last()).toContainText('$45');
+  await expect(page.getByRole('region', { name: 'Presupuesto' }).locator('p', { hasText: 'Total' })).toContainText(
+    '$45',
+  );
 });
 
 test('la dentista ve los precios pero no los cambia', async ({ page }) => {
@@ -280,7 +282,7 @@ test('dictar, desmarcar lo que no va, agregar y guardar la nota', async ({ page 
   await expect(page.getByText('Hola', { exact: true })).toBeVisible();
 
   // Nada entró todavía: el total sigue en cero.
-  const total = page.locator('p', { hasText: 'Total' }).last();
+  const total = page.getByRole('region', { name: 'Presupuesto' }).locator('p', { hasText: 'Total' });
   await expect(total).toContainText('$0');
 
   // Se desmarca la endodoncia y se agrega solo la caries.
@@ -366,9 +368,16 @@ test('el panel muestra a quién recordar y la línea de tiempo compara consultas
   await expect(page.getByRole('heading', { name: 'Aceptación de planes' })).toBeVisible();
   await expect(page.getByRole('img', { name: /% aceptado/ })).toBeVisible();
 
+  // Indicadores del mes con su variación; tocarlos cambia la gráfica.
+  await expect(page.getByRole('radio', { name: /Cobrado/ })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('radio', { name: /Consultas/ }).click();
+  await expect(page.getByRole('figure', { name: 'Consultas' })).toBeVisible();
+  await page.getByRole('radio', { name: '12 meses' }).click();
+  await expect(page.getByRole('figure', { name: 'Consultas' }).getByRole('listitem')).toHaveCount(12);
+
   // José lleva 35 días sin venir con plan pendiente; el recordatorio no lleva
   // datos clínicos.
-  const reminder = page.getByRole('listitem').filter({ hasText: 'José Antonio Martínez' });
+  const reminder = page.getByRole('row').filter({ hasText: 'José Antonio Martínez' });
   await expect(reminder).toContainText('hace 35 días');
   const href = await reminder.getByRole('link', { name: 'Recordar por WhatsApp' }).getAttribute('href');
   expect(decodeURIComponent(href!)).toMatch(/^https:\/\/wa\.me\/\?text=Hola José/);
