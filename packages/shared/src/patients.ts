@@ -9,7 +9,19 @@ export const patientSummarySchema = z.object({
 });
 export type PatientSummary = z.infer<typeof patientSummarySchema>;
 
-export const patientListSchema = z.object({ items: z.array(patientSummarySchema) });
+// En la lista, cada paciente trae además lo que la dentista necesita ver de un
+// vistazo: cuándo vino, cuánto tiene pendiente y en qué va su plan.
+export const PLAN_STATES = ['none', 'to_sign', 'to_pay'] as const;
+export const patientListItemSchema = patientSummarySchema.extend({
+  lastVisitOn: z.iso.date().nullable(),
+  // Tratamientos pendientes (diagnóstico o plan) en el odontograma.
+  pendingCount: z.number().int().nonnegative(),
+  // Una etapa espera firma (to_sign) o pago (to_pay); none si nada espera.
+  planState: z.enum(PLAN_STATES),
+});
+export type PatientListItem = z.infer<typeof patientListItemSchema>;
+
+export const patientListSchema = z.object({ items: z.array(patientListItemSchema) });
 export type PatientList = z.infer<typeof patientListSchema>;
 
 // Alta de paciente. La fecha de nacimiento no puede ser futura ni de hace más

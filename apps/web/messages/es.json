@@ -109,7 +109,38 @@
     "openPatient": "Abrir el expediente de {name}",
     "results": "{shown} de {total}",
     "pricesLink": "Precios",
-    "dashboardLink": "Panel"
+    "dashboardLink": "Panel",
+    "noVisits": "sin consultas",
+    "lastVisit": "{days, plural, =0 {consulta hoy} one {última consulta hace # día} other {última consulta hace # días}}",
+    "pending": "{count, plural, one {# pendiente} other {# pendientes}}",
+    "planState": {
+      "to_sign": "Por firmar",
+      "to_pay": "Por pagar"
+    },
+    "summary": {
+      "title": "Para mover hoy",
+      "note": "Toca un número para ver esos pacientes."
+    },
+    "filters": {
+      "clear": "Ver todos",
+      "none": "Nadie en este grupo.",
+      "to_sign": {
+        "label": "con una etapa por firmar",
+        "title": "{count, plural, one {# paciente por firmar} other {# pacientes por firmar}}"
+      },
+      "to_pay": {
+        "label": "con una etapa firmada por pagar",
+        "title": "{count, plural, one {# paciente por pagar} other {# pacientes por pagar}}"
+      },
+      "pending": {
+        "label": "con tratamientos pendientes",
+        "title": "{count, plural, one {# paciente con pendientes} other {# pacientes con pendientes}}"
+      },
+      "away": {
+        "label": "con pendientes y más de 30 días sin venir",
+        "title": "{count, plural, one {# paciente sin venir hace más de 30 días} other {# pacientes sin venir hace más de 30 días}}"
+      }
+    }
   },
   "Odontogram": {
     "surfaces": {

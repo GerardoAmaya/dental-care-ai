@@ -24,8 +24,10 @@ test('demo de un clic: clínica, pacientes, refresco silencioso y salida', async
   await expect(page).toHaveURL(/\/es\/app$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, Dra. Ana Lucía Ramírez');
   await expect(page.getByText('Clínica Dental Los Volcanes')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('8 pacientes');
-  await expect(page.getByRole('listitem')).toHaveCount(8);
+  await expect(page.getByRole('heading', { level: 2, name: '8 pacientes' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Abrir el expediente de/ })).toHaveCount(8);
+  // El resumen de lo que hay que mover hoy, al lado de la lista.
+  await expect(page.getByRole('heading', { level: 2, name: 'Para mover hoy' })).toBeVisible();
 
   // Las cookies de sesión no son legibles desde JavaScript.
   expect(await page.evaluate(() => document.cookie)).not.toMatch(/dc_access|dc_refresh/);
@@ -34,12 +36,12 @@ test('demo de un clic: clínica, pacientes, refresco silencioso y salida', async
   await context.clearCookies({ name: 'dc_access' });
   await page.reload();
   await expect(page).toHaveURL(/\/es\/app$/);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('8 pacientes');
+  await expect(page.getByRole('heading', { level: 2, name: '8 pacientes' })).toBeVisible();
 
   // Cambio de idioma con la sesión activa.
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/app$/);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('8 patients');
+  await expect(page.getByRole('heading', { level: 2, name: '8 patients' })).toBeVisible();
 
   // Salir revoca la sesión: volver a /app manda al login.
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -71,7 +73,7 @@ test('buscar un paciente sin tildes y abrir su expediente', async ({ page }) => 
   await page.getByRole('button', { name: 'Probar la demo' }).click();
   await expect(page).toHaveURL(/\/es\/app$/);
   await page.getByLabel('Buscar paciente').fill('jose');
-  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^Abrir el expediente de/ })).toHaveCount(1);
   await page.getByRole('link', { name: /José Antonio Martínez/ }).click();
   await expect(page).toHaveURL(/\/es\/app\/patients\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('José Antonio Martínez');
@@ -109,6 +111,19 @@ test('repetir la consulta con el teclado no pierde el foco', async ({ page }) =>
   await page.keyboard.press('Enter');
   await expect(replay).toBeFocused();
   await expect(replay).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('el resumen filtra la lista: quién tiene una etapa por firmar', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await expect(page).toHaveURL(/\/es\/app$/);
+  const filter = page.getByRole('button', { name: /con una etapa por firmar/ });
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('link', { name: /^Abrir el expediente de/ })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /José Antonio Martínez/ })).toContainText('Por firmar');
+  await page.getByRole('button', { name: 'Ver todos' }).click();
+  await expect(page.getByRole('link', { name: /^Abrir el expediente de/ })).toHaveCount(8);
 });
 
 test('el buscador anuncia cuántos pacientes coinciden', async ({ page }) => {

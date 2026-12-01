@@ -1,9 +1,16 @@
 'use client';
 
-import { patientListSchema, sessionUserSchema, type PatientList, type SessionUser } from '@dental/shared';
+import {
+  patientListSchema,
+  REMINDER_AFTER_DAYS,
+  sessionUserSchema,
+  type PatientList,
+  type PatientListItem,
+  type SessionUser,
+} from '@dental/shared';
 import { Button, buttonClass, DURATION, EASE_OUT, Field, Icon } from '@dental/ui';
 import { MotionConfig, motion } from 'motion/react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useDeferredValue, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch, apiSend } from '@/lib/api';
@@ -20,11 +27,32 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
+// Días desde una fecha civil (AAAA-MM-DD) hasta hoy; null sin fecha.
+function daysSince(date: string | null): number | null {
+  if (!date) return null;
+  const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+  return Math.max(0, Math.round((today - Date.parse(`${date}T00:00:00Z`)) / 86_400_000));
+}
+
+function initials(name: string): string {
+  const parts = name.split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase();
+}
+
+// Lo que la dentista quiere mover hoy: cada número del resumen filtra la lista.
+const FILTERS = ['to_sign', 'to_pay', 'pending', 'away'] as const;
+type Filter = (typeof FILTERS)[number] | 'all';
+const MATCHES: Record<(typeof FILTERS)[number], (patient: PatientListItem) => boolean> = {
+  to_sign: (patient) => patient.planState === 'to_sign',
+  to_pay: (patient) => patient.planState === 'to_pay',
+  pending: (patient) => patient.pendingCount > 0,
+  away: (patient) => patient.pendingCount > 0 && (daysSince(patient.lastVisitOn) ?? 0) > REMINDER_AFTER_DAYS,
+};
+
 // Inicio de la app del dentista: quién entró, de qué clínica y sus pacientes.
 // Sin sesión válida, vuelve al login.
 export function ClinicHome() {
   const t = useTranslations('App');
-  const format = useFormatter();
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -49,11 +77,17 @@ export function ClinicHome() {
     };
   }, [attempt, router]);
 
+  const [filter, setFilter] = useState<Filter>('all');
+  const items = useMemo(() => (state.kind === 'ready' ? state.patients.items : []), [state]);
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((key) => [key, items.filter(MATCHES[key]).length])) as Record<Filter, number>,
+    [items],
+  );
+  const filtered = useMemo(() => (filter === 'all' ? items : items.filter(MATCHES[filter])), [items, filter]);
   const visible = useMemo(() => {
-    const items = state.kind === 'ready' ? state.patients.items : [];
     const needle = normalize(deferredQuery.trim());
-    return needle ? items.filter((patient) => normalize(patient.fullName).includes(needle)) : items;
-  }, [state, deferredQuery]);
+    return needle ? filtered.filter((patient) => normalize(patient.fullName).includes(needle)) : filtered;
+  }, [filtered, deferredQuery]);
 
   async function logout() {
     forgetPatients();
@@ -124,65 +158,114 @@ export function ClinicHome() {
           </div>
         </div>
 
-        <section className={styles.listHeader} aria-labelledby="patients-title">
-          <h2 id="patients-title" className={styles.sectionTitle}>
-            {t('patients', { count: patients.items.length })}
-          </h2>
-          {patients.items.length > 0 ? (
-            <div className={styles.search}>
-              <Field
-                label={t('search')}
-                id="patient-search"
-                type="search"
-                placeholder={t('searchPlaceholder')}
-                autoComplete="off"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
+        <div className={styles.homeGrid}>
+          <section className={styles.listHeader} aria-labelledby="patients-title">
+            <div className={styles.listTop}>
+              <h2 id="patients-title" className={styles.sectionTitle}>
+                {filter === 'all'
+                  ? t('patients', { count: patients.items.length })
+                  : t(`filters.${filter}.title`, { count: filtered.length })}
+              </h2>
+              {filter !== 'all' ? (
+                <Button variant="ghost" onClick={() => setFilter('all')}>
+                  {t('filters.clear')}
+                </Button>
+              ) : null}
             </div>
-          ) : null}
+            {patients.items.length > 0 ? (
+              <div className={styles.search}>
+                <Field
+                  label={t('search')}
+                  id="patient-search"
+                  type="search"
+                  placeholder={t('searchPlaceholder')}
+                  autoComplete="off"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+            ) : null}
 
-          <p className={styles.results} role="status">
-            {deferredQuery.trim() ? t('results', { shown: visible.length, total: patients.items.length }) : ''}
-          </p>
+            <p className={styles.results} role="status">
+              {deferredQuery.trim() ? t('results', { shown: visible.length, total: patients.items.length }) : ''}
+            </p>
 
-          {patients.items.length === 0 ? (
-            <p className={styles.state}>{t('empty')}</p>
-          ) : visible.length === 0 ? (
-            <p className={styles.state}>{t('noMatches', { query: deferredQuery.trim() })}</p>
-          ) : (
-            <ul className={styles.list}>
-              {visible.map((patient, index) => (
-                <motion.li
-                  key={patient.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: Math.min(index, 8) * 0.03 }}
-                >
-                  <Link
-                    href={`/app/patients/${patient.id}`}
-                    className={styles.row}
-                    aria-label={t('openPatient', { name: patient.fullName })}
+            {patients.items.length === 0 ? (
+              <p className={styles.state}>{t('empty')}</p>
+            ) : visible.length === 0 ? (
+              <p className={styles.state}>
+                {deferredQuery.trim() ? t('noMatches', { query: deferredQuery.trim() }) : t('filters.none')}
+              </p>
+            ) : (
+              <ul className={styles.list}>
+                {visible.map((patient, index) => {
+                  const days = daysSince(patient.lastVisitOn);
+                  return (
+                    <motion.li
+                      key={patient.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: Math.min(index, 8) * 0.03 }}
+                    >
+                      <Link
+                        href={`/app/patients/${patient.id}`}
+                        className={styles.row}
+                        aria-label={t('openPatient', { name: patient.fullName })}
+                      >
+                        <span className={styles.initials} aria-hidden="true">
+                          {initials(patient.fullName)}
+                        </span>
+                        <span className={styles.who2}>
+                          <ViewTransition name={`patient-${patient.id}`} share="patient-name" default="none">
+                            <span className={styles.name}>{patient.fullName}</span>
+                          </ViewTransition>
+                          <span className={styles.meta}>
+                            {t('age', { years: ageOn(patient.birthDate) })},{' '}
+                            {days === null ? t('noVisits') : t('lastVisit', { days })}
+                          </span>
+                        </span>
+                        <span className={styles.signals}>
+                          {patient.pendingCount > 0 ? (
+                            <span className={styles.chip}>{t('pending', { count: patient.pendingCount })}</span>
+                          ) : null}
+                          {patient.planState !== 'none' ? (
+                            <span className={styles.chip} data-tone={patient.planState}>
+                              {t(`planState.${patient.planState}`)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <Icon name="chevronRight" size={18} className={styles.chevron} />
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <aside className={styles.summary} aria-labelledby="summary-title">
+            <h2 id="summary-title" className={styles.summaryTitle}>
+              {t('summary.title')}
+            </h2>
+            <ul className={styles.summaryList}>
+              {FILTERS.map((key) => (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className={styles.summaryItem}
+                    aria-pressed={filter === key}
+                    data-empty={counts[key] === 0}
+                    onClick={() => setFilter(filter === key ? 'all' : key)}
                   >
-                    <ViewTransition name={`patient-${patient.id}`} share="patient-name" default="none">
-                      <span className={styles.name}>{patient.fullName}</span>
-                    </ViewTransition>
-                    <span className={styles.meta}>
-                      <span className={styles.metaAge}>{t('age', { years: ageOn(patient.birthDate) })}</span>
-                      <span className={styles.metaDate}>
-                        {format.dateTime(new Date(`${patient.birthDate}T00:00:00Z`), {
-                          dateStyle: 'medium',
-                          timeZone: 'UTC',
-                        })}
-                      </span>
-                    </span>
-                    <Icon name="chevronRight" size={18} className={styles.chevron} />
-                  </Link>
-                </motion.li>
+                    <span className={styles.summaryCount}>{counts[key]}</span>
+                    <span>{t(`filters.${key}.label`)}</span>
+                  </button>
+                </li>
               ))}
             </ul>
-          )}
-        </section>
+            <p className={styles.summaryNote}>{t('summary.note')}</p>
+          </aside>
+        </div>
       </div>
     </MotionConfig>
   );

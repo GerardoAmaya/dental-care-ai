@@ -109,7 +109,38 @@
     "openPatient": "Open {name}’s record",
     "results": "{shown} of {total}",
     "pricesLink": "Prices",
-    "dashboardLink": "Dashboard"
+    "dashboardLink": "Dashboard",
+    "noVisits": "no visits yet",
+    "lastVisit": "{days, plural, =0 {seen today} one {last visit # day ago} other {last visit # days ago}}",
+    "pending": "{count, plural, one {# pending} other {# pending}}",
+    "planState": {
+      "to_sign": "To sign",
+      "to_pay": "To pay"
+    },
+    "summary": {
+      "title": "To move today",
+      "note": "Tap a number to see those patients."
+    },
+    "filters": {
+      "clear": "Show all",
+      "none": "Nobody in this group.",
+      "to_sign": {
+        "label": "with a stage to sign",
+        "title": "{count, plural, one {# patient to sign} other {# patients to sign}}"
+      },
+      "to_pay": {
+        "label": "with a signed stage to pay",
+        "title": "{count, plural, one {# patient to pay} other {# patients to pay}}"
+      },
+      "pending": {
+        "label": "with pending treatment",
+        "title": "{count, plural, one {# patient with pending treatment} other {# patients with pending treatment}}"
+      },
+      "away": {
+        "label": "with pending treatment and over 30 days away",
+        "title": "{count, plural, one {# patient away over 30 days} other {# patients away over 30 days}}"
+      }
+    }
   },
   "Odontogram": {
     "surfaces": {

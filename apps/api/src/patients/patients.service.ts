@@ -18,12 +18,37 @@ export class PatientsService {
 
   list(session: SessionContext): Promise<PatientList> {
     return this.clinicDb.run(session, async (tx) => {
-      const rows = await tx.patient.findMany({
-        where: { clinicId: session.clinicId },
-        select: SUMMARY,
-        orderBy: { fullName: 'asc' },
-      });
-      return { items: rows.map(toSummary) };
+      const where = { clinicId: session.clinicId };
+      const [rows, visits, pending, stages] = await Promise.all([
+        tx.patient.findMany({ where, select: SUMMARY, orderBy: { fullName: 'asc' } }),
+        tx.visit.groupBy({ by: ['patientId'], where, _max: { visitedOn: true } }),
+        // Pendiente con tratamiento: diagnóstico o plan, sin contar "ausente".
+        tx.findingState.groupBy({
+          by: ['patientId'],
+          where: { ...where, status: { in: ['diagnosis', 'planned'] }, condition: { not: 'missing' } },
+          _count: { _all: true },
+        }),
+        tx.planStage.findMany({
+          where: { ...where, status: { in: ['proposed', 'accepted'] } },
+          select: { patientId: true, status: true },
+        }),
+      ]);
+      const lastVisit = new Map(visits.map((row) => [row.patientId, row._max.visitedOn]));
+      const pendingCount = new Map(pending.map((row) => [row.patientId, row._count._all]));
+      const state = new Map<string, 'to_sign' | 'to_pay'>();
+      for (const stage of stages) {
+        // Firmar va antes que pagar: es lo que la dentista tiene que mover.
+        if (stage.status === 'proposed') state.set(stage.patientId, 'to_sign');
+        else if (!state.has(stage.patientId)) state.set(stage.patientId, 'to_pay');
+      }
+      return {
+        items: rows.map((row) => ({
+          ...toSummary(row),
+          lastVisitOn: lastVisit.get(row.id)?.toISOString().slice(0, 10) ?? null,
+          pendingCount: pendingCount.get(row.id) ?? 0,
+          planState: state.get(row.id) ?? 'none',
+        })),
+      };
     });
   }
 
