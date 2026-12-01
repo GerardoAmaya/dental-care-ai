@@ -51,6 +51,10 @@ const envSchema = z
     // que entran con la demo decenas de veces por minuto desde una IP. En
     // producción no se define (1) y no se acepta en NODE_ENV=production.
     RATE_LIMIT_SCALE: z.coerce.number().int().min(1).max(100).default(1),
+    // Dónde se cuentan los golpes del límite de peticiones: database (todas las
+    // instancias comparten el contador) o memory (por instancia). Por defecto,
+    // database en producción y memory fuera de ella.
+    RATE_LIMIT_STORE: z.enum(['memory', 'database']).optional(),
     // Versión desplegada (commit), para /health. La pone el CI.
     APP_VERSION: z.string().min(1).default('dev'),
     // Dictado con IA (fase 3, docs/adr/0015). Nunca se imprime la llave.
@@ -121,6 +125,7 @@ const envSchema = z
       databaseUrl: env.DATABASE_URL ?? LOCAL_DATABASE_URL,
       version: env.APP_VERSION,
       rateLimitScale: env.RATE_LIMIT_SCALE,
+      rateLimitStore: env.RATE_LIMIT_STORE ?? (env.NODE_ENV === 'production' ? 'database' : 'memory'),
       ai: {
         provider: env.AI_PROVIDER ?? (env.ANTHROPIC_API_KEY ? 'anthropic' : 'none'),
         apiKey: env.ANTHROPIC_API_KEY ?? null,

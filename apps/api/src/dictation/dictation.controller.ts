@@ -87,7 +87,7 @@ export class DictationController {
     const locale = localeSchema.catch('es').parse(rawLocale);
     if (!this.speech.enabled) throw new HttpException({ code: 'service_unavailable' }, HttpStatus.SERVICE_UNAVAILABLE);
     // Speech-to-Text también cuesta: misma cuota por persona y por clínica.
-    this.dictation.spend(session, 'speech');
+    await this.dictation.spend(session, 'speech');
     return { transcript: await this.speech.transcribe(audio, encoding, locale) };
   }
 

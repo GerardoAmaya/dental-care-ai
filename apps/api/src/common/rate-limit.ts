@@ -11,10 +11,11 @@ import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../config/config.module.js';
 import { clientIp } from './client-ip.js';
+import { RateLimitStore } from './rate-limit-store.js';
 
-// Límite de peticiones por ruta, en memoria (OWASP API4). Por instancia: con
-// varias instancias de Cloud Run el límite real es N veces este. Suficiente
-// para una demo; un almacén compartido es una decisión pendiente (SECURITY.md).
+// Límite de peticiones por ruta (OWASP API4). En producción se cuenta en
+// PostgreSQL y lo comparten todas las instancias (rate-limit-store.ts); en
+// pruebas y desarrollo, en memoria.
 export interface RateLimitOptions {
   limit: number;
   windowMs: number;
@@ -30,20 +31,17 @@ export interface RateLimitOptions {
 export const RATE_LIMIT_KEY = Symbol('rateLimit');
 export const RateLimit = (options: RateLimitOptions) => SetMetadata(RATE_LIMIT_KEY, options);
 
-// Tope de llaves en memoria. Al llenarse se descartan las más viejas: fallar
-// cerrado aquí bloquearía el login de todos (pentest 2026-11-29).
-export const MAX_KEYS = 10_000;
+export { MAX_KEYS } from './rate-limit-store.js';
 
 @Injectable()
 export class RateLimitGuard implements CanActivate {
-  private readonly hits = new Map<string, { count: number; resetAt: number }>();
-
   constructor(
     private readonly reflector: Reflector,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly store: RateLimitStore,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const options = this.reflector.get<RateLimitOptions | undefined>(RATE_LIMIT_KEY, context.getHandler());
     if (!options) return true;
     const request = context.switchToHttp().getRequest<Request>();
@@ -53,7 +51,7 @@ export class RateLimitGuard implements CanActivate {
     const scale = this.config.rateLimitScale;
 
     if (options.by === 'ip+email' && options.perIpLimit) {
-      this.hit(`${route}|${ip}|*`, options.perIpLimit * scale, options.windowMs, response);
+      await this.hit(`${route}|${ip}|*`, options.perIpLimit * scale, options.windowMs, response);
     }
     const email =
       options.by === 'ip+email'
@@ -62,39 +60,20 @@ export class RateLimitGuard implements CanActivate {
             .toLowerCase()
             .slice(0, 254)
         : '';
-    this.hit(`${route}|${ip}|${email}`, options.limit * scale, options.windowMs, response);
+    await this.hit(`${route}|${ip}|${email}`, options.limit * scale, options.windowMs, response);
     return true;
   }
 
-  private hit(key: string, limit: number, windowMs: number, response: Response): void {
-    const now = Date.now();
-    const entry = this.hits.get(key);
-    if (!entry || entry.resetAt <= now) {
-      if (entry) this.hits.delete(key);
-      this.makeRoom(now);
-      this.hits.set(key, { count: 1, resetAt: now + windowMs });
-      return;
-    }
-    entry.count += 1;
-    if (entry.count > limit) {
-      response.setHeader('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+  private async hit(key: string, limit: number, windowMs: number, response: Response): Promise<void> {
+    const { count, resetAt } = await this.store.hit(key, windowMs);
+    if (count > limit) {
+      response.setHeader('Retry-After', String(Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))));
       throw new HttpException({ code: 'rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
     }
   }
 
-  // Primero se quitan las vencidas; si no alcanza, las más viejas (un Map
-  // recorre en orden de inserción).
-  private makeRoom(now: number): void {
-    if (this.hits.size < MAX_KEYS) return;
-    for (const [key, entry] of this.hits) if (entry.resetAt <= now) this.hits.delete(key);
-    for (const key of this.hits.keys()) {
-      if (this.hits.size < MAX_KEYS) break;
-      this.hits.delete(key);
-    }
-  }
-
-  // Solo para pruebas.
+  // Solo para pruebas: llaves en el contador de memoria.
   get size(): number {
-    return this.hits.size;
+    return this.store.memory.size;
   }
 }

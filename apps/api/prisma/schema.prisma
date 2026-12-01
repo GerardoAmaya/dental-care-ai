@@ -344,3 +344,15 @@ model Payment {
   @@index([stageId])
   @@map("payment")
 }
+
+// Contadores del límite de peticiones compartido entre instancias. La API no
+// la lee ni la escribe: solo llama app_limits.hit() (SECURITY DEFINER). La
+// llave es el SHA-256 de ruta, IP y correo: nada en claro.
+model RateLimitHit {
+  keyHash String   @id @map("key_hash")
+  count   Int
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@index([resetAt])
+  @@map("rate_limit_hit")
+}

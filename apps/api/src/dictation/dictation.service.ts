@@ -12,6 +12,7 @@ import type {
 import { ChartService } from '../clinical/chart.service.js';
 import { ClinicDb, type ClinicTx } from '../common/clinic-db.service.js';
 import type { SessionContext } from '../common/session.js';
+import { RateLimitStore } from '../common/rate-limit-store.js';
 import { APP_CONFIG, type AppConfig } from '../config/config.module.js';
 import { AiError, LANGUAGE_MODEL, type LanguageModel } from './language-model.js';
 import {
@@ -35,36 +36,19 @@ const PER_USER = { limit: 30, windowMs: 10 * 60_000 };
 const PER_USER_DAY = { limit: 100, windowMs: DAY_MS };
 const PER_CLINIC = { limit: 300, windowMs: DAY_MS };
 
-class Budget {
-  private readonly hits = new Map<string, { count: number; resetAt: number }>();
-
-  take(key: string, { limit, windowMs }: { limit: number; windowMs: number }): boolean {
-    const now = Date.now();
-    const entry = this.hits.get(key);
-    if (!entry || entry.resetAt <= now) {
-      if (this.hits.size > 10_000) this.hits.clear();
-      this.hits.set(key, { count: 1, resetAt: now + windowMs });
-      return true;
-    }
-    entry.count += 1;
-    return entry.count <= limit;
-  }
-}
-
 // Dictado y nota clínica. La IA propone y el doctor confirma: este servicio
 // nunca escribe hallazgos. Las propuestas vuelven a la web, que las manda como
 // un lote normal solo con lo que el doctor dejó marcado. La nota se guarda
 // solo cuando el doctor la guarda.
 @Injectable()
 export class DictationService {
-  private readonly budget = new Budget();
-
   constructor(
     private readonly clinicDb: ClinicDb,
     private readonly charts: ChartService,
     private readonly speech: SpeechService,
     @Inject(LANGUAGE_MODEL) private readonly model: LanguageModel | null,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly limits: RateLimitStore,
   ) {}
 
   capabilities(): DictationCapabilities {
@@ -82,7 +66,7 @@ export class DictationService {
     const model = this.requireModel();
     const chart = await this.charts.chart(session, patientId);
     // La cuota se cobra después de validar al paciente: un id ajeno no la gasta.
-    this.spend(session, 'ai');
+    await this.spend(session, 'ai');
     await this.audit(session, 'dictation.interpret', patientId);
     const current = chart.findings;
 
@@ -129,7 +113,7 @@ export class DictationService {
     const chart = await this.charts.chart(session, patientId);
     const visit = chart.visits.find((candidate) => candidate.id === visitId);
     if (!visit) throw new NotFoundException();
-    this.spend(session, 'ai');
+    await this.spend(session, 'ai');
     await this.audit(session, 'note.draft', patientId);
     // Al modelo va solo el odontograma: sin nombre, documento ni fecha de
     // nacimiento del paciente.
@@ -230,14 +214,16 @@ export class DictationService {
 
   // Cuota de llamadas pagadas (modelo o voz a texto): por persona en una
   // ventana corta, por persona al día y por clínica al día.
-  spend(session: SessionContext, kind: 'ai' | 'speech'): void {
+  // Se cuenta en el mismo almacén que el límite de peticiones: compartido
+  // entre instancias en producción.
+  async spend(session: SessionContext, kind: 'ai' | 'speech'): Promise<void> {
     const scale = this.config.rateLimitScale;
-    const take = (key: string, rule: { limit: number; windowMs: number }) =>
-      this.budget.take(`${kind}:${key}`, { ...rule, limit: rule.limit * scale });
+    const take = async (key: string, rule: { limit: number; windowMs: number }) =>
+      (await this.limits.hit(`budget:${kind}:${key}`, rule.windowMs)).count <= rule.limit * scale;
     const allowed =
-      take(`user:${session.userId}`, PER_USER) &&
-      take(`user-day:${session.userId}`, PER_USER_DAY) &&
-      take(`clinic:${session.clinicId}`, PER_CLINIC);
+      (await take(`user:${session.userId}`, PER_USER)) &&
+      (await take(`user-day:${session.userId}`, PER_USER_DAY)) &&
+      (await take(`clinic:${session.clinicId}`, PER_CLINIC));
     if (!allowed) throw new HttpException({ code: 'rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
   }
 

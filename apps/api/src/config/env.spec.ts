@@ -13,6 +13,7 @@ describe('parseEnv', () => {
       databaseUrl: LOCAL_DATABASE_URL,
       version: 'dev',
       rateLimitScale: 1,
+      rateLimitStore: 'memory',
       ai: { provider: 'none', apiKey: null, model: 'claude-opus-5-5', speech: 'none' },
       consent: { certP12: null, certPassword: '' },
       payments: { provider: 'none', stripeSecretKey: null, stripeWebhookSecret: null },

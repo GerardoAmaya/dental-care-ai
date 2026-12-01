@@ -25,7 +25,7 @@ Tests: `apps/api/test/auth.e2e-spec.ts` (auth), `apps/api/test/bola.e2e-spec.ts`
 | API1 Broken Object Level Authorization               | RLS con `FORCE` por clínica, filtro explícito en la API, 404 igual para ajeno e inexistente (ADR 0003)                                                                                                                            | bola: cada clínica ve lo suyo; id ajeno da 404; en la base con el rol de la API, sin contexto 0 filas y sin escritura cruzada                          | Cubierto                                    |
 | API2 Broken Authentication                           | argon2id, access JWT de 15 min, refresh opaco rotativo con detección de reuso y rotación atómica en SQL (ADR 0005)                                                                                                                | auth: reuso revoca la familia, refrescos simultáneos, logout, JWT alterado y `alg: none`                                                               | Cubierto                                    |
 | API3 Broken Object Property Level Authorization      | Respuestas con `select` explícito y esquemas Zod de salida                                                                                                                                                                        | auth: la sesión no expone hash ni contraseña                                                                                                           | Parcial: crece con cada endpoint            |
-| API4 Unrestricted Resource Consumption               | Límite por IP y correo en login, por IP en demo y refresh, tope de cuerpo de 100 kB; dictado: audio de 1 MB, texto de 2000 caracteres, 30 llamadas al modelo por persona cada 10 min y 300 por clínica al día                     | auth: sexto intento da 429 con `Retry-After`; app: 413                                                                                                 | Parcial: límite en memoria por instancia    |
+| API4 Unrestricted Resource Consumption               | Límite por IP y correo en login, por IP en demo y refresh, tope de cuerpo de 100 kB; dictado: audio de 1 MB, texto de 2000 caracteres, 30 llamadas al modelo por persona cada 10 min y 300 por clínica al día                     | auth: sexto intento da 429 con `Retry-After`; app: 413; rate-limit: dos instancias comparten el cupo del login                                         | Cubierto                                    |
 | API5 Broken Function Level Authorization             | Guard global que deniega por defecto (`@Public()` explícito) y `@Roles()`; precios solo para el dueño                                                                                                                             | bola: sin sesión 401; clinical: dentista y asistente reciben 403 al cambiar precios                                                                    | Cubierto                                    |
 | API6 Unrestricted Access to Sensitive Business Flows | Link del paciente: token de 256 bits guardado como hash, vence en 7 días, revocable; 5 fechas de nacimiento equivocadas bloquean el link 15 minutos; límite por IP; sesión del paciente con audiencia propia y vida de 30 minutos | share: enumeración, bloqueo por fuerza bruta, vencido, revocado, la sesión de clínica no abre la del paciente                                          | Parcial: idempotencia del pago en la fase 4 |
 | API7 Server Side Request Forgery                     | La API no hace fetch a URLs del usuario                                                                                                                                                                                           | Revisión estática                                                                                                                                      | Pendiente                                   |
@@ -91,9 +91,14 @@ encontraron sólidos. Lo encontrado y cómo quedó:
 
 ## Pendientes conocidos
 
-- **Límite de peticiones por instancia.** Vive en memoria: con N instancias de
-  Cloud Run el límite real es N veces el configurado. Se resuelve con un
-  almacén compartido o con el WAF al desplegar.
+- **Límite de peticiones compartido (resuelto el 1 de diciembre de 2026).** En
+  producción los contadores viven en PostgreSQL (`rate_limit_hit`) y los
+  comparten todas las instancias de Cloud Run; la API solo llama
+  `app_limits.hit()` (SECURITY DEFINER), la tabla tiene RLS forzado sin
+  políticas y las llaves son SHA-256. Si la base no responde, el límite sigue
+  en memoria por instancia en vez de bloquear a todos. Las cuotas de IA usan el
+  mismo almacén.
+
 - **IP real en Cloud Run: verificado el 30 de noviembre de 2026.** En
   producción, diez peticiones a la demo por la web con un `X-Forwarded-For`
   falso distinto cada vez agotaron el mismo cupo (la IP inventada no cuenta), y
