@@ -57,7 +57,20 @@ empaquetada, igual que producción.
 | Antes (node_modules) | 31,819   | 499 MB | 2,4 s                    |
 | Empaquetada          | 275      | 187 MB | 1,1 s (Node: 0,7 s)      |
 
-El resultado en Cloud Run se agrega aquí al medirlo.
+Medido en Cloud Run el 2026-12-01, con 20 minutos sin tráfico antes de cada
+prueba:
+
+| En Cloud Run, en frío                               | Antes  | Después                   |
+| --------------------------------------------------- | ------ | ------------------------- |
+| Arranque de la API (instancia nueva hasta lista)    | 14,3 s | 2,8 a 3,5 s               |
+| Login de la demo directo, sin despertar nada        | 16,8 s | 9,9 s                     |
+| Abrir la portada, leer 6 s y tocar "Probar la demo" | -      | 1,9 s del clic a la lista |
+
+Los 9,9 s del login directo son tres arranques en fila: la web (2,5 s), la API
+(2,8 s) y Neon, que en el plan gratuito suspende la base a los 5 minutos y
+tarda unos 4 s en despertar. En el flujo real, `/v1/wake` hace los dos últimos
+mientras el visitante lee. El efecto de `startup_cpu_boost` no se midió por
+separado; se deja porque solo cobra los segundos del arranque.
 
 Las trazas de Express no salían ni antes del paquete: OpenTelemetry solo
 parchea lo que se carga con `require`, y Nest importa `express` con `import` de
@@ -68,8 +81,7 @@ su nombre (`GET /v1/patients`).
 
 ## Consecuencias
 
-- Se mide otra vez en los logs después de desplegar; los resultados van abajo.
-- Si con las dos el login en frío sigue arriba de unos 3 s, el paso siguiente
-  es la opción 4; la 1 solo si el proyecto deja de ser una demo.
+- Lo que queda en frío es la base de Neon (unos 4 s) y la web (unos 2,5 s).
+  Una instancia fija (opción 1) solo si el proyecto deja de ser una demo.
 - `/v1/wake` es una ruta pública más: está en el inventario OpenAPI y tiene su
   prueba. No devuelve datos.
