@@ -328,6 +328,9 @@
 }
 
 .quote .total .money {
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.03em;
   font-size: var(--text-3xl);
   line-height: 1;
   color: var(--color-on-film);

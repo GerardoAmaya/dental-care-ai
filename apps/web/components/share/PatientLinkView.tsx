@@ -1,7 +1,7 @@
 'use client';
 
 import { patientViewSchema, shareTokenSchema, surfaceName, type PatientView } from '@dental/shared';
-import { Button } from '@dental/ui';
+import { Button, Icon } from '@dental/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState, useSyncExternalStore } from 'react';
 import { ApiRequestError, apiFetch } from '@/lib/api';
@@ -92,34 +92,40 @@ export function PatientLinkView() {
   if (!view) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>{t('title')}</h1>
-        {token === null ? (
-          <p className={styles.problem} role="alert">
-            {t('invalid')}
-          </p>
-        ) : (
-          <form className={styles.verify} onSubmit={(event) => void onSubmit(event)}>
-            <p className={styles.lead}>{t('verifyLead')}</p>
-            <label className={styles.label} htmlFor="birthDate">
-              {t('birthDate')}
-            </label>
-            <input
-              className={styles.input}
-              id="birthDate"
-              name="birthDate"
-              type="date"
-              required
-              autoComplete="bday"
-              aria-describedby={problem ? 'link-problem' : undefined}
-            />
-            <p id="link-problem" className={styles.problem} role="alert">
-              {problem ? t(problem) : ''}
+        <div className={styles.gate}>
+          <span className={styles.gateIcon}>
+            <Icon name="lock" size={22} />
+          </span>
+          <h1 className={styles.title}>{t('title')}</h1>
+          {token === null ? (
+            <p className={styles.problem} role="alert">
+              {t('invalid')}
             </p>
-            <Button type="submit" variant="primary" size="large" busy={busy}>
-              {t('open')}
-            </Button>
-          </form>
-        )}
+          ) : (
+            <form className={styles.verify} onSubmit={(event) => void onSubmit(event)}>
+              <p className={styles.lead}>{t('verifyLead')}</p>
+              <label className={styles.label} htmlFor="birthDate">
+                {t('birthDate')}
+              </label>
+              <input
+                className={styles.input}
+                id="birthDate"
+                name="birthDate"
+                type="date"
+                required
+                autoComplete="bday"
+                aria-describedby={problem ? 'link-problem' : undefined}
+              />
+              <p id="link-problem" className={styles.problem} role="alert">
+                {problem ? t(problem) : ''}
+              </p>
+              <Button type="submit" variant="primary" size="large" busy={busy}>
+                {t('open')}
+              </Button>
+              <p className={styles.note}>{t('verifyNote')}</p>
+            </form>
+          )}
+        </div>
       </div>
     );
   }
@@ -131,9 +137,34 @@ export function PatientLinkView() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
+      {/* Resumen arriba, en la placa oscura de la marca: cuánto es y qué sigue. */}
+      <header className={styles.summary}>
         <p className={styles.from}>{t('from', { clinic: view.clinicName })}</p>
         <h1 className={styles.title}>{t('hello', { name: view.firstName })}</h1>
+        {view.quote.items.length > 0 ? (
+          <>
+            <p className={styles.sumTotal}>
+              <span>{t('total')}</span>
+              <span className={styles.sumAmount}>{formatCents(view.quote.totalCents, locale)}</span>
+            </p>
+            <p className={styles.sumCount}>{t('count', { count: view.quote.items.length })}</p>
+            <div className={styles.sumActions}>
+              <Button variant="primary" onClick={() => setPresenting(true)}>
+                {pr('start')}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  document.getElementById('stages-title')?.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                  })
+                }
+              >
+                {t('toStages')}
+              </Button>
+            </div>
+          </>
+        ) : null}
       </header>
 
       {presenting ? (
@@ -141,13 +172,6 @@ export function PatientLinkView() {
       ) : (
         <>
           <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} />
-          {view.quote.items.length > 0 ? (
-            <div>
-              <Button variant="primary" onClick={() => setPresenting(true)}>
-                {pr('start')}
-              </Button>
-            </div>
-          ) : null}
         </>
       )}
 

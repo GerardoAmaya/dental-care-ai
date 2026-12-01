@@ -230,7 +230,9 @@ test('la dentista manda el link y la paciente lo abre en otro navegador', async 
   // La boca en 3D, o el odontograma 2D si el navegador no tiene WebGL.
   await expect(patient.getByRole('heading', { name: 'Tu boca en 3D' })).toBeVisible();
   await expect(patient.locator('canvas').or(patient.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
-  await expect(patient.getByText('Total del plan')).toBeVisible();
+  // El total sale arriba, en el resumen, y al final de la lista de tratamientos.
+  await expect(patient.getByText('Total del plan')).toHaveCount(2);
+  await expect(patient.getByText(/^\d+ tratamientos en tu plan$/)).toBeVisible();
 
   // Modo presentación: paso a paso, con botones y con las flechas.
   await patient.getByRole('button', { name: 'Ver el plan paso a paso' }).click();

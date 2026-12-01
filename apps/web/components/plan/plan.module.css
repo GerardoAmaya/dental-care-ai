@@ -204,8 +204,16 @@
   background: var(--color-background);
 }
 
+/* Lo pagado queda en calma; lo que espera firma o pago se marca con la
+   marca para que el paciente vea qué le toca. */
 .stage[data-status='paid'] {
-  border-color: color-mix(in srgb, var(--color-brand) 45%, var(--color-border));
+  border-color: transparent;
+  background: var(--color-surface);
+}
+
+.stage[data-status='proposed'],
+.stage[data-status='accepted'] {
+  border-color: var(--color-brand);
 }
 
 .stageName {

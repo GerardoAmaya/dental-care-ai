@@ -284,7 +284,10 @@
       "crown": "A custom cap that covers and protects a weakened tooth. The tooth is prepared and the crown placed over two visits.",
       "extraction": "A tooth that cannot be saved is removed, with local anesthesia.",
       "implant": "A titanium post replaces the root of a missing tooth and holds a new tooth. It takes several visits over a few months."
-    }
+    },
+    "verifyNote": "This link is only for you: your plan opens with your date of birth.",
+    "count": "{count, plural, one {# treatment} other {# treatments}} in your plan",
+    "toStages": "Sign and pay"
   },
   "Mouth": {
     "title": "Your mouth in 3D",
