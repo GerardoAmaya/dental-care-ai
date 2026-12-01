@@ -1,22 +1,21 @@
-/* Portada. Arriba, un negatoscopio de borde a borde (verde casi negro, como
-   la caja de luz donde se leen las radiografías) con el titular y la consulta
-   de ejemplo. Después, el producto en la laptop y el celular, la lectura de la
-   radiografía y una franja con lo medido. Los fondos de borde a borde usan
-   border-image: no agrandan el documento, así no hay scroll horizontal. */
-
-/* Dentro de las franjas oscuras, los tokens de texto y superficie pasan a
-   los de la placa: los botones base toman los colores correctos solos. */
+/* Portada: una sola superficie de borde a borde que sigue el tema (porcelana
+   en claro, placa casi negra en oscuro), sin cortes de color. Arriba el
+   titular y la consulta de ejemplo; después el producto en la laptop y el
+   celular, la lectura de la radiografía y lo medido. Las secciones se separan
+   con un cambio de tono, no con bloques de otro color. Los fondos de borde a
+   borde usan border-image: no agrandan el documento, así no hay scroll
+   horizontal. */
 .hero,
+.chair,
+.xray,
 .measured {
-  --color-text: var(--color-on-film);
-  --color-text-muted: var(--color-on-film-muted);
-  --color-border: var(--color-film-line);
-  --color-border-strong: var(--color-on-film-muted);
-  --color-surface: var(--color-film-raised);
-  --color-background: var(--color-film);
+  --band: var(--color-background);
+  border-image: linear-gradient(var(--band), var(--band)) fill 0 / /0 100vw;
+}
 
-  border-image: linear-gradient(var(--color-film), var(--color-film)) fill 0 / /0 100vw;
-  color: var(--color-on-film);
+/* La radiografía, un tono arriba: el cambio marca la sección. */
+.xray {
+  --band: var(--color-surface);
 }
 
 .hero {
@@ -51,7 +50,7 @@
   margin: 0;
   font-size: var(--text-lg);
   line-height: var(--leading-normal);
-  color: var(--color-on-film-muted);
+  color: var(--color-text-muted);
   max-width: 34em;
 }
 
@@ -61,12 +60,12 @@
   gap: var(--space-3);
 }
 
-/* Secciones claras. */
+/* Secciones del medio. */
 .chair,
 .xray {
   display: grid;
   gap: var(--space-8);
-  padding-block: var(--space-16) 0;
+  padding-block: var(--space-16);
 }
 
 .sectionHead {
@@ -93,6 +92,9 @@
 
 /* La laptop y el celular, hechos con CSS: un bisel de grafito y la captura. */
 .devices {
+  /* Las pantallas encendidas: un filo de luz y un halo jade detrás. */
+  --bezel: var(--color-film);
+  --device-glow: 0 0 0 1px var(--color-border), var(--shadow-stage);
   position: relative;
   padding-bottom: var(--space-8);
 }
@@ -103,11 +105,11 @@
 
 .laptopScreen {
   overflow: hidden;
-  border: 0.625rem solid var(--color-film);
+  border: 0.625rem solid var(--bezel);
   border-bottom-width: 1.125rem;
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
-  background: var(--color-film);
-  box-shadow: var(--shadow-stage);
+  background: var(--bezel);
+  box-shadow: var(--device-glow);
 }
 
 .laptop::after {
@@ -116,7 +118,8 @@
   height: 0.75rem;
   margin-inline: -4%;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: linear-gradient(var(--color-film-raised), var(--color-film));
+  background: linear-gradient(color-mix(in srgb, var(--bezel) 75%, var(--color-text-muted)), var(--bezel));
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .laptopScreen img,
@@ -133,10 +136,18 @@
   width: 30%;
   max-width: 15rem;
   overflow: hidden;
-  border: 0.5rem solid var(--color-film);
+  border: 0.5rem solid var(--bezel);
   border-radius: 1.75rem;
-  background: var(--color-film);
-  box-shadow: var(--shadow-stage);
+  background: var(--bezel);
+  box-shadow: var(--device-glow);
+}
+
+/* En oscuro el grafito se pierde con el fondo: bisel de placa elevada y un
+   halo jade, como pantallas encendidas. */
+:global(html[data-theme='dark']) .devices {
+  --bezel: var(--color-film-raised);
+  --device-glow:
+    0 0 0 1px var(--color-border), 0 40px 90px -40px color-mix(in srgb, var(--color-brand) 40%, transparent);
 }
 
 /* Una captura por tema: el script del <head> fija data-theme antes de pintar. */
@@ -219,7 +230,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--color-film);
-  box-shadow: var(--shadow-stage);
+  box-shadow: 0 0 0 1px var(--color-film-line);
 }
 
 .plateImage {
@@ -241,7 +252,7 @@
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-background);
 }
 
 .suggestionTitle {
@@ -285,7 +296,6 @@
 
 /* Franja de lo medido: la cifra grande en mono y su contexto debajo. */
 .measured {
-  margin-top: var(--space-16);
   margin-bottom: calc(-1 * var(--space-16));
   padding-block: var(--space-16);
 }
@@ -296,7 +306,7 @@
 }
 
 .measured .sectionLead {
-  color: var(--color-on-film-muted);
+  color: var(--color-text-muted);
 }
 
 .figures {
@@ -311,7 +321,7 @@
   justify-content: flex-end;
   gap: var(--space-2);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-film-line);
+  border-top: 1px solid var(--color-border);
 }
 
 .figureValue {
@@ -320,11 +330,11 @@
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--color-film-accent);
+  color: var(--color-brand);
 }
 
 .figureLabel {
-  color: var(--color-on-film-muted);
+  color: var(--color-text-muted);
   max-width: 24ch;
 }
 
@@ -336,7 +346,7 @@
 }
 
 .measured .note {
-  color: var(--color-on-film-muted);
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 48rem) {
