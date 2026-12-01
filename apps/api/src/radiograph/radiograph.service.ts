@@ -3,6 +3,7 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   MAX_RADIOGRAPH_BYTES,
   type AnalyzeRadiograph,
+  type Locale,
   type RadiographResult,
   type RadiographSample,
 } from '@dental/shared';
@@ -59,6 +60,7 @@ export class RadiographService {
     session: SessionContext,
     patientId: string,
     input: AnalyzeRadiograph,
+    locale: Locale,
     signal: AbortSignal,
   ): Promise<RadiographResult> {
     if (!this.model) throw new HttpException({ code: 'service_unavailable' }, HttpStatus.SERVICE_UNAVAILABLE);
@@ -83,7 +85,7 @@ export class RadiographService {
     try {
       for await (const chunk of this.model.inspect({
         system: INSPECT_SYSTEM,
-        message: inspectMessage(chart.findings),
+        message: inspectMessage(chart.findings, locale),
         image: { data: bytes.toString('base64'), mediaType },
         // Medido en el banco de pruebas: medio encuentra 92 % y bajo 79 %.
         effort: 'medium',

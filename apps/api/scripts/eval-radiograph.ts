@@ -77,7 +77,7 @@ async function main() {
     let text = '';
     for await (const chunk of model.inspect({
       system: INSPECT_SYSTEM,
-      message: inspectMessage(chart),
+      message: inspectMessage(chart, 'es'),
       image: { data: png.toString('base64'), mediaType: 'image/png' },
       effort,
       signal: new AbortController().signal,

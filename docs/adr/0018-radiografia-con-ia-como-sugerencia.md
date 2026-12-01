@@ -57,6 +57,10 @@ cervical produjo una falsa alarma.
   radiografía solo muestra lo que hay), y el prompt se leía como "ignora una
   pieza que ya tiene una caries registrada". Las dos están corregidas y la
   primera tiene su prueba.
+- Una tercera salió de las capturas del README: la IA describía lo que veía en
+  inglés aunque la interfaz estuviera en español. Ahora la web manda el idioma
+  y el mensaje lo pide; medido otra vez, las cifras no cambiaron (24 de 24 en
+  fácil y 19 de 24 en difícil, sin falsas alarmas).
 - La cifra sintética no es la de una radiografía real: el caso de estudio lo
   dice así. Medir sobre imágenes reales (opción 1) es el paso siguiente.
 - La interfaz dice "sugerencia, no diagnóstico", la radiografía de ejemplo

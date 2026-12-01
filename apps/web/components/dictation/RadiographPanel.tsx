@@ -11,7 +11,7 @@ import {
 } from '@dental/shared';
 import { Button } from '@dental/ui';
 import { MotionConfig } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { ProposalList, rowOf, type ProposalRow } from './ProposalList';
@@ -33,6 +33,7 @@ export function RadiographPanel({
   onFocusTooth: (tooth: number) => void;
 }) {
   const t = useTranslations('Radiograph');
+  const locale = useLocale();
   const o = useTranslations('Odontogram');
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -99,7 +100,7 @@ export function RadiographPanel({
     reset();
     setPhase('analyzing');
     try {
-      const result = await apiFetch(`/patients/${patientId}/radiograph/analyze`, radiographResultSchema, {
+      const result = await apiFetch(`/patients/${patientId}/radiograph/analyze?locale=${locale}`, radiographResultSchema, {
         method: 'POST',
         body: JSON.stringify({ image, ...(hidden ? { hidden } : {}) }),
       });

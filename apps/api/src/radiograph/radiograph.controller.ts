@@ -1,5 +1,5 @@
-import { Body, Controller, HttpCode, NotFoundException, Param, Post, Req } from '@nestjs/common';
-import { analyzeRadiographSchema, type RadiographResult, type RadiographSample } from '@dental/shared';
+import { Body, Controller, HttpCode, NotFoundException, Param, Post, Query, Req } from '@nestjs/common';
+import { analyzeRadiographSchema, localeSchema, type RadiographResult, type RadiographSample } from '@dental/shared';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { RateLimit } from '../common/rate-limit.js';
@@ -33,10 +33,13 @@ export class RadiographController {
     @Session() session: SessionContext,
     @Param('id') id: string,
     @Body() body: unknown,
+    @Query('locale') rawLocale: string,
     @Req() request: Request,
   ): Promise<RadiographResult> {
+    // El idioma de las descripciones que escribe la IA.
+    const locale = localeSchema.catch('es').parse(rawLocale);
     const abort = new AbortController();
     request.on('close', () => abort.abort());
-    return this.radiographs.analyze(session, uuid(id), parseInput(analyzeRadiographSchema, body), abort.signal);
+    return this.radiographs.analyze(session, uuid(id), parseInput(analyzeRadiographSchema, body), locale, abort.signal);
   }
 }

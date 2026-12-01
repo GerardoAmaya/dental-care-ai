@@ -1,4 +1,4 @@
-import type { Finding, Proposal } from '@dental/shared';
+import type { Finding, Locale, Proposal } from '@dental/shared';
 import type { HiddenCaries } from './synthetic.js';
 
 // Lectura de radiografías con IA (fase 7, docs/adr/0018). Siempre como
@@ -20,11 +20,16 @@ How to read the image:
 
 The current chart is given. Planned treatments in it (status "planned") are not done yet, so they are not on the radiograph; do not report them as missing from the image. Report what you see that is not already on the chart (or that differs from it); do not repeat findings that are already charted. A finding on one surface does not cover the other surfaces of that tooth: a tooth with a charted occlusal caries can still have a new mesial or distal one, so check every surface of every tooth. Use buccal and lingual never: a panoramic cannot tell them apart. "quote" is a short description of the sign you saw, for example "dark area on the distal side of the 45 crown". Put anything you notice but cannot map to the catalog in "unrecognized".`;
 
-export function inspectMessage(current: readonly Finding[]): string {
+const QUOTE_LANGUAGE: Record<Locale, string> = { es: 'Spanish', en: 'English' };
+
+// El idioma va en el mensaje y no en las instrucciones fijas, para que estas
+// sigan idénticas en cada petición. Sin él, el modelo describe en inglés
+// aunque la interfaz esté en español.
+export function inspectMessage(current: readonly Finding[], locale: Locale): string {
   return `Current chart (JSON):
 ${JSON.stringify(current)}
 
-Review the radiograph above.`;
+Review the radiograph above. Write each "quote" and each "unrecognized" item in ${QUOTE_LANGUAGE[locale]}.`;
 }
 
 export interface Score {
