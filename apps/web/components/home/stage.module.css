@@ -7,25 +7,29 @@
   min-width: 0;
 }
 
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  box-shadow: var(--shadow-stage);
+}
+
 .scene {
   position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  aspect-ratio: 1 / 1;
   background:
     radial-gradient(
-      ellipse 70% 55% at 50% 42%,
+      ellipse 70% 55% at 50% 45%,
       color-mix(in srgb, var(--color-brand) 16%, var(--color-background)),
       transparent 70%
     ),
     linear-gradient(180deg, var(--color-background), var(--color-surface));
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-stage);
 }
 
 @media (min-width: 40rem) {
   .scene {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 4 / 3;
   }
 }
 
@@ -65,30 +69,17 @@
   color: var(--color-text);
 }
 
-/* Transcripción: una hoja translúcida sobre la escena. */
-.transcript {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: var(--space-4);
+/* Franja de abajo: lo que la IA escucha o lee. Alto fijo de dos renglones
+   para que la tarjeta no salte entre frases. */
+.console {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-  background: color-mix(in srgb, var(--color-background) 86%, transparent);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-raised);
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
-@media (min-width: 40rem) {
-  .transcript {
-    right: auto;
-    max-width: 26rem;
-  }
-}
-
-.transcriptLabel {
+.consoleLabel {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -100,7 +91,7 @@
 
 .phrase {
   margin: 0;
-  min-height: 1.5em;
+  min-height: 3em;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
 }
@@ -125,9 +116,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -148,14 +139,24 @@
   white-space: nowrap;
 }
 
-/* Segundo acto: la radiografía dentro de la hoja, con el barrido de la IA y
-   el recuadro donde encontró algo. */
+/* Segundo acto: la radiografía toma la escena, con el barrido de la IA y el
+   recuadro donde encontró algo. */
+.filmLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: color-mix(in srgb, var(--color-film) 88%, transparent);
+  animation: film-in var(--duration-slow) var(--ease-out) both;
+}
+
 .film {
+  width: 100%;
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-film);
-  animation: film-in var(--duration-slow) var(--ease-out) both;
 }
 
 .filmImage {
@@ -175,7 +176,7 @@
     color-mix(in srgb, var(--color-film-accent) 35%, transparent) 70%,
     var(--color-film-accent)
   );
-  animation: sweep 2.4s var(--ease-standard) both;
+  animation: sweep 5.2s var(--ease-standard) both;
 }
 
 .hit {
@@ -219,7 +220,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .caret,
-  .film,
+  .filmLayer,
   .sweep,
   .hit {
     animation: none;

@@ -19,15 +19,13 @@
     }
   },
   "Home": {
-    "title": "The visit ends in a plan the patient understands, signs and pays.",
+    "title": "AI-assisted dentistry.",
     "lead": "You dictate what you see and the AI marks it on the mouth in 3D; it also reads the X-ray and suggests what it finds. You confirm every finding. The patient gets the plan on their phone: each treatment explained, its price, signing and payment.",
     "ctaDemo": "Try the demo",
     "ctaSignIn": "Sign in",
-    "demoNote": "You enter a fictitious clinic with made-up data.",
     "stage": {
       "dictating": "The AI is listening",
       "total": "Quote",
-      "caption": "Sample visit with made-up data.",
       "replay": "Play again",
       "mouthFilling": "Mouth in 3D while the dentist dictates the findings.",
       "mouthDone": "3D mouth with caries on 16 occlusal, 24 mesial and 26 distal, an existing filling on 21, root canal and crown on 36, and an implant planned on 46, which is missing.",
@@ -44,7 +42,8 @@
       "scanning": "Looking for what was not dictated…",
       "suggests": "Suggests caries on 26, distal. Waiting for the dentist to confirm.",
       "confirmed": "Caries on 26, distal: suggested by the AI and confirmed by the dentist.",
-      "radiographAlt": "Synthetic panoramic X-ray of the sample visit"
+      "radiographAlt": "Synthetic panoramic X-ray of the sample visit",
+      "label": "Sample visit: the AI listens to the dictation and reads the X-ray"
     },
     "stepsTitle": "One visit, from the chair to payment",
     "stepsLead": "Four steps, with what was measured in each. The AI proposes and the dentist confirms: nothing reaches the record without her.",

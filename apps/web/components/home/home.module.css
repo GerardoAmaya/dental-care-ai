@@ -36,12 +36,6 @@
   gap: var(--space-3);
 }
 
-.note {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 /* Franja placa: el fondo va de borde a borde con border-image (no agranda el
    documento, así no hay scroll horizontal) y el contenido sigue alineado. */
 .film {

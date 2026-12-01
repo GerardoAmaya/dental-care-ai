@@ -17,13 +17,13 @@ const Mouth3D = dynamic(() => import('@dental/odontogram/three').then((module) =
   loading: () => null,
 });
 
-const TYPE_MS = 26;
-const HOLD_MS = 420;
-const FOCUS_MS = 900;
+const TYPE_MS = 42;
+const HOLD_MS = 950;
+const FOCUS_MS = 1500;
 // Segundo acto: la radiografía entra, el barrido la recorre y la IA sugiere.
-const READ_AFTER_MS = 900;
-const SCAN_MS = 2600;
-const CONFIRM_MS = 1500;
+const READ_AFTER_MS = 1800;
+const SCAN_MS = 5500;
+const CONFIRM_MS = 4500;
 
 type Act = 'dictation' | 'scan' | 'found' | 'done';
 
@@ -102,35 +102,34 @@ export function HeroStage() {
   const reading = shownAct !== 'dictation';
 
   return (
-    <figure className={styles.stage} aria-labelledby="stage-caption">
-      <div className={styles.scene}>
-        {webgl ? (
-          <Mouth3D
-            findings={findings}
-            view="clinical"
-            focusTooth={reduced ? null : focus}
-            sway={reduced === false}
-            limited
-            label={finished ? t('mouthDone') : t('mouthFilling')}
-          />
-        ) : webgl === false ? (
-          <div className={styles.flat}>
-            <Odontogram findings={findings} label={finished ? t('mouthDone') : t('mouthFilling')} />
-          </div>
-        ) : null}
-        <p className={styles.total}>
-          <span>{t('total')}</span>
-          <span className={styles.amount}>{formatMoney(total, locale)}</span>
-        </p>
+    <figure className={styles.stage} aria-label={t('label')}>
+      {/* Una sola tarjeta: arriba la escena (nada la tapa) y abajo la franja
+          con lo que la IA escucha o lee. */}
+      <div className={styles.frame}>
+        <div className={styles.scene}>
+          {webgl ? (
+            <Mouth3D
+              findings={findings}
+              view="clinical"
+              focusTooth={reduced ? null : focus}
+              sway={reduced === false}
+              limited
+              label={finished ? t('mouthDone') : t('mouthFilling')}
+            />
+          ) : webgl === false ? (
+            <div className={styles.flat}>
+              <Odontogram findings={findings} label={finished ? t('mouthDone') : t('mouthFilling')} />
+            </div>
+          ) : null}
+          <p className={styles.total}>
+            <span>{t('total')}</span>
+            <span className={styles.amount}>{formatMoney(total, locale)}</span>
+          </p>
 
-        {reading ? (
-          <div className={styles.transcript} data-act={shownAct}>
-            <p className={styles.transcriptLabel}>
-              <Icon name="search" size={16} />
-              {t('reading')}
-            </p>
-            {/* Al confirmarse, la placa se retira y la boca muestra la 26. */}
-            {shownAct === 'done' ? null : (
+          {/* La radiografía toma la escena mientras la IA la lee; al
+              confirmarse se retira y la boca muestra la 26. */}
+          {shownAct === 'scan' || shownAct === 'found' ? (
+            <div className={styles.filmLayer}>
               <div className={styles.film}>
                 <Image
                   src="/landing/panoramic.webp"
@@ -140,7 +139,7 @@ export function HeroStage() {
                   className={styles.filmImage}
                 />
                 {shownAct === 'scan' ? <span className={styles.sweep} aria-hidden="true" /> : null}
-                {shownAct !== 'scan' ? (
+                {shownAct === 'found' ? (
                   <span
                     className={styles.hit}
                     aria-hidden="true"
@@ -153,34 +152,36 @@ export function HeroStage() {
                   />
                 ) : null}
               </div>
-            )}
+            </div>
+          ) : null}
+        </div>
+
+        <div className={styles.console}>
+          <p className={styles.consoleLabel}>
+            <Icon name={reading ? 'search' : 'mic'} size={16} />
+            {reading ? t('reading') : t('dictating')}
+          </p>
+          {reading ? (
             <p className={styles.phrase} role="status">
               {shownAct === 'scan' ? t('scanning') : shownAct === 'found' ? t('suggests') : t('confirmed')}
             </p>
-          </div>
-        ) : (
-          <div className={styles.transcript}>
-            <p className={styles.transcriptLabel}>
-              <Icon name="mic" size={16} />
-              {t('dictating')}
-            </p>
+          ) : (
             <p className={styles.phrase} aria-hidden="true">
               {current}
               {dictated ? null : <span className={styles.caret} />}
             </p>
-          </div>
-        )}
-        {/* Para lectores de pantalla: la consulta completa, sin la animación. */}
-        <ol className={styles.srOnly}>
-          {phrases.map((phrase, index) => (
-            <li key={index}>{phrase}</li>
-          ))}
-          <li>{t('confirmed')}</li>
-        </ol>
+          )}
+          {/* Para lectores de pantalla: la consulta completa, sin la animación. */}
+          <ol className={styles.srOnly}>
+            {phrases.map((phrase, index) => (
+              <li key={index}>{phrase}</li>
+            ))}
+            <li>{t('confirmed')}</li>
+          </ol>
+        </div>
       </div>
 
-      <figcaption id="stage-caption" className={styles.caption}>
-        <span>{t('caption')}</span>
+      <figcaption className={styles.caption}>
         {reduced === false ? (
           <Button
             variant="ghost"

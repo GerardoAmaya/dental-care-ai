@@ -229,7 +229,7 @@ function Sway({ enabled, children }: { enabled: boolean; children: ReactNode }) 
   const ref = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    ref.current.rotation.y = enabled ? Math.sin(clock.elapsedTime * 0.45) * 0.22 : 0;
+    ref.current.rotation.y = enabled ? Math.sin(clock.elapsedTime * 0.3) * 0.22 : 0;
   });
   return <group ref={ref}>{children}</group>;
 }

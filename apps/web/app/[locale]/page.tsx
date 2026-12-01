@@ -31,7 +31,6 @@ function Home() {
               {t('ctaSignIn')}
             </Link>
           </div>
-          <p className={styles.note}>{t('demoNote')}</p>
         </div>
         <HeroStage />
       </div>
