@@ -41,6 +41,21 @@ import {
 } from './payments.js';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+// Tope del lienzo de la firma (ancho por alto, en píxeles del PNG). Un PNG
+// pequeño puede declarar dimensiones enormes y, al decodificarse para el PDF,
+// usar cientos de MB (revisión de seguridad del 30 de noviembre de 2026).
+export const MAX_SIGNATURE_WIDTH = 2400;
+export const MAX_SIGNATURE_HEIGHT = 1200;
+
+// Firma válida: PNG, dentro del tope de bytes, con su cabecera IHDR al inicio
+// y dimensiones razonables. Se lee la cabecera antes de decodificar nada.
+export function validSignature(png: Buffer): boolean {
+  if (png.length > MAX_SIGNATURE_BYTES || png.length < 33) return false;
+  if (!png.subarray(0, 8).equals(PNG_MAGIC) || png.toString('latin1', 12, 16) !== 'IHDR') return false;
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  return width > 0 && height > 0 && width <= MAX_SIGNATURE_WIDTH && height <= MAX_SIGNATURE_HEIGHT;
+}
 
 type StageRow = {
   id: string;
@@ -200,8 +215,10 @@ export class PlanService {
 
   // --- Paciente ------------------------------------------------------------
 
-  async patientPlan(claims: PatientViewClaims): Promise<PatientPlan> {
-    await this.reconcile(claims);
+  // reconcile: el paciente vuelve de la página de pago; solo entonces se
+  // consulta al proveedor (cada consulta es una llamada a Stripe).
+  async patientPlan(claims: PatientViewClaims, reconcile = false): Promise<PatientPlan> {
+    if (reconcile) await this.reconcile(claims);
     return this.asPatient(claims, async (tx, session) => {
       const findings = await this.charts.findings(tx, session, claims.patientId);
       const rows = await this.stageRows(tx, claims.clinicId, claims.patientId);
@@ -216,7 +233,7 @@ export class PlanService {
   // con el cambio de estado en la misma transacción.
   sign(claims: PatientViewClaims, stageId: string, input: SignConsent, ip: string | null): Promise<PatientPlan> {
     const signature = Buffer.from(input.signature.slice(input.signature.indexOf(',') + 1), 'base64');
-    if (signature.length > MAX_SIGNATURE_BYTES || !signature.subarray(0, 8).equals(PNG_MAGIC)) {
+    if (!validSignature(signature)) {
       throw new HttpException({ code: 'invalid_request' }, HttpStatus.BAD_REQUEST);
     }
     return this.asPatient(claims, async (tx, session) => {
@@ -297,8 +314,23 @@ export class PlanService {
       const open = await tx.payment.findMany({
         where: { stageId: stage.id, clinicId: claims.clinicId, status: 'pending', NOT: { id: existing?.id } },
       });
+      // Antes de cerrarlo se pregunta al proveedor: si ya se pagó, se aplica y
+      // no se abre otro cobro; si no se puede confirmar el cierre, 409 y el
+      // paciente reintenta (nunca dos páginas de pago abiertas a la vez).
       for (const payment of open) {
-        if (payment.providerRef) await provider.expire(payment.providerRef);
+        if (payment.providerRef) {
+          let status: ProviderStatus;
+          try {
+            status = await provider.status(payment.providerRef);
+          } catch {
+            throw new ConflictException();
+          }
+          if (status.kind === 'paid') {
+            await this.markPaid(tx, payment.id, status.charged);
+            return { done: true as const };
+          }
+          if (status.kind === 'open' && !(await provider.expire(payment.providerRef))) throw new ConflictException();
+        }
         await tx.payment.update({ where: { id: payment.id }, data: { status: 'expired', updatedAt: new Date() } });
       }
       const payment =

@@ -33,11 +33,12 @@ export function PatientStages({ returned }: { returned: 'ok' | 'cancelled' | nul
 
   const load = useCallback(async () => {
     try {
-      setPlan(await apiFetch('/public/plan', patientPlanSchema));
+      // Al volver de pagar, la API además pregunta a Stripe por el cobro.
+      setPlan(await apiFetch(returned === 'ok' ? '/public/plan?pago=ok' : '/public/plan', patientPlanSchema));
     } catch {
       setMessage(t('loadError'));
     }
-  }, [t]);
+  }, [t, returned]);
 
   useEffect(() => {
     let active = true;

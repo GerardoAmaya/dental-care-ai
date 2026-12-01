@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -85,9 +86,14 @@ export class PlanController {
 
   @Get('public/plan')
   @Public()
-  async patientPlan(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<PatientPlan> {
+  @RateLimit({ limit: 60, windowMs: 60_000, by: 'ip' })
+  async patientPlan(
+    @Req() request: Request,
+    @Query('pago') returned: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<PatientPlan> {
     response.setHeader('Cache-Control', 'no-store');
-    return this.plans.patientPlan(await this.claims(request));
+    return this.plans.patientPlan(await this.claims(request), returned === 'ok');
   }
 
   @Post('public/plan-stages/:id/consent')

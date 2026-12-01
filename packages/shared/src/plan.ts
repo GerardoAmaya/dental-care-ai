@@ -60,7 +60,7 @@ export const createStageSchema = z.object({
 export type CreateStage = z.infer<typeof createStageSchema>;
 
 // Firma en el celular: nombre escrito, trazo en PNG y aceptación explícita.
-export const MAX_SIGNATURE_BYTES = 150_000;
+export const MAX_SIGNATURE_BYTES = 60_000;
 export const signConsentSchema = z.object({
   signerName: z.string().trim().min(2).max(120),
   // data:image/png;base64,...

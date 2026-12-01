@@ -207,6 +207,15 @@ describe('etapas, consentimiento y pago', () => {
         .set('Cookie', patient)
         .send({ signerName: 'Paciente Etapas', signature, accept: true, locale: 'es' });
     await sign(`data:image/png;base64,${Buffer.from('no soy un png').toString('base64')}`).expect(400);
+    // Un PNG diminuto que declara 8000x8000: se rechaza sin decodificarlo
+    // (revisión de seguridad del 30 de noviembre de 2026).
+    const bomb = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(bomb, 0);
+    bomb.writeUInt32BE(13, 8);
+    bomb.write('IHDR', 12, 'latin1');
+    bomb.writeUInt32BE(8000, 16);
+    bomb.writeUInt32BE(8000, 20);
+    await sign(`data:image/png;base64,${bomb.toString('base64')}`).expect(400);
     const plan = patientPlanSchema.parse((await sign(SIGNATURE).expect(200)).body);
     expect(plan.stages[0]!.status).toBe('accepted');
     expect(plan.stages[0]!.consent?.signerName).toBe('Paciente Etapas');
@@ -359,7 +368,8 @@ describe('webhook de Stripe', () => {
     await http()
       .post(`/v1/public/plan-stages/${stageId}/consent`)
       .set('Cookie', patient)
-      .send({ signerName: 'Paciente Etapas', signature: SIGNATURE, accept: true, locale: 'es' })
+      // Un nombre fuera de Latin-1 firma igual (antes rompía el PDF).
+      .send({ signerName: 'Nguyễn Thị Ánh', signature: SIGNATURE, accept: true, locale: 'es' })
       .expect(200);
 
     // Un intento de pago abierto, como lo dejaría Stripe Checkout.

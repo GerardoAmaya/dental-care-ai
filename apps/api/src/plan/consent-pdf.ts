@@ -141,6 +141,35 @@ export function developmentCertificate(): Buffer {
   return devCertificate;
 }
 
+// Helvetica estándar escribe solo WinAnsi (Latin-1 y unos signos más). Un
+// nombre con otro alfabeto hacía fallar la firma (revisión de seguridad del 30
+// de noviembre de 2026): se quitan las tildes que la fuente no tiene y lo que
+// siga sin poderse escribir pasa a "?".
+const WIN_ANSI_EXTRA = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']);
+function winAnsiChar(char: string): boolean {
+  const code = char.codePointAt(0)!;
+  return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || WIN_ANSI_EXTRA.has(char);
+}
+export function toWinAnsi(text: string): string {
+  return [...text.normalize('NFC')]
+    .map((char) => {
+      if (winAnsiChar(char)) return char;
+      const base = char.normalize('NFD').replace(/\p{Mn}/gu, '');
+      return base && [...base].every(winAnsiChar) ? base : '?';
+    })
+    .join('');
+}
+
+// Texto para el diccionario de la firma: ASCII sin paréntesis ni barras, que
+// son delimitadores de cadena en PDF.
+function pdfLiteral(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .replace(/[^\x20-\x7e]|[()\\]/g, '')
+    .trim();
+}
+
 function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   let line = '';
@@ -162,6 +191,13 @@ export async function buildSignedConsent(
   certificate: { p12: Buffer; password: string },
 ): Promise<{ pdf: Buffer; sha256: string }> {
   const t = TEXT[input.locale];
+  input = {
+    ...input,
+    clinicName: toWinAnsi(input.clinicName),
+    patientName: toWinAnsi(input.patientName),
+    stageName: toWinAnsi(input.stageName),
+    signerName: toWinAnsi(input.signerName),
+  };
   const doc = await PDFDocument.create();
   doc.setTitle(`${t.title}: ${input.stageName}`);
   doc.setCreator('Dental Care AI');
@@ -247,8 +283,8 @@ export async function buildSignedConsent(
   const unsigned = plainAddPlaceholder({
     pdfBuffer: saved,
     reason: t.title,
-    contactInfo: input.clinicName,
-    name: input.clinicName,
+    contactInfo: pdfLiteral(input.clinicName),
+    name: pdfLiteral(input.clinicName),
     location: 'El Salvador',
     signingTime: input.signedAt,
     signatureLength: 8192,

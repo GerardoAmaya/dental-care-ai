@@ -73,6 +73,22 @@ de tiempo constante; normalización de rutas en el proxy (sin SSRF ni
 redirecciones abiertas); sin source maps, `.env` ni `.git` expuestos; el CI
 solo imprime nombres de archivo y usa credenciales desechables.
 
+## Revisión del 30 de noviembre de 2026 (fases 3 a 5)
+
+Revisión independiente del código del dictado, las etapas con firma y pago, y
+el panel. Sin hallazgos críticos; autorización, RLS, CSRF y el webhook se
+encontraron sólidos. Lo encontrado y cómo quedó:
+
+| Severidad | Hallazgo                                                                                                        | Corrección y prueba                                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Alta      | Un PNG de 8 KB que declara 8000×8000 píxeles usaba 600 MB al armar el PDF de la firma (denegación de servicio)  | Se leen las dimensiones de la cabecera antes de decodificar (máximo 2400×1200). plan e2e y consent-pdf.spec: la bomba da 400       |
+| Media     | Si cerrar el intento de pago anterior en Stripe fallaba, igual se marcaba vencido: dos páginas de pago abiertas | Antes de cerrarlo se consulta a Stripe: si ya se pagó se aplica; si no se confirma el cierre, 409                                  |
+| Baja      | La vista del plan del paciente consultaba Stripe en cada carga, sin límite                                      | Solo al volver de pagar (`?pago=ok`) y con límite de 60 por minuto por IP                                                          |
+| Baja      | Una sola cuenta podía agotar la cuota diaria de IA de la clínica; la voz a texto no tenía cuota                 | Cuota diaria por persona (100) además de la de clínica (300), cobrada después de validar al paciente; la misma para Speech-to-Text |
+| Baja      | Un nombre fuera de Latin-1 hacía fallar la firma y dejaba un fragmento del nombre en el log                     | El texto del PDF se lleva a WinAnsi (sin tildes que la fuente no tiene, "?" para lo demás). plan e2e: firma "Nguyễn Thị Ánh"       |
+| Baja      | El tope de la firma (150 kB) no cabía en el cuerpo JSON (100 kB)                                                | Tope de 60 kB; el navegador exporta a menor resolución si se pasa                                                                  |
+| Baja      | El parser de audio leía hasta 1 MB en cualquier ruta, antes de autenticar                                       | Solo en `/v1/dictation/transcribe`                                                                                                 |
+
 ## Pendientes conocidos
 
 - **Límite de peticiones por instancia.** Vive en memoria: con N instancias de

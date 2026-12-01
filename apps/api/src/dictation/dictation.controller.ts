@@ -71,7 +71,11 @@ export class DictationController {
   // texto vuelve a la web para que el doctor lo lea y lo corrija.
   @Post('dictation/transcribe')
   @RateLimit({ limit: 20, windowMs: 60_000, by: 'ip' })
-  async transcribe(@Req() request: Request, @Query('locale') rawLocale: string): Promise<Transcript> {
+  async transcribe(
+    @Session() session: SessionContext,
+    @Req() request: Request,
+    @Query('locale') rawLocale: string,
+  ): Promise<Transcript> {
     const type = (request.headers['content-type'] ?? '').split(';')[0]!.trim().toLowerCase();
     const encoding = AUDIO_TYPES[type];
     const audio = request.body as unknown;
@@ -81,6 +85,9 @@ export class DictationController {
     if (audio.length > MAX_AUDIO_BYTES)
       throw new HttpException({ code: 'payload_too_large' }, HttpStatus.PAYLOAD_TOO_LARGE);
     const locale = localeSchema.catch('es').parse(rawLocale);
+    if (!this.speech.enabled) throw new HttpException({ code: 'service_unavailable' }, HttpStatus.SERVICE_UNAVAILABLE);
+    // Speech-to-Text también cuesta: misma cuota por persona y por clínica.
+    this.dictation.spend(session, 'speech');
     return { transcript: await this.speech.transcribe(audio, encoding, locale) };
   }
 

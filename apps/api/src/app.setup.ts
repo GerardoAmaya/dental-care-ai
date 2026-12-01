@@ -34,7 +34,9 @@ export function configureApp(app: INestApplication, config: Pick<AppConfig, 'web
   // parser JSON, que deja pasar lo que ya se leyó.
   express.use('/v1/webhooks/stripe', raw({ type: 'application/json', limit: '256kb' }));
   express.useBodyParser('json', { limit: JSON_BODY_LIMIT });
-  express.useBodyParser('raw', { type: Object.keys(AUDIO_TYPES), limit: MAX_AUDIO_BYTES });
+  // El audio se lee solo en la ruta que lo transcribe: en cualquier otra, un
+  // Content-Type de audio no hace que la API guarde 1 MB antes de autenticar.
+  express.use('/v1/dictation/transcribe', raw({ type: Object.keys(AUDIO_TYPES), limit: MAX_AUDIO_BYTES }));
   app.use(helmet(HELMET_OPTIONS));
   // Solo la web puede llamar a la API desde el navegador. credentials: true
   // porque el refresh token viaja en cookie HttpOnly (ADR 0005).

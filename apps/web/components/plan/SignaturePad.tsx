@@ -1,5 +1,6 @@
 'use client';
 
+import { MAX_SIGNATURE_BYTES } from '@dental/shared';
 import { Button } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type PointerEvent } from 'react';
@@ -8,6 +9,23 @@ import styles from './plan.module.css';
 export interface SignaturePadHandle {
   // PNG del trazo, o null si no hay nada dibujado.
   toPng(): string | null;
+}
+
+// Bytes aproximados de un data URL en base64.
+const bytesOf = (dataUrl: string) => Math.floor(((dataUrl.length - dataUrl.indexOf(',') - 1) * 3) / 4);
+
+// PNG del trazo dentro del tope que acepta la API: si un trazo muy cargado se
+// pasa, se exporta a la mitad de resolución.
+function exportPng(canvas: HTMLCanvasElement): string {
+  let png = canvas.toDataURL('image/png');
+  for (let scale = 0.5; bytesOf(png) > MAX_SIGNATURE_BYTES && scale >= 0.125; scale /= 2) {
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(canvas.width * scale));
+    small.height = Math.max(1, Math.round(canvas.height * scale));
+    small.getContext('2d')!.drawImage(canvas, 0, 0, small.width, small.height);
+    png = small.toDataURL('image/png');
+  }
+  return png;
 }
 
 function ink(): string {
@@ -58,7 +76,7 @@ export const SignaturePad = forwardRef<
   }, []);
 
   useImperativeHandle(ref, () => ({
-    toPng: () => (signed && canvasRef.current ? canvasRef.current.toDataURL('image/png') : null),
+    toPng: () => (signed && canvasRef.current ? exportPng(canvasRef.current) : null),
   }));
 
   function mark(value: boolean) {

@@ -37,7 +37,8 @@ export interface PaymentProvider {
   readonly name: 'stripe' | 'fake';
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   // Cierra un intento abierto para que no quede una segunda forma de pagar.
-  expire(ref: string): Promise<void>;
+  // true solo si el proveedor confirma que ya no se puede pagar.
+  expire(ref: string): Promise<boolean>;
   // Estado del intento consultado al proveedor: respaldo del webhook cuando el
   // paciente vuelve de pagar (el webhook puede tardar o, en local, no llegar).
   status(ref: string): Promise<ProviderStatus>;
@@ -94,11 +95,17 @@ export class StripeProvider implements PaymentProvider {
     return { ref: session.id, url: session.url, paid: false };
   }
 
-  async expire(ref: string): Promise<void> {
+  async expire(ref: string): Promise<boolean> {
     try {
       await this.stripe.checkout.sessions.expire(ref);
+      return true;
     } catch {
-      // Ya vencido o ya pagado: no hay nada que cerrar.
+      // Si falló, solo vale como cerrado si Stripe dice que ya venció.
+      try {
+        return (await this.status(ref)).kind === 'expired';
+      } catch {
+        return false;
+      }
     }
   }
 
@@ -138,7 +145,9 @@ export class FakeProvider implements PaymentProvider {
     return { ref: `fake_${input.paymentId}`, url: null, paid: true };
   }
 
-  async expire(): Promise<void> {}
+  async expire(): Promise<boolean> {
+    return true;
+  }
 
   async status(): Promise<ProviderStatus> {
     return { kind: 'open' };

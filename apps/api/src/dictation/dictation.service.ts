@@ -28,8 +28,12 @@ import { SpeechService } from './speech.service.js';
 // Tope de llamadas al modelo (OWASP API4 y costo): por persona en una ventana
 // corta y por clínica al día. En memoria, por instancia, como el resto de los
 // límites (SECURITY.md).
+// La cuota diaria por persona es menor que la de la clínica: una sola cuenta no
+// agota la de todos (revisión de seguridad del 30 de noviembre de 2026).
+const DAY_MS = 24 * 60 * 60_000;
 const PER_USER = { limit: 30, windowMs: 10 * 60_000 };
-const PER_CLINIC = { limit: 300, windowMs: 24 * 60 * 60_000 };
+const PER_USER_DAY = { limit: 100, windowMs: DAY_MS };
+const PER_CLINIC = { limit: 300, windowMs: DAY_MS };
 
 class Budget {
   private readonly hits = new Map<string, { count: number; resetAt: number }>();
@@ -75,8 +79,10 @@ export class DictationService {
     transcript: string,
     signal: AbortSignal,
   ): Promise<AsyncGenerator<DictationEvent>> {
-    const model = this.requireModel(session);
+    const model = this.requireModel();
     const chart = await this.charts.chart(session, patientId);
+    // La cuota se cobra después de validar al paciente: un id ajeno no la gasta.
+    this.spend(session, 'ai');
     await this.audit(session, 'dictation.interpret', patientId);
     const current = chart.findings;
 
@@ -119,10 +125,11 @@ export class DictationService {
     locale: Locale,
     signal: AbortSignal,
   ): Promise<AsyncGenerator<NoteEvent>> {
-    const model = this.requireModel(session);
+    const model = this.requireModel();
     const chart = await this.charts.chart(session, patientId);
     const visit = chart.visits.find((candidate) => candidate.id === visitId);
     if (!visit) throw new NotFoundException();
+    this.spend(session, 'ai');
     await this.audit(session, 'note.draft', patientId);
     // Al modelo va solo el odontograma: sin nombre, documento ni fecha de
     // nacimiento del paciente.
@@ -216,14 +223,22 @@ export class DictationService {
     });
   }
 
-  private requireModel(session: SessionContext): LanguageModel {
+  private requireModel(): LanguageModel {
     if (!this.model) throw new HttpException({ code: 'service_unavailable' }, HttpStatus.SERVICE_UNAVAILABLE);
-    const scale = this.config.rateLimitScale;
-    const allowed =
-      this.budget.take(`user:${session.userId}`, { ...PER_USER, limit: PER_USER.limit * scale }) &&
-      this.budget.take(`clinic:${session.clinicId}`, { ...PER_CLINIC, limit: PER_CLINIC.limit * scale });
-    if (!allowed) throw new HttpException({ code: 'rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
     return this.model;
+  }
+
+  // Cuota de llamadas pagadas (modelo o voz a texto): por persona en una
+  // ventana corta, por persona al día y por clínica al día.
+  spend(session: SessionContext, kind: 'ai' | 'speech'): void {
+    const scale = this.config.rateLimitScale;
+    const take = (key: string, rule: { limit: number; windowMs: number }) =>
+      this.budget.take(`${kind}:${key}`, { ...rule, limit: rule.limit * scale });
+    const allowed =
+      take(`user:${session.userId}`, PER_USER) &&
+      take(`user-day:${session.userId}`, PER_USER_DAY) &&
+      take(`clinic:${session.clinicId}`, PER_CLINIC);
+    if (!allowed) throw new HttpException({ code: 'rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
   }
 
   private audit(session: SessionContext, action: string, patientId: string): Promise<unknown> {

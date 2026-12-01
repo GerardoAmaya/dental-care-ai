@@ -9,6 +9,20 @@ updates:
     groups:
       dependencias:
         patterns: ['*']
+        # Las versiones mayores no entran en el grupo semanal: cambian APIs y
+        # se suben a mano, cada una con su cambio y sus pruebas.
+        update-types: ['minor', 'patch']
+    ignore:
+      # @types/node sigue al Node de producción (22); TypeScript 7 todavía no
+      # tiene la API que usan el CLI de Nest y typescript-eslint.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 3
   - package-ecosystem: github-actions
     directory: /
