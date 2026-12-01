@@ -2,7 +2,7 @@
 
 import { applyTheme, buttonClass, Icon, readTheme, type Theme } from '@dental/ui';
 import { useTranslations } from 'next-intl';
-import { useSyncExternalStore, type MouseEvent } from 'react';
+import { useSyncExternalStore } from 'react';
 
 // El tema vive en el atributo data-theme de <html> (lo fija el script de
 // <head> antes de pintar). Se observa ese atributo en vez de copiarlo a un
@@ -13,29 +13,18 @@ function subscribe(onChange: () => void): () => void {
   return () => observer.disconnect();
 }
 
-// El nuevo tema crece en círculo desde el botón (View Transitions API). Sin
-// soporte o con movimiento reducido, el cambio es inmediato.
-function switchTheme(next: Theme, event: MouseEvent<HTMLButtonElement>): void {
+// El nuevo tema entra con un fundido suave de toda la página (View
+// Transitions API; la duración está en base.css). Sin soporte o con
+// movimiento reducido, el cambio es inmediato.
+function switchTheme(next: Theme): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition || reduced) {
     applyTheme(next);
     return;
   }
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const root = document.documentElement;
   root.dataset.themeSwitch = 'true';
   const transition = document.startViewTransition(() => applyTheme(next));
-  transition.ready
-    .then(() =>
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
-      ),
-    )
-    .catch(() => undefined);
   transition.finished.finally(() => delete root.dataset.themeSwitch);
 }
 
@@ -50,7 +39,7 @@ export function ThemeToggle() {
     <button
       type="button"
       className={buttonClass({ variant: 'secondary', size: 'icon' })}
-      onClick={(event) => switchTheme(next, event)}
+      onClick={() => switchTheme(next)}
       aria-label={label}
       title={label}
       disabled={theme === null}

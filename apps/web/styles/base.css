@@ -60,12 +60,12 @@ h3 {
   }
 }
 
-/* Cambio de tema: el círculo lo anima ThemeToggle; aquí se apaga el fundido
-   por defecto solo durante ese cambio. */
+/* Cambio de tema: un fundido suave de toda la página, más largo que el de
+   navegación, para que el cambio de luz no se sienta como un golpe. */
 html[data-theme-switch]::view-transition-old(root),
 html[data-theme-switch]::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: var(--duration-theme);
+  animation-timing-function: var(--ease-standard);
 }
 
 /* Navegación entre pantallas: fundido corto del resto de la página. */

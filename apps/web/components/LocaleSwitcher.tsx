@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 
-// Botón con ícono, igual al del tema: el globo y el código del idioma al que
-// lleva. El nombre accesible es ese idioma en su propia lengua.
+// Botón de ícono, igual al del tema: el ícono de traducir lleva al otro
+// idioma. El nombre accesible es ese idioma en su propia lengua.
 function Switch({ href, onClick }: { href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useTranslations('Header');
   const locale = useLocale();
@@ -16,15 +16,14 @@ function Switch({ href, onClick }: { href: string; onClick?: (event: MouseEvent<
     <Link
       href={href}
       locale={other}
-      className={buttonClass({ variant: 'secondary' })}
+      className={buttonClass({ variant: 'secondary', size: 'icon' })}
       hrefLang={other}
       lang={other}
       aria-label={label}
       title={label}
       onClick={onClick}
     >
-      <Icon name="globe" />
-      <span aria-hidden="true">{other.toUpperCase()}</span>
+      <Icon name="translate" />
     </Link>
   );
 }
