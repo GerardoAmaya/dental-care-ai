@@ -1,0 +1,105 @@
+/* Gráficas del panel: el contenedor fija el alto; Recharts llena el ancho. */
+.figure {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.trend {
+  height: 18rem;
+  min-width: 0;
+}
+
+/* Texto de los ejes con la letra de la interfaz. */
+.trend :global(.recharts-cartesian-axis-tick-value) {
+  font-family: var(--font-body);
+}
+
+.trend :global(.recharts-surface) {
+  overflow: visible;
+}
+
+.tooltip {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 10rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  box-shadow: var(--shadow-stage);
+  font-size: var(--text-sm);
+}
+
+.tooltipLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+
+.tooltipRow strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+}
+
+.spark {
+  height: 2.75rem;
+  margin-inline: calc(-1 * var(--space-1));
+}
+
+.gauge {
+  position: relative;
+  flex: none;
+  width: 8.5rem;
+  height: 8.5rem;
+}
+
+.gaugeValue {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-film);
+}
+
+.table summary {
+  width: fit-content;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.table table {
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  text-align: left;
+  font-weight: var(--weight-regular);
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+}

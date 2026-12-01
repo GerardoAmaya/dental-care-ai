@@ -1,4 +1,4 @@
-# 0019. Radix sin estilos para controles complejos, con los tokens encima
+# 0019. Radix sin estilos para controles complejos y Recharts para gráficas, con los tokens encima
 
 - Estado: aceptada
 - Fecha: 2026-11-30
@@ -40,3 +40,14 @@ ambos temas), con su tabla para lectores de pantalla.
 - Si algún día hacen falta gráficas con varias series, ejes de tiempo o zoom,
   se evalúa una librería de gráficas con su propio ADR (y la paleta categórica
   se valida con un script antes de usarla).
+
+## Revisión (2026-11-30): Recharts para las gráficas
+
+Motivo nuevo: las barras hechas con HTML y CSS se veían planas y el dueño las
+rechazó al verlas ("charts buenísimos, no esos planos"). Se adopta Recharts
+3.10.1 (fijada; la más nueva tenía días de publicada), la misma base de las
+gráficas de shadcn, sin traer Tailwind: área con degradado y curva suave,
+tooltip con guía, sparklines en los indicadores y un medidor radial de
+aceptación. Los colores se pasan como `var(--color-...)`, así los tokens y el
+tema oscuro siguen mandando. Pesa más que lo propio, pero solo se descarga en
+el panel. La tabla con los mismos datos se mantiene para lectores de pantalla.

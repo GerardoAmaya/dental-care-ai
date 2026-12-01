@@ -383,7 +383,7 @@ test('el panel muestra a quién recordar y la línea de tiempo compara consultas
   await page.getByRole('radio', { name: /Consultas/ }).click();
   await expect(page.getByRole('figure', { name: 'Consultas' })).toBeVisible();
   await page.getByRole('radio', { name: '12 meses' }).click();
-  await expect(page.getByRole('figure', { name: 'Consultas' }).getByRole('listitem')).toHaveCount(12);
+  await expect(page.getByRole('figure', { name: 'Consultas' }).locator('tbody tr')).toHaveCount(12);
 
   // José lleva 35 días sin venir con plan pendiente; el recordatorio no lleva
   // datos clínicos.

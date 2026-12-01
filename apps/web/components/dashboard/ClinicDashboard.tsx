@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
-import { MonthlyChart } from './MonthlyChart';
+import { AcceptanceGauge, Sparkline, TrendChart } from './Charts';
 import { OpenPlansTable } from './OpenPlansTable';
 import styles from './dashboard.module.css';
 
@@ -106,6 +106,7 @@ export function ClinicDashboard() {
             <span className={styles.kpiLabel}>{t(`metrics.${which}`)}</span>
             <span className={styles.kpiValue}>{show(which, current[which])}</span>
             <Delta current={current[which]} previous={previous[which]} against={monthName(previous.month)} />
+            <Sparkline values={data.months.slice(-6).map((month) => month[which])} />
           </ToggleGroup.Item>
         ))}
       </ToggleGroup.Root>
@@ -130,11 +131,11 @@ export function ClinicDashboard() {
               ))}
             </ToggleGroup.Root>
           </div>
-          <MonthlyChart
+          <TrendChart
             title={t(`metrics.${metric}`)}
-            months={shown.map((month) => month.month)}
-            values={shown.map((month) => month[metric])}
+            points={shown.map((month) => ({ month: month.month, value: month[metric] }))}
             formatValue={(value) => show(metric, value)}
+            formatAxis={(value) => (isMoney(metric) ? money(Math.round(value / 100) * 100) : format.number(value))}
           />
         </section>
 
@@ -146,20 +147,12 @@ export function ClinicDashboard() {
             {percent === null ? (
               <p className={styles.filmMuted}>{t('acceptanceEmpty')}</p>
             ) : (
-              <>
-                <p className={styles.filmFigure}>{format.number(acceptance.rate!, { style: 'percent' })}</p>
-                <div
-                  className={styles.bar}
-                  role="img"
-                  aria-label={t('acceptanceBar', { percent })}
-                  style={{ ['--share' as string]: `${percent}%` }}
-                >
-                  <span />
-                </div>
+              <div className={styles.gaugeRow}>
+                <AcceptanceGauge rate={acceptance.rate!} label={t('acceptanceBar', { percent })} />
                 <p className={styles.filmMuted}>
                   {t('acceptanceDetail', { accepted: acceptance.accepted, proposed: acceptance.proposed })}
                 </p>
-              </>
+              </div>
             )}
           </section>
           <section aria-labelledby="money-title" className={styles.filmBlock}>
