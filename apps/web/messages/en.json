@@ -13,8 +13,10 @@
     "themeToDark": "Switch to dark theme",
     "themeToLight": "Switch to light theme",
     "language": "Language",
-    "switchTo": "Español",
-    "switchToShort": "ES"
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    }
   },
   "Home": {
     "title": "The visit ends in a plan the patient understands, signs and pays.",
@@ -224,7 +226,8 @@
     "historyDictation": "(from dictation)",
     "toothHistory": "Tooth history",
     "radiographApplied": "{count, plural, one {Added # finding from the radiograph.} other {Added # findings from the radiograph.}}",
-    "historyRadiograph": "(from radiograph)"
+    "historyRadiograph": "(from radiograph)",
+    "historyMore": "{count, plural, one {# earlier change is} other {# earlier changes are}} in the timeline."
   },
   "Prices": {
     "title": "Prices",

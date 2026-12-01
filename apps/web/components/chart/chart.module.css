@@ -282,12 +282,6 @@
   .layout {
     grid-template-columns: minmax(0, 1fr) 20rem;
   }
-
-  /* La columna lateral acompaña al editor mientras se baja por la ficha. */
-  .side {
-    position: sticky;
-    top: var(--space-6);
-  }
 }
 
 /* Entre bloques de la columna lateral, una línea fina en vez de cajas. */

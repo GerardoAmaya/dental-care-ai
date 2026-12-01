@@ -13,8 +13,10 @@
     "themeToDark": "Cambiar a tema oscuro",
     "themeToLight": "Cambiar a tema claro",
     "language": "Idioma",
-    "switchTo": "English",
-    "switchToShort": "EN"
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    }
   },
   "Home": {
     "title": "La consulta termina en un plan que el paciente entiende, firma y paga.",
@@ -224,7 +226,8 @@
     "historyDictation": "(por dictado)",
     "toothHistory": "Historial de la pieza",
     "radiographApplied": "{count, plural, one {Se agregó # hallazgo de la radiografía.} other {Se agregaron # hallazgos de la radiografía.}}",
-    "historyRadiograph": "(por radiografía)"
+    "historyRadiograph": "(por radiografía)",
+    "historyMore": "{count, plural, one {# cambio anterior está} other {# cambios anteriores están}} en la línea de tiempo."
   },
   "Prices": {
     "title": "Precios",

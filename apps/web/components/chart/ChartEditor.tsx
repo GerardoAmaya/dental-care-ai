@@ -78,6 +78,10 @@ type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; chart: Ch
 // letras del plan, deshacer como evento inverso y presupuesto en vivo. Los
 // cambios se muestran al instante y se guardan en lotes idempotentes; si
 // guardar falla, se revierten y se avisa.
+// Cambios recientes en la columna lateral; la historia completa está en la
+// línea de tiempo, debajo del editor.
+const HISTORY_SHOWN = 5;
+
 export function ChartEditor({ patientId, patientName }: { patientId: string; patientName: string }) {
   const t = useTranslations('Chart');
   const o = useTranslations('Odontogram');
@@ -535,7 +539,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
             <p className={styles.muted}>{t('historyEmpty')}</p>
           ) : (
             <ol className={styles.history}>
-              {load.chart.events.slice(0, 12).map((event) => {
+              {load.chart.events.slice(0, HISTORY_SHOWN).map((event) => {
                 const key = event.op.op === 'record' ? keyOf(event.op.finding) : event.op.key;
                 const values = { who: event.authorName, what: o(`conditions.${key.condition}`), where: where(key) };
                 return (
@@ -553,6 +557,9 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
               })}
             </ol>
           )}
+          {load.chart.events.length > HISTORY_SHOWN ? (
+            <p className={styles.muted}>{t('historyMore', { count: load.chart.events.length - HISTORY_SHOWN })}</p>
+          ) : null}
         </section>
       </aside>
     </div>
