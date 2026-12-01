@@ -244,6 +244,7 @@ export function Mouth3D({
   label,
   focusTooth = null,
   sway = false,
+  limited = false,
 }: {
   findings: readonly Finding[];
   view: MouthView;
@@ -252,6 +253,9 @@ export function Mouth3D({
   // Vaivén lento (portada). Mientras se mueve dibuja cada cuadro; quieto, solo
   // al cambiar algo. Quien lo usa lo apaga con movimiento reducido.
   sway?: boolean;
+  // Giro acotado (portada): se puede mover un poco, pero la boca siempre queda
+  // de frente y no se puede poner de lado.
+  limited?: boolean;
 }) {
   const palette = useThemePalette();
   const placements = useMemo(() => placeTeeth(), []);
@@ -293,7 +297,11 @@ export function Mouth3D({
         minDistance={55}
         maxDistance={220}
         target={[0, 0, -8]}
-        maxPolarAngle={Math.PI * 0.8}
+        maxPolarAngle={limited ? Math.PI * 0.56 : Math.PI * 0.8}
+        minPolarAngle={limited ? Math.PI * 0.38 : 0}
+        minAzimuthAngle={limited ? -0.5 : -Infinity}
+        maxAzimuthAngle={limited ? 0.5 : Infinity}
+        enableZoom={!limited}
       />
     </Canvas>
   );

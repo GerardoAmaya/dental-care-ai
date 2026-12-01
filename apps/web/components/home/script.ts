@@ -33,3 +33,18 @@ export const SCRIPT: readonly ScriptStep[] = [
     plan: { treatment: 'implant', priceUsd: 950 },
   },
 ];
+
+// Segundo acto: la caries que la IA encuentra en la radiografía de la portada
+// (public/landing/panoramic.webp, hecha con apps/api/scripts/landing-panoramic.ts)
+// y el recuadro de la 26 en esa imagen, en fracciones de su ancho y alto.
+export const RADIOGRAPH = {
+  finding: {
+    scope: 'surface',
+    tooth: 26,
+    surface: 'distal',
+    condition: 'caries',
+    status: 'diagnosis',
+  } satisfies Finding,
+  plan: { treatment: 'resin' as Treatment, priceUsd: 45 },
+  box: { left: 0.7175, top: 0.3132, width: 0.0675, height: 0.1659 },
+} as const;

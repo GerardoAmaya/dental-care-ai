@@ -20,17 +20,17 @@
   },
   "Home": {
     "title": "La consulta termina en un plan que el paciente entiende, firma y paga.",
-    "lead": "La dentista dicta lo que ve y la boca se marca sola, en 3D. El paciente recibe su plan en el celular: cada tratamiento explicado, su precio, la firma y el pago.",
+    "lead": "Dictas lo que ves y la IA lo marca en la boca en 3D; también lee la radiografía y te sugiere lo que encuentra. Tú confirmas cada hallazgo. El paciente recibe su plan en el celular: cada tratamiento explicado, su precio, la firma y el pago.",
     "ctaDemo": "Probar la demo",
     "ctaSignIn": "Entrar con tu cuenta",
     "demoNote": "Entras a una clínica ficticia, con datos inventados.",
     "stage": {
-      "dictating": "Dictado en vivo",
+      "dictating": "La IA escucha el dictado",
       "total": "Presupuesto",
       "caption": "Consulta de ejemplo con datos inventados.",
       "replay": "Ver de nuevo",
       "mouthFilling": "Boca en 3D mientras la dentista dicta los hallazgos.",
-      "mouthDone": "Boca en 3D con caries en 16 oclusal y 24 mesial, resina existente en 21, endodoncia y corona en 36, y un implante planeado en 46, que falta.",
+      "mouthDone": "Boca en 3D con caries en 16 oclusal, 24 mesial y 26 distal, resina existente en 21, endodoncia y corona en 36, y un implante planeado en 46, que falta.",
       "say": {
         "0": "Caries oclusal en la 16.",
         "1": "Caries mesial en la 24.",
@@ -39,7 +39,12 @@
         "4": "…y una corona.",
         "5": "Falta la 46.",
         "6": "Se planifica un implante en la 46."
-      }
+      },
+      "reading": "La IA lee la radiografía",
+      "scanning": "Buscando lo que no se dictó…",
+      "suggests": "Sugiere caries en la 26, distal. Falta que la dentista la confirme.",
+      "confirmed": "Caries en la 26, distal: sugerida por la IA y confirmada por la dentista.",
+      "radiographAlt": "Radiografía panorámica sintética de la consulta de ejemplo"
     },
     "stepsTitle": "Una consulta, de la silla al pago",
     "stepsLead": "Cuatro pasos, con lo que se midió en cada uno. La IA propone y la dentista confirma: nada entra al expediente sin ella.",

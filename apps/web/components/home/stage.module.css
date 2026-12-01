@@ -148,8 +148,80 @@
   white-space: nowrap;
 }
 
+/* Segundo acto: la radiografía dentro de la hoja, con el barrido de la IA y
+   el recuadro donde encontró algo. */
+.film {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-film);
+  animation: film-in var(--duration-slow) var(--ease-out) both;
+}
+
+.filmImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Línea de lectura: cruza la placa de izquierda a derecha, solo transform. */
+.sweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-film-accent) 35%, transparent) 70%,
+    var(--color-film-accent)
+  );
+  animation: sweep 2.4s var(--ease-standard) both;
+}
+
+.hit {
+  position: absolute;
+  border: 2px solid var(--color-film-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-film-accent) 30%, transparent);
+  animation: hit-in var(--duration-slow) var(--ease-out) both;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(560%);
+  }
+}
+
+@keyframes hit-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes film-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .caret {
+  .caret,
+  .film,
+  .sweep,
+  .hit {
     animation: none;
   }
 }

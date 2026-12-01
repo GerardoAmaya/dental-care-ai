@@ -93,20 +93,27 @@ test('un expediente que no existe dice por qué', async ({ page }) => {
 test('la portada arma la consulta de ejemplo hasta el total', async ({ page }) => {
   await page.goto('/es');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('La consulta termina en un plan');
+  // Primero el dictado ($1,540); después la IA lee la radiografía y la caries
+  // confirmada suma una resina ($1,585).
   await expect(page.getByText('$1,540')).toBeVisible({ timeout: 15_000 });
+  await expect(
+    page.getByRole('img', { name: 'Radiografía panorámica sintética de la consulta de ejemplo' }),
+  ).toBeVisible();
+  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'confirmada por la dentista' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ver de nuevo' })).toBeVisible();
 });
 
 test('con movimiento reducido la consulta aparece completa de inmediato', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es');
-  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 1_500 });
+  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 1_500 });
 });
 
 test('repetir la consulta con el teclado no pierde el foco', async ({ page }) => {
   await page.goto('/es');
   const replay = page.getByRole('button', { name: 'Ver de nuevo' });
-  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 30_000 });
   await replay.focus();
   await page.keyboard.press('Enter');
   await expect(replay).toBeFocused();

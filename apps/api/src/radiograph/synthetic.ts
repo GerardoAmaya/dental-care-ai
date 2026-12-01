@@ -202,6 +202,21 @@ function toothSvg(
 
 // Elige al azar entre 1 y `max` caries ocultas en piezas presentes, sin
 // corona ni implante, y en superficies sin otra condición registrada.
+// Recuadro de la corona de una pieza, en fracciones del ancho y alto de la
+// imagen: lo usa la portada para marcar dónde encontró algo la IA.
+export function crownBox(tooth: number): { left: number; top: number; width: number; height: number } {
+  const placed = place().find((p) => p.tooth === tooth);
+  if (!placed) throw new Error(`Pieza fuera del catálogo: ${tooth}`);
+  const height = 120;
+  const top = placed.upper ? placed.bite - height : placed.bite;
+  return {
+    left: (placed.x - 8) / WIDTH,
+    top: (top - 8) / HEIGHT,
+    width: (placed.width + 16) / WIDTH,
+    height: (height + 16) / HEIGHT,
+  };
+}
+
 export function pickHidden(findings: readonly Finding[], random: () => number, max = 3): HiddenCaries[] {
   const blocked = new Set(
     findings
