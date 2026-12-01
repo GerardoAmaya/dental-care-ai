@@ -91,17 +91,17 @@ test('un expediente que no existe dice por qué', async ({ page }) => {
 });
 
 test('la portada arma la consulta de ejemplo hasta el total', async ({ page }) => {
-  // La animación completa dura unos 25 s.
-  test.setTimeout(60_000);
+  // La animación completa dura unos 25 s; en CI, sin GPU, más del doble.
+  test.setTimeout(180_000);
   await page.goto('/es');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Odontología asistida por IA.');
   // Primero el dictado ($1,540); después la IA lee la radiografía y la caries
   // confirmada suma una resina ($1,585).
-  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText('$1,540')).toBeVisible({ timeout: 75_000 });
   await expect(
     page.getByRole('img', { name: 'Radiografía panorámica sintética de la consulta de ejemplo' }),
   ).toBeVisible();
-  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 75_000 });
   await expect(page.getByRole('status').filter({ hasText: 'confirmada por la dentista' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ver de nuevo' })).toBeVisible();
 });
