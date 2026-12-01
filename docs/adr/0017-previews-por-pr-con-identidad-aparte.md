@@ -43,3 +43,5 @@ la rama.
   ser la rama por defecto.
 - Costo: Cloud Run escala a cero y las ramas de Neon entran en el nivel
   gratuito (hasta 10 ramas); un preview abandonado se borra al cerrar el PR.
+
+<!-- Prueba del preview por PR (ADR 0017). -->
