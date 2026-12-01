@@ -1,41 +1,31 @@
 'use client';
 
+import { buttonClass, Icon } from '@dental/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import styles from './site.module.css';
 
-const LOCALES = ['es', 'en'] as const;
-
-// Control segmentado ES | EN: el idioma actual marcado y el otro como link a la
-// misma página. El nombre accesible del link es el idioma en su propia lengua.
+// Botón con ícono, igual al del tema: el globo y el código del idioma al que
+// lleva. El nombre accesible es ese idioma en su propia lengua.
 function Switch({ href, onClick }: { href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const t = useTranslations('Header');
   const locale = useLocale();
+  const other = locale === 'es' ? 'en' : 'es';
+  const label = t(`languages.${other}`);
   return (
-    <nav className={styles.locales} aria-label={t('language')}>
-      {LOCALES.map((code) =>
-        code === locale ? (
-          <span key={code} className={styles.locale} aria-current="true" lang={code}>
-            <span aria-hidden="true">{code.toUpperCase()}</span>
-            <span className={styles.srOnly}>{t(`languages.${code}`)}</span>
-          </span>
-        ) : (
-          <Link
-            key={code}
-            href={href}
-            locale={code}
-            className={styles.locale}
-            hrefLang={code}
-            lang={code}
-            aria-label={t(`languages.${code}`)}
-            onClick={onClick}
-          >
-            {code.toUpperCase()}
-          </Link>
-        ),
-      )}
-    </nav>
+    <Link
+      href={href}
+      locale={other}
+      className={buttonClass({ variant: 'secondary' })}
+      hrefLang={other}
+      lang={other}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon name="globe" />
+      <span aria-hidden="true">{other.toUpperCase()}</span>
+    </Link>
   );
 }
 

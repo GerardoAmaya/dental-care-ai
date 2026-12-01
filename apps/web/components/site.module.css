@@ -27,48 +27,6 @@
   white-space: nowrap;
 }
 
-/* Idioma: dos segmentos en una píldora; el actual, relleno. */
-.locales {
-  display: inline-flex;
-  padding: 0.1875rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-background);
-}
-
-.locale {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.5rem;
-  min-height: calc(var(--touch-target) - 0.375rem - 2px);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-a.locale:hover {
-  color: var(--color-text);
-}
-
-.locale[aria-current='true'] {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .brandMark {
   color: var(--color-brand);
 }
