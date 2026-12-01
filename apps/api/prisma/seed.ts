@@ -466,68 +466,73 @@ export async function runSeed(ownerUrl: string, userPassword: string): Promise<v
     const demoHash = await hash(randomBytes(32).toString('base64url'));
 
     for (const clinic of SEED_CLINICS) {
-      await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.clinic_id', ${clinic.id}, true)`;
-        await tx.clinic.create({ data: { id: clinic.id, name: clinic.name, slug: clinic.slug } });
-        for (const user of clinic.users) {
-          await tx.user.create({
-            data: {
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.clinic_id', ${clinic.id}, true)`;
+          await tx.clinic.create({ data: { id: clinic.id, name: clinic.name, slug: clinic.slug } });
+          for (const user of clinic.users) {
+            await tx.user.create({
+              data: {
+                clinicId: clinic.id,
+                email: user.email,
+                name: user.name,
+                role: user.role,
+                passwordHash: user.demo ? demoHash : passwordHash,
+              },
+            });
+          }
+          await tx.patient.createMany({
+            data: clinic.patients.map(([fullName, birthDate]) => ({
               clinicId: clinic.id,
-              email: user.email,
-              name: user.name,
-              role: user.role,
-              passwordHash: user.demo ? demoHash : passwordHash,
-            },
-          });
-        }
-        await tx.patient.createMany({
-          data: clinic.patients.map(([fullName, birthDate]) => ({
-            clinicId: clinic.id,
-            fullName,
-            birthDate: new Date(`${birthDate}T00:00:00Z`),
-          })),
-        });
-        await tx.price.createMany({
-          data: Object.entries(clinic.prices).map(([treatment, priceCents]) => ({
-            clinicId: clinic.id,
-            treatment,
-            priceCents,
-          })),
-        });
-        if (clinic.visit) {
-          const patient = await tx.patient.findFirstOrThrow({
-            where: { clinicId: clinic.id, fullName: clinic.visit.patient },
-          });
-          const dentist = await tx.user.findUniqueOrThrow({ where: { email: clinic.visit.dentist } });
-          const visit = await tx.visit.create({
-            data: {
-              clinicId: clinic.id,
-              patientId: patient.id,
-              dentistId: dentist.id,
-              visitedOn: new Date(`${civilDate()}T00:00:00Z`),
-            },
-          });
-          // Los hallazgos entran como eventos; el trigger arma la proyección.
-          const batchId = randomUUID();
-          await tx.findingEvent.createMany({
-            data: clinic.visit.findings.map((finding, seq) => ({
-              clinicId: clinic.id,
-              patientId: patient.id,
-              visitId: visit.id,
-              authorId: dentist.id,
-              batchId,
-              seq,
-              op: 'record' as const,
-              tooth: finding.tooth,
-              surface: finding.surface ?? '',
-              condition: finding.condition,
-              status: finding.status,
+              fullName,
+              birthDate: new Date(`${birthDate}T00:00:00Z`),
             })),
           });
-        }
-        if (clinic.history) await seedHistory(tx, clinic);
-        if (clinic.activity) await seedActivity(tx, clinic);
-      });
+          await tx.price.createMany({
+            data: Object.entries(clinic.prices).map(([treatment, priceCents]) => ({
+              clinicId: clinic.id,
+              treatment,
+              priceCents,
+            })),
+          });
+          if (clinic.visit) {
+            const patient = await tx.patient.findFirstOrThrow({
+              where: { clinicId: clinic.id, fullName: clinic.visit.patient },
+            });
+            const dentist = await tx.user.findUniqueOrThrow({ where: { email: clinic.visit.dentist } });
+            const visit = await tx.visit.create({
+              data: {
+                clinicId: clinic.id,
+                patientId: patient.id,
+                dentistId: dentist.id,
+                visitedOn: new Date(`${civilDate()}T00:00:00Z`),
+              },
+            });
+            // Los hallazgos entran como eventos; el trigger arma la proyección.
+            const batchId = randomUUID();
+            await tx.findingEvent.createMany({
+              data: clinic.visit.findings.map((finding, seq) => ({
+                clinicId: clinic.id,
+                patientId: patient.id,
+                visitId: visit.id,
+                authorId: dentist.id,
+                batchId,
+                seq,
+                op: 'record' as const,
+                tooth: finding.tooth,
+                surface: finding.surface ?? '',
+                condition: finding.condition,
+                status: finding.status,
+              })),
+            });
+          }
+          if (clinic.history) await seedHistory(tx, clinic);
+          if (clinic.activity) await seedActivity(tx, clinic);
+        },
+        // Contra Neon cada consulta cruza la red y los consentimientos se firman:
+        // el límite de 5 s de Prisma no alcanza para una clínica completa.
+        { timeout: 120_000, maxWait: 10_000 },
+      );
     }
   } finally {
     await prisma.$disconnect();
