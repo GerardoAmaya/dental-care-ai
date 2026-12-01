@@ -1,5 +1,5 @@
 // Registra el webhook de producción en la cuenta de Stripe (solo modo prueba) y
-// guarda su secreto en el .env de la raíz como STRIPE_WEBHOOK_SECRET, sin
+// guarda su secreto en el .env de la raíz como STRIPE_PRODUCTION_WEBHOOK_SECRET, sin
 // imprimirlo. Si ya existe un webhook para esa URL, no crea otro.
 // Uso: pnpm --filter @dental/api stripe:webhook <url de la API>
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ const stripe = new Stripe(key);
 const existing = (await stripe.webhookEndpoints.list({ limit: 100 })).data.find((endpoint) => endpoint.url === url);
 if (existing) {
   console.log(`Ya existe el webhook ${existing.id} para ${url}; su secreto solo se ve al crearlo.`);
-  process.exit(/^STRIPE_WEBHOOK_SECRET=whsec_/m.test(readFileSync(envPath, 'utf8')) ? 0 : 1);
+  process.exit(/^STRIPE_PRODUCTION_WEBHOOK_SECRET=whsec_/m.test(readFileSync(envPath, 'utf8')) ? 0 : 1);
 }
 const endpoint = await stripe.webhookEndpoints.create({
   url,
@@ -32,6 +32,6 @@ const endpoint = await stripe.webhookEndpoints.create({
 });
 appendFileSync(
   envPath,
-  `\n# Webhook de Stripe ${endpoint.id} (stripe:webhook)\nSTRIPE_WEBHOOK_SECRET=${endpoint.secret}\n`,
+  `\n# Webhook de Stripe ${endpoint.id} (stripe:webhook)\nSTRIPE_PRODUCTION_WEBHOOK_SECRET=${endpoint.secret}\n`,
 );
 console.log(`Webhook ${endpoint.id} creado para ${url}; secreto guardado en .env.`);

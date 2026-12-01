@@ -25,9 +25,11 @@ export TF_VAR_neon_owner_password="$(neon "/branches/${BRANCH_ID}/roles/dental_o
 
 # Llave de Claude (opcional): de .env a una variable sensible, sin imprimirla.
 export TF_VAR_anthropic_api_key="$(read_env ANTHROPIC_API_KEY)"
-# Stripe en modo prueba (opcionales).
-export TF_VAR_stripe_secret_key="$(read_env STRIPE_SECRET_KEY)"
-export TF_VAR_stripe_webhook_secret="$(read_env STRIPE_WEBHOOK_SECRET)"
+# Stripe de producción (opcionales). Nombres propios: STRIPE_SECRET_KEY y
+# STRIPE_WEBHOOK_SECRET son los de desarrollo local y el webhook local puede
+# ser de otro endpoint; subirlo rompería la confirmación de pagos.
+export TF_VAR_stripe_secret_key="$(read_env STRIPE_PRODUCTION_SECRET_KEY)"
+export TF_VAR_stripe_webhook_secret="$(read_env STRIPE_PRODUCTION_WEBHOOK_SECRET)"
 # Certificado de la clínica (pnpm --filter @dental/api cert:clinic).
 export TF_VAR_clinic_cert_p12="$(read_env CLINIC_CERT_P12)"
 export TF_VAR_clinic_cert_password="$(read_env CLINIC_CERT_PASSWORD)"
