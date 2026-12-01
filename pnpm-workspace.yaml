@@ -24,3 +24,8 @@ overrides:
   # pdfkit (vía @signpdf/placeholder-plain) trae crypto-js 4.1 (GHSA-xwcq-pm8m-c4vf).
   # La app no usa ese camino (cifrado de pdfkit); igual se fuerza la versión corregida.
   crypto-js: 4.2.0
+  # @vercel/nft (empaquetado de la API, solo al construir) trae tar 7.5.24 por
+  # @mapbox/node-pre-gyp (GHSA-25mm-r35j-6hgm, afecta >=7.5.22 <8). tar 8 tiene
+  # días de publicado: se fija la 7.5.21, anterior al fallo, hasta que tar 8
+  # cumpla dos semanas.
+  '@mapbox/node-pre-gyp>tar': 7.5.21

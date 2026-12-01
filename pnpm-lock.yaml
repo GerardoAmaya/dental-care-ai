@@ -7,6 +7,7 @@ settings:
 overrides:
   effect: 3.22.4
   crypto-js: 4.2.0
+  '@mapbox/node-pre-gyp>tar': 7.5.21
 
 importers:
 
@@ -5713,8 +5714,8 @@ packages:
     peerDependencies:
       react: '>=17.0'
 
-  tar@7.5.24:
-    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
+  tar@7.5.21:
+    resolution: {integrity: sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA==}
     engines: {node: '>=18'}
 
   three-mesh-bvh@0.8.3:
@@ -6833,7 +6834,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 7.5.24
+      tar: 7.5.21
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -11646,7 +11647,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  tar@7.5.24:
+  tar@7.5.21:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
