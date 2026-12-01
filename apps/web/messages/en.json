@@ -20,12 +20,11 @@
   },
   "Home": {
     "title": "AI-assisted dentistry.",
-    "lead": "You dictate what you see and the AI marks it on the mouth in 3D; it also reads the X-ray and suggests what it finds. You confirm every finding. The patient gets the plan on their phone: each treatment explained, its price, signing and payment.",
+    "lead": "You say what you see and the AI marks it on the mouth. It reads the radiograph and suggests what was not dictated. The patient gets the plan on their phone, signs it and pays.",
     "ctaDemo": "Try the demo",
     "ctaSignIn": "Sign in",
     "stage": {
       "dictating": "The AI is listening",
-      "total": "Quote",
       "replay": "Play again",
       "mouthFilling": "Mouth in 3D while the dentist dictates the findings.",
       "mouthDone": "3D mouth with caries on 16 occlusal, 24 mesial and 26 distal, an existing filling on 21, root canal and crown on 36, and an implant planned on 46, which is missing.",
@@ -43,33 +42,85 @@
       "suggests": "Suggests caries on 26, distal. Waiting for the dentist to confirm.",
       "confirmed": "Caries on 26, distal: suggested by the AI and confirmed by the dentist.",
       "radiographAlt": "Synthetic panoramic X-ray of the sample visit",
-      "label": "Sample visit: the AI listens to the dictation and reads the X-ray"
-    },
-    "stepsTitle": "One visit, from the chair to payment",
-    "stepsLead": "Four steps, with what was measured in each. The AI proposes and the dentist confirms: nothing reaches the record without her.",
-    "steps": {
-      "dictate": {
-        "title": "Dictate",
-        "body": "The dentist talks; the AI proposes findings on the chart as she speaks.",
-        "measure": "12 of 12 dictations exact, 2.1 s"
+      "label": "Sample visit: the AI listens to the dictation and reads the X-ray",
+      "readout": {
+        "label": "Visit readout",
+        "tooth": "Tooth",
+        "findings": "Findings",
+        "total": "Estimate",
+        "source": "Source",
+        "sourceDictation": "Dictation",
+        "sourceRadiograph": "Radiograph",
+        "none": "None"
       },
-      "read": {
-        "title": "Read the radiograph",
-        "body": "The AI suggests what it sees on a panoramic. A suggestion, never a diagnosis.",
-        "measure": "19 of 24 hidden caries, 0 false alarms"
-      },
-      "show": {
-        "title": "Show",
-        "body": "The patient opens their mouth in 3D from WhatsApp, every treatment in plain words.",
-        "measure": "3D in about 2 s on a phone, 241 KB"
-      },
-      "sign": {
-        "title": "Sign and pay",
-        "body": "They sign each stage with a finger and pay on Stripe. The PDF is sealed.",
-        "measure": "PAdES, SHA-256, one charge per stage"
+      "callouts": {
+        "16": "Occlusal caries",
+        "24": "Mesial caries",
+        "21": "Existing resin",
+        "36": "Root canal and crown",
+        "46": "Missing: implant",
+        "26": "Distal caries, from the AI"
       }
     },
-    "filmNote": "Fictitious data. Payments in test mode."
+    "filmNote": "Fictitious data. Payments in test mode.",
+    "chair": {
+      "title": "From the chair to the phone",
+      "lead": "The dentist builds the plan in the record. The patient opens it on their phone from a link and sees the same thing: their mouth, each treatment explained and the price.",
+      "recordAlt": "A patient record with the odontogram, the tooth history and the estimate",
+      "patientAlt": "The plan on the patient phone, with the total and buttons to see it step by step or sign and pay",
+      "points": {
+        "record": {
+          "title": "The record",
+          "body": "A 2D and 3D odontogram, the history of each tooth and an estimate that builds itself."
+        },
+        "link": {
+          "title": "The link",
+          "body": "It arrives on WhatsApp. The patient confirms their birth date and reads the plan in plain words."
+        },
+        "sign": {
+          "title": "Signing and paying",
+          "body": "They sign each stage with a finger, the PDF is sealed, and they pay that stage in Stripe."
+        }
+      }
+    },
+    "xray": {
+      "title": "A second read of the radiograph",
+      "lead": "The AI reviews the panoramic and suggests what it sees. It is a suggestion, not a diagnosis: nothing reaches the record without the dentist, and the image is not stored.",
+      "alt": "Synthetic panoramic radiograph with a box over tooth 26",
+      "cardTitle": "AI suggestion",
+      "finding": "Caries, distal",
+      "status": "Diagnosis",
+      "quote": "Dark area on the distal side of the 26 crown.",
+      "pending": "Waiting for the dentist to confirm it.",
+      "measures": {
+        "easy": "24 of 24 hidden caries found on the easy tier",
+        "hard": "19 of 24 on the hard tier, with faint caries",
+        "alarms": "No false alarms on either"
+      },
+      "note": "Measured on synthetic panoramics, not on real radiographs."
+    },
+    "measured": {
+      "title": "Measured, not assumed",
+      "lead": "Every figure comes from a test that runs in the project.",
+      "figures": {
+        "dictation": {
+          "value": "12/12",
+          "label": "dictations read without a mistake, 2.1 s median"
+        },
+        "caries": {
+          "value": "24/24",
+          "label": "hidden caries found in easy tier radiographs"
+        },
+        "login": {
+          "value": "1.9 s",
+          "label": "from clicking Try the demo to the patient list"
+        },
+        "models": {
+          "value": "0 KB",
+          "label": "of 3D models: the teeth are generated in code"
+        }
+      }
+    }
   },
   "NotFound": {
     "title": "This page does not exist",

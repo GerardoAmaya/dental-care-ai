@@ -110,7 +110,7 @@ async function shot(name, options, prepare) {
   const context = await contextFor(options);
   const page = await context.newPage();
   await prepare(page);
-  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: options.fullPage ?? false });
+  await page.screenshot({ path: path.join(options.dir ?? OUT, `${name}.png`), fullPage: options.fullPage ?? false });
   await context.close();
   console.log(`listo ${name}.png`);
 }
@@ -148,7 +148,7 @@ async function clip(name, options, run) {
 }
 
 // 1. La portada: el dictado y la radiografía leídos por la IA, en bucle.
-await clip('landing', { viewport: { width: 1280, height: 760 }, session: false, gifWidth: 900 }, async (page, mark) => {
+await clip('landing', { viewport: { width: 1280, height: 800 }, session: false, gifWidth: 900 }, async (page, mark) => {
   await page.goto('/es');
   await page.locator('canvas').first().waitFor();
   mark();
@@ -235,7 +235,9 @@ await shot('dashboard', { viewport: DESKTOP, scheme: 'dark' }, async (page) => {
   await page.waitForTimeout(1500);
 });
 
-const needsLink = ['patient-phone', 'patient-phone-dark', 'presentation'].some((name) => !ONLY || ONLY.includes(name));
+const needsLink = ['patient-phone', 'patient-phone-dark', 'presentation', 'patient-light', 'patient-dark'].some(
+  (name) => !ONLY || ONLY.includes(name),
+);
 const link = needsLink ? await patientLink() : '';
 
 await shot('patient-phone', { viewport: PHONE, session: false, phone: true }, (page) => openPatientPlan(page, link));
@@ -258,6 +260,17 @@ await shot('presentation', { viewport: DESKTOP, session: false }, async (page) =
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.waitForTimeout(3000);
 });
+
+// 6. Las capturas de la portada (public/landing): la ficha en una laptop y el
+// plan en un celular, en los dos temas.
+const LANDING = path.resolve(import.meta.dirname, '../public/landing');
+const LAPTOP = { width: 1280, height: 800 };
+for (const scheme of ['light', 'dark']) {
+  await shot(`record-${scheme}`, { viewport: LAPTOP, scheme, dir: LANDING }, openRecord);
+  await shot(`patient-${scheme}`, { viewport: PHONE, scheme, session: false, phone: true, dir: LANDING }, (page) =>
+    openPatientPlan(page, link),
+  );
+}
 
 await browser.close();
 rmSync(RAW, { recursive: true, force: true });

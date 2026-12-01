@@ -1,32 +1,57 @@
-/* Portada. Arriba, el texto y el escenario 3D; abajo, una franja "placa"
-   (verde casi negro, como una radiografía a contraluz) con la consulta en
-   cuatro pasos y lo que se midió en cada uno. */
+/* Portada. Arriba, un negatoscopio de borde a borde (verde casi negro, como
+   la caja de luz donde se leen las radiografías) con el titular y la consulta
+   de ejemplo. Después, el producto en la laptop y el celular, la lectura de la
+   radiografía y una franja con lo medido. Los fondos de borde a borde usan
+   border-image: no agrandan el documento, así no hay scroll horizontal. */
+
+/* Dentro de las franjas oscuras, los tokens de texto y superficie pasan a
+   los de la placa: los botones base toman los colores correctos solos. */
+.hero,
+.measured {
+  --color-text: var(--color-on-film);
+  --color-text-muted: var(--color-on-film-muted);
+  --color-border: var(--color-film-line);
+  --color-border-strong: var(--color-on-film-muted);
+  --color-surface: var(--color-film-raised);
+  --color-background: var(--color-film);
+
+  border-image: linear-gradient(var(--color-film), var(--color-film)) fill 0 / /0 100vw;
+  color: var(--color-on-film);
+}
+
 .hero {
   display: grid;
   gap: var(--space-8);
-  align-items: center;
+  margin-top: calc(-1 * var(--space-12));
+  padding-block: var(--space-12) var(--space-8);
 }
 
-.copy {
+.heroHead {
   display: grid;
   gap: var(--space-6);
-  max-width: 36rem;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.25rem);
   font-weight: var(--weight-bold);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  max-width: 11ch;
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-6);
+  align-content: end;
 }
 
 .lead {
   margin: 0;
   font-size: var(--text-lg);
   line-height: var(--leading-normal);
-  color: var(--color-text-muted);
+  color: var(--color-on-film-muted);
   max-width: 34em;
 }
 
@@ -36,108 +61,318 @@
   gap: var(--space-3);
 }
 
-/* Franja placa: el fondo va de borde a borde con border-image (no agranda el
-   documento, así no hay scroll horizontal) y el contenido sigue alineado. */
-.film {
-  margin-top: var(--space-16);
-  margin-bottom: calc(-1 * var(--space-16));
-  padding-block: var(--space-16);
-  border-image: linear-gradient(var(--color-film), var(--color-film)) fill 0 / /0 100vw;
-  color: var(--color-on-film);
-}
-
-.filmInner {
+/* Secciones claras. */
+.chair,
+.xray {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
+  padding-block: var(--space-16) 0;
 }
 
-.filmTitle {
+.sectionHead {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 40rem;
+}
+
+.sectionTitle {
   margin: 0;
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
-  letter-spacing: -0.025em;
-  max-width: 22ch;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.filmLead {
+.sectionLead {
   margin: 0;
-  color: var(--color-on-film-muted);
-  max-width: 52ch;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
 }
 
-.stepList {
+/* La laptop y el celular, hechos con CSS: un bisel de grafito y la captura. */
+.devices {
+  position: relative;
+  padding-bottom: var(--space-8);
+}
+
+.laptop {
+  width: 88%;
+}
+
+.laptopScreen {
+  overflow: hidden;
+  border: 0.625rem solid var(--color-film);
+  border-bottom-width: 1.125rem;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+  background: var(--color-film);
+  box-shadow: var(--shadow-stage);
+}
+
+.laptop::after {
+  content: '';
+  display: block;
+  height: 0.75rem;
+  margin-inline: -4%;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(var(--color-film-raised), var(--color-film));
+}
+
+.laptopScreen img,
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30%;
+  max-width: 15rem;
+  overflow: hidden;
+  border: 0.5rem solid var(--color-film);
+  border-radius: 1.75rem;
+  background: var(--color-film);
+  box-shadow: var(--shadow-stage);
+}
+
+/* Una captura por tema: el script del <head> fija data-theme antes de pintar. */
+:global(html[data-theme='dark']) .lightOnly,
+:global(html:not([data-theme='dark'])) .darkOnly {
+  display: none !important;
+}
+
+.points {
   display: grid;
   gap: var(--space-6);
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Cada paso: el número grande y fino, como el rótulo de una placa. */
-.step {
+.point {
   display: grid;
   align-content: start;
   gap: var(--space-2);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-film-line);
+  border-top: 1px solid var(--color-border);
 }
 
-.stepNumber {
+.pointNumber {
   font-family: var(--font-mono);
-  font-size: var(--text-3xl);
-  line-height: 1;
-  color: var(--color-film-accent);
+  font-size: var(--text-sm);
+  color: var(--color-brand);
 }
 
-.stepTitle {
+.pointTitle {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
 }
 
-.stepBody {
+.pointBody {
   margin: 0;
-  color: var(--color-on-film-muted);
+  color: var(--color-text-muted);
   max-width: 34ch;
 }
 
-/* Lo medido: dato, en mono. */
-.stepMeasure {
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-on-film);
-  text-wrap: balance;
+/* La radiografía: la placa con el recuadro de la IA y la sugerencia como se
+   ve en la ficha. */
+.xrayText {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
 }
 
-.filmActions {
+.measures {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.measures li {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-brand);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.xrayFigure {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.plate {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-film);
+  box-shadow: var(--shadow-stage);
+}
+
+.plateImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plateHit {
+  position: absolute;
+  border: 2px solid var(--color-film-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-film-accent) 30%, transparent);
+}
+
+.suggestion {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.suggestionTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.suggestionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.suggestionTooth {
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rojo: la convención del odontograma para lo pendiente. */
+.suggestionStatus {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-odontogram-pending);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--color-odontogram-pending);
+}
+
+.suggestionQuote {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.suggestionPending {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Franja de lo medido: la cifra grande en mono y su contexto debajo. */
+.measured {
+  margin-top: var(--space-16);
+  margin-bottom: calc(-1 * var(--space-16));
+  padding-block: var(--space-16);
+}
+
+.measuredInner {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.measured .sectionLead {
+  color: var(--color-on-film-muted);
+}
+
+.figures {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-film-line);
+}
+
+.figureValue {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-film-accent);
+}
+
+.figureLabel {
+  color: var(--color-on-film-muted);
+  max-width: 24ch;
+}
+
+.measuredActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  margin-top: var(--space-6);
 }
 
-.filmNote {
-  margin: 0;
-  font-size: var(--text-sm);
+.measured .note {
   color: var(--color-on-film-muted);
 }
 
 @media (min-width: 48rem) {
-  .stepList {
-    grid-template-columns: repeat(2, 1fr);
+  .hero {
+    margin-top: calc(-1 * var(--space-16));
+  }
+
+  .points,
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    padding-top: var(--space-12);
+  }
+
+  .heroHead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
     gap: var(--space-12);
   }
 
-  .stepList {
-    grid-template-columns: repeat(4, 1fr);
+  .points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .xray {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: var(--space-12);
+  }
+
+  .figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

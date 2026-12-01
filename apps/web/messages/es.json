@@ -20,12 +20,11 @@
   },
   "Home": {
     "title": "Odontología asistida por IA.",
-    "lead": "Dictas lo que ves y la IA lo marca en la boca en 3D; también lee la radiografía y te sugiere lo que encuentra. Tú confirmas cada hallazgo. El paciente recibe su plan en el celular: cada tratamiento explicado, su precio, la firma y el pago.",
+    "lead": "Dictas lo que ves y la IA lo marca en la boca. Lee la radiografía y te sugiere lo que no se dictó. El paciente recibe su plan en el celular, lo firma y lo paga.",
     "ctaDemo": "Probar la demo",
     "ctaSignIn": "Entrar con tu cuenta",
     "stage": {
       "dictating": "La IA escucha el dictado",
-      "total": "Presupuesto",
       "replay": "Ver de nuevo",
       "mouthFilling": "Boca en 3D mientras la dentista dicta los hallazgos.",
       "mouthDone": "Boca en 3D con caries en 16 oclusal, 24 mesial y 26 distal, resina existente en 21, endodoncia y corona en 36, y un implante planeado en 46, que falta.",
@@ -43,33 +42,85 @@
       "suggests": "Sugiere caries en la 26, distal. Falta que la dentista la confirme.",
       "confirmed": "Caries en la 26, distal: sugerida por la IA y confirmada por la dentista.",
       "radiographAlt": "Radiografía panorámica sintética de la consulta de ejemplo",
-      "label": "Consulta de ejemplo: la IA escucha el dictado y lee la radiografía"
-    },
-    "stepsTitle": "Una consulta, de la silla al pago",
-    "stepsLead": "Cuatro pasos, con lo que se midió en cada uno. La IA propone y la dentista confirma: nada entra al expediente sin ella.",
-    "steps": {
-      "dictate": {
-        "title": "Dictar",
-        "body": "La dentista habla; la IA propone los hallazgos en el odontograma mientras escucha.",
-        "measure": "12 de 12 dictados exactos, 2,1 s"
+      "label": "Consulta de ejemplo: la IA escucha el dictado y lee la radiografía",
+      "readout": {
+        "label": "Lectura de la consulta",
+        "tooth": "Pieza",
+        "findings": "Hallazgos",
+        "total": "Presupuesto",
+        "source": "Origen",
+        "sourceDictation": "Dictado",
+        "sourceRadiograph": "Radiografía",
+        "none": "Ninguna"
       },
-      "read": {
-        "title": "Leer la radiografía",
-        "body": "La IA sugiere lo que ve en una panorámica. Es una sugerencia, nunca un diagnóstico.",
-        "measure": "19 de 24 caries ocultas, 0 falsas alarmas"
-      },
-      "show": {
-        "title": "Mostrar",
-        "body": "El paciente abre su boca en 3D por WhatsApp, con cada tratamiento en palabras simples.",
-        "measure": "3D en unos 2 s en celular, 241 KB"
-      },
-      "sign": {
-        "title": "Firmar y pagar",
-        "body": "Firma cada etapa con el dedo y paga en Stripe. El PDF queda sellado.",
-        "measure": "PAdES, SHA-256, un cobro por etapa"
+      "callouts": {
+        "16": "Caries oclusal",
+        "24": "Caries mesial",
+        "21": "Resina existente",
+        "36": "Endodoncia y corona",
+        "46": "Ausente: implante",
+        "26": "Caries distal, de la IA"
       }
     },
-    "filmNote": "Datos ficticios. Pagos en modo de prueba."
+    "filmNote": "Datos ficticios. Pagos en modo de prueba.",
+    "chair": {
+      "title": "Del sillón al celular",
+      "lead": "La dentista arma el plan en la ficha. El paciente lo abre en su celular con un link y ve lo mismo: su boca, cada tratamiento explicado y el precio.",
+      "recordAlt": "Ficha de una paciente con el odontograma, el historial de la pieza y el presupuesto",
+      "patientAlt": "El plan en el celular de la paciente, con el total y los botones para verlo paso a paso o firmar y pagar",
+      "points": {
+        "record": {
+          "title": "La ficha",
+          "body": "Odontograma en 2D y 3D, el historial de cada pieza y un presupuesto que se arma solo."
+        },
+        "link": {
+          "title": "El link",
+          "body": "Llega por WhatsApp. El paciente confirma su fecha de nacimiento y lee su plan en palabras simples."
+        },
+        "sign": {
+          "title": "La firma y el pago",
+          "body": "Firma cada etapa con el dedo, el PDF queda sellado, y paga esa etapa en Stripe."
+        }
+      }
+    },
+    "xray": {
+      "title": "Una segunda lectura de la radiografía",
+      "lead": "La IA revisa la panorámica y sugiere lo que ve. Es una sugerencia, no un diagnóstico: nada entra al expediente sin la dentista, y la imagen no se guarda.",
+      "alt": "Radiografía panorámica sintética con un recuadro sobre la pieza 26",
+      "cardTitle": "Sugerencia de la IA",
+      "finding": "Caries, distal",
+      "status": "Diagnóstico",
+      "quote": "Zona oscura en el lado distal de la corona del 26.",
+      "pending": "Falta que la dentista la confirme.",
+      "measures": {
+        "easy": "24 de 24 caries ocultas encontradas en el nivel fácil",
+        "hard": "19 de 24 en el nivel difícil, con caries tenues",
+        "alarms": "Ninguna falsa alarma en las dos"
+      },
+      "note": "Medido en panorámicas sintéticas, no en radiografías reales."
+    },
+    "measured": {
+      "title": "Medido, no supuesto",
+      "lead": "Cada cifra sale de una prueba que corre en el proyecto.",
+      "figures": {
+        "dictation": {
+          "value": "12/12",
+          "label": "dictados interpretados sin error, con 2,1 s de mediana"
+        },
+        "caries": {
+          "value": "24/24",
+          "label": "caries ocultas encontradas en radiografías del nivel fácil"
+        },
+        "login": {
+          "value": "1,9 s",
+          "label": "del clic en Probar la demo a la lista de pacientes"
+        },
+        "models": {
+          "value": "0 KB",
+          "label": "de modelos 3D: las piezas se generan con código"
+        }
+      }
+    }
   },
   "NotFound": {
     "title": "Esta página no existe",

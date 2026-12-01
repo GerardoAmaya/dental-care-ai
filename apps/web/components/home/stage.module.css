@@ -1,82 +1,198 @@
-/* Escenario de la portada: la boca en 3D sobre una luz de porcelana, con la
-   transcripción del dictado encima, abajo, y el presupuesto arriba. */
+/* Escenario de la portada sobre el negatoscopio: la boca iluminada al centro,
+   los ejes de los cuadrantes FDI, las etiquetas de cada pieza a los costados
+   con su línea guía, y abajo la franja de lectura de la consulta. Vive dentro
+   del hero, que cambia los tokens de texto por los de la placa. */
 .stage {
+  --gutter: 0px;
   position: relative;
   display: grid;
   margin: 0;
   min-width: 0;
 }
 
-.frame {
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background);
-  box-shadow: var(--shadow-stage);
-}
-
 .scene {
   position: relative;
-  aspect-ratio: 1 / 1;
+  height: clamp(20rem, 82vw, 26rem);
+  /* Luz del negatoscopio: más clara al centro, donde está la boca. */
   background:
     radial-gradient(
-      ellipse 70% 55% at 50% 45%,
-      color-mix(in srgb, var(--color-brand) 16%, var(--color-background)),
-      transparent 70%
+      ellipse 58% 52% at 50% 50%,
+      color-mix(in srgb, var(--color-film-accent) 16%, transparent),
+      transparent 72%
     ),
-    linear-gradient(180deg, var(--color-background), var(--color-surface));
+    linear-gradient(var(--color-film-line), var(--color-film-line)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--color-film-line), var(--color-film-line)) 0 50% / 100% 1px no-repeat;
 }
 
-@media (min-width: 40rem) {
-  .scene {
-    aspect-ratio: 4 / 3;
-  }
+/* Números de pieza en las puntas de los ejes, como el rótulo de una placa:
+   la derecha del paciente queda a la izquierda. */
+.axes {
+  position: absolute;
+  inset: var(--space-3) var(--space-2);
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-on-film-muted);
 }
 
-.scene canvas {
+.axisTop,
+.axisBottom {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  gap: var(--space-4);
+}
+
+.axisTop {
+  top: 0;
+}
+
+.axisBottom {
+  bottom: 0;
+}
+
+.axisTop span:last-child,
+.axisBottom span:last-child {
+  text-align: end;
+}
+
+.mouth {
+  position: absolute;
+  inset: var(--space-6) var(--gutter);
+}
+
+.mouth canvas {
   display: block;
 }
 
 .flat {
   position: absolute;
-  inset: var(--space-6);
+  inset: 0;
   display: grid;
   align-content: center;
   container: odontogram / inline-size;
 }
 
-/* Presupuesto: arriba a la derecha, la cifra en mono. */
-.total {
+/* Líneas guía: finas, del color de la placa; la de la pieza activa, plena.
+   Solo en escritorio, donde están las etiquetas. */
+.leaders {
+  display: none;
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.leaders g {
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.leaders line {
+  stroke: color-mix(in srgb, var(--color-film-accent) 55%, transparent);
+  stroke-width: 1;
+}
+
+.leaders circle {
+  fill: var(--color-film);
+  stroke: var(--color-film-accent);
+  stroke-width: 1.5;
+}
+
+.leaders g[data-active] line {
+  stroke: var(--color-film-accent);
+}
+
+/* Etiquetas a los costados: fuera de la boca, nunca encima. En celular no
+   hay espacio a los lados: la franja de lectura dice la pieza activa. */
+.callouts {
+  display: none;
+}
+
+.callout {
   display: grid;
-  justify-items: end;
-  gap: 0.125rem;
-  margin: 0;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  row-gap: 0.125rem;
+  align-items: baseline;
   padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-film-line);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-background) 82%, transparent);
-  backdrop-filter: blur(8px);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-film-raised) 88%, transparent);
+  animation: callout-in var(--duration-slow) var(--ease-out) both;
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
 }
 
-.amount {
+.callout[data-active] {
+  border-color: var(--color-film-accent);
+  background: color-mix(in srgb, var(--color-film-accent) 12%, var(--color-film-raised));
+}
+
+.calloutTooth {
+  grid-row: span 2;
   font-family: var(--font-mono);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
-  color: var(--color-text);
+  color: var(--color-film-accent);
 }
 
-/* Franja de abajo: lo que la IA escucha o lee. Alto fijo de dos renglones
-   para que la tarjeta no salte entre frases. */
+.calloutText {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-on-film);
+}
+
+.calloutPrice {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-on-film-muted);
+}
+
+/* Franja de lectura: datos en mono y, al lado, lo que la IA escucha o lee. */
 .console {
   display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-film-line);
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.readout div {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.readout dt {
+  font-size: var(--text-xs);
+  color: var(--color-on-film-muted);
+}
+
+.readout dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-film);
+}
+
+.readout .total {
+  color: var(--color-film-accent);
+}
+
+.transcript {
+  display: grid;
   gap: var(--space-1);
-  padding: var(--space-4);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  min-width: 0;
 }
 
 .consoleLabel {
@@ -85,15 +201,17 @@
   gap: var(--space-2);
   margin: 0;
   font-size: var(--text-xs);
-  color: var(--color-brand);
   font-weight: var(--weight-medium);
+  color: var(--color-film-accent);
 }
 
+/* Dos renglones fijos: la franja no salta entre frases. */
 .phrase {
   margin: 0;
   min-height: 3em;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
+  color: var(--color-on-film);
 }
 
 .caret {
@@ -102,25 +220,12 @@
   height: 1.05em;
   margin-left: 2px;
   vertical-align: text-bottom;
-  background: var(--color-brand);
+  background: var(--color-film-accent);
   animation: blink 1s steps(2) infinite;
 }
 
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+.replay {
+  justify-self: start;
 }
 
 /* Mientras corre: atenuado pero enfocable (aria-disabled), para que el foco
@@ -139,24 +244,26 @@
   white-space: nowrap;
 }
 
-/* Segundo acto: la radiografía toma la escena, con el barrido de la IA y el
-   recuadro donde encontró algo. */
+/* Segundo acto: la placa se enciende en el negatoscopio, con el barrido de
+   la IA y el recuadro donde encontró algo. */
 .filmLayer {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
   padding: var(--space-6);
-  background: color-mix(in srgb, var(--color-film) 88%, transparent);
+  background: color-mix(in srgb, var(--color-film) 90%, transparent);
   animation: film-in var(--duration-slow) var(--ease-out) both;
 }
 
 .film {
-  width: 100%;
   position: relative;
+  width: min(100%, 44rem);
   overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--color-film);
+  box-shadow: 0 0 0 1px var(--color-film-line);
 }
 
 .filmImage {
@@ -185,6 +292,23 @@
   border-radius: var(--radius-sm);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-film-accent) 30%, transparent);
   animation: hit-in var(--duration-slow) var(--ease-out) both;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes sweep {
@@ -218,11 +342,71 @@
   }
 }
 
+@media (min-width: 40rem) {
+  .readout {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Escritorio: espacio a los costados para las etiquetas y franja en una fila. */
+@media (min-width: 64rem) {
+  .stage {
+    --gutter: 12rem;
+  }
+
+  .scene {
+    height: clamp(24rem, 52vh, 30rem);
+  }
+
+  .leaders {
+    display: block;
+  }
+
+  .callouts {
+    position: absolute;
+    top: var(--space-12);
+    bottom: var(--space-12);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    width: calc(var(--gutter) - var(--space-4));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .callouts[data-side='left'] {
+    left: 0;
+  }
+
+  .callouts[data-side='right'] {
+    right: 0;
+  }
+
+  .console {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .readout {
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caret,
+  .callout,
   .filmLayer,
   .sweep,
   .hit {
     animation: none;
+  }
+
+  .leaders g,
+  .callout {
+    transition: none;
   }
 }

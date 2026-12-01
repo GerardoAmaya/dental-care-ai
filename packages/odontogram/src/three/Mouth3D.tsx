@@ -271,12 +271,14 @@ function CameraRig({
   changed,
   cameraRef,
   onCamera,
+  closeness = 1,
 }: {
   controls: { current: Controls | null };
   // Los controles avisan aquí cuando la cámara se mueve al arrastrar.
   changed: { current: (() => void) | null };
   cameraRef?: Ref<MouthCamera | null>;
   onCamera?: (readout: CameraReadout) => void;
+  closeness?: number;
 }) {
   const camera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
@@ -305,14 +307,14 @@ function CameraRig({
 
   useEffect(() => {
     const aspect = width / Math.max(1, height);
-    const scale = Math.max(1, FIT_ASPECT / aspect);
+    const scale = Math.max(1, FIT_ASPECT / aspect) / closeness;
     camera.position.set(CAMERA[0] * scale, CAMERA[1] * scale, CAMERA[2] * scale);
     camera.updateProjectionMatrix();
     base.current = camera.position.distanceTo(TARGET);
     controls.current?.update();
     reportRef.current();
     invalidate();
-  }, [camera, width, height, controls, invalidate]);
+  }, [camera, width, height, controls, invalidate, closeness]);
 
   const go = (next: Spherical) => {
     const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -360,6 +362,49 @@ function CameraRig({
   return null;
 }
 
+// Punto de una pieza en la pantalla, en píxeles CSS desde la esquina superior
+// izquierda del lienzo. Sirve para dibujar etiquetas fuera del 3D (portada).
+export interface ToothAnchor {
+  x: number;
+  y: number;
+}
+
+export interface MouthAnchors {
+  teeth: readonly number[];
+  // Se llama en cada cuadro dibujado: quien lo usa mueve sus elementos sin
+  // pasar por React, para no renderizar 60 veces por segundo.
+  onFrame: (points: ReadonlyMap<number, ToothAnchor>) => void;
+}
+
+// Proyecta el centro de la cara vestibular de cada pieza pedida. Va dentro del
+// grupo de la boca: su matriz ya incluye el vaivén.
+function Anchors({ anchors, placements }: { anchors: MouthAnchors; placements: readonly ToothPlacement[] }) {
+  const root = useRef<Group>(null);
+  const { camera, size } = useThree();
+  const local = useMemo(() => {
+    const points = new Map<number, Vector3>();
+    for (const placement of placements) {
+      const crown = CROWN_SIZE[placement.type];
+      const center = offset(placement.position, placement.occlusal, crown.height / 2);
+      points.set(placement.tooth, new Vector3(...offset(center, placement.buccal, crown.depth / 2)));
+    }
+    return points;
+  }, [placements]);
+  const scratch = useMemo(() => new Vector3(), []);
+  useFrame(() => {
+    if (!root.current) return;
+    const out = new Map<number, ToothAnchor>();
+    for (const tooth of anchors.teeth) {
+      const point = local.get(tooth);
+      if (!point) continue;
+      scratch.copy(point).applyMatrix4(root.current.matrixWorld).project(camera);
+      out.set(tooth, { x: ((scratch.x + 1) / 2) * size.width, y: ((1 - scratch.y) / 2) * size.height });
+    }
+    anchors.onFrame(out);
+  });
+  return <group ref={root} />;
+}
+
 // Vaivén suave de la boca (portada): unos 12° a cada lado, siempre de frente,
 // así nunca sale del encuadre como con un giro completo.
 function Sway({ enabled, children }: { enabled: boolean; children: ReactNode }) {
@@ -384,6 +429,8 @@ export function Mouth3D({
   limited = false,
   cameraRef,
   onCamera,
+  anchors,
+  closeness,
 }: {
   findings: readonly Finding[];
   view: MouthView;
@@ -398,6 +445,10 @@ export function Mouth3D({
   // Botones de la pantalla (zoom, ángulos) y lectura del ángulo actual.
   cameraRef?: Ref<MouthCamera | null>;
   onCamera?: (readout: CameraReadout) => void;
+  // Dónde queda cada pieza en la pantalla, cuadro a cuadro (portada).
+  anchors?: MouthAnchors;
+  // Más cerca que el encuadre por defecto (1): la portada llena su escena.
+  closeness?: number;
 }) {
   const palette = useThemePalette();
   const controls = useRef<Controls | null>(null);
@@ -423,7 +474,13 @@ export function Mouth3D({
       <ambientLight intensity={0.85} />
       <directionalLight position={[20, 60, 50]} intensity={1.6} />
       <directionalLight position={[-30, -20, 40]} intensity={0.5} />
-      <CameraRig controls={controls} changed={changed} cameraRef={cameraRef} onCamera={onCamera} />
+      <CameraRig
+        controls={controls}
+        changed={changed}
+        cameraRef={cameraRef}
+        onCamera={onCamera}
+        closeness={closeness}
+      />
       <Sway enabled={sway}>
         <group position={[0, 0, 18]}>
           {oriented.map(({ placement, quaternion, mirrored }) => (
@@ -434,6 +491,7 @@ export function Mouth3D({
               look={dimUnlessFocused(lookFor(placement, shown, view, palette, mirrored), placement.tooth, focusTooth)}
             />
           ))}
+          {anchors ? <Anchors anchors={anchors} placements={placements} /> : null}
         </group>
       </Sway>
       <OrbitControls
