@@ -214,6 +214,16 @@ export const SEED_CLINICS: SeedClinic[] = [
         stage: 'Implante',
         items: [{ tooth: 37, condition: 'implant' }],
       },
+      // Un caso cerrado hoy: así el mes en curso no sale vacío en sus primeros días.
+      {
+        daysAgo: 0,
+        patient: 'Manuel Aguilar Castro',
+        stage: 'Endodoncia y corona',
+        items: [
+          { tooth: 36, condition: 'root_canal' },
+          { tooth: 36, condition: 'crown' },
+        ],
+      },
     ],
   },
   {
@@ -398,7 +408,8 @@ async function seedActivity(tx: SeedTx, clinic: SeedClinic): Promise<void> {
   for (const entry of clinic.activity!) {
     const patient = await tx.patient.findFirstOrThrow({ where: { clinicId: clinic.id, fullName: entry.patient } });
     const day = new Date(today - entry.daysAgo * 24 * 3600_000);
-    const at = addDays(day, 0.6);
+    // Nunca en el futuro: el caso de hoy queda una hora antes de sembrar.
+    const at = new Date(Math.min(addDays(day, 0.6).getTime(), Date.now() - 3600_000));
     const visit = await tx.visit.create({
       data: { clinicId: clinic.id, patientId: patient.id, dentistId: dentist.id, visitedOn: day, createdAt: at },
     });
