@@ -495,5 +495,11 @@
       "failed": "No se pudo leer la radiografía. Inténtalo de nuevo.",
       "rateLimited": "Demasiadas lecturas seguidas. Espera un momento."
     }
+  },
+  "AiTools": {
+    "title": "Asistentes de IA",
+    "lead": "Proponen; tú confirmas. Nada entra al odontograma sin tu revisión.",
+    "dictation": "Dictado",
+    "radiograph": "Radiografía"
   }
 }

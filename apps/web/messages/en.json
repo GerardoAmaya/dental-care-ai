@@ -495,5 +495,11 @@
       "failed": "The radiograph could not be read. Try again.",
       "rateLimited": "Too many readings in a row. Wait a moment."
     }
+  },
+  "AiTools": {
+    "title": "AI assistants",
+    "lead": "They propose; you confirm. Nothing reaches the chart without your review.",
+    "dictation": "Dictation",
+    "radiograph": "Radiograph"
   }
 }

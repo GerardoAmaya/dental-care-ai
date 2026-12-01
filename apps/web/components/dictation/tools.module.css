@@ -1,0 +1,89 @@
+/* Asistentes de IA de la ficha: un solo bloque con pestañas, sobre el tono
+   de superficie que distingue lo que propone la IA del expediente. */
+.tools {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .tools {
+    padding: var(--space-6);
+  }
+}
+
+.head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Pestañas como un control segmentado: la activa, en el color de la marca. */
+.tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.tab {
+  min-height: calc(var(--touch-target) - 0.5rem);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.tab:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Dentro de las pestañas, los paneles no repiten su caja. */
+.panel > section {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* La pestaña ya dice cuál es: el título del panel queda solo para lectores
+   de pantalla, porque nombra la región. */
+.panel > section > :first-child > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -406,6 +406,8 @@ test('la radiografía de ejemplo se lee con IA y muestra la calificación y las 
   const start = page.getByRole('button', { name: 'Empezar la consulta de hoy' });
   if (await start.isVisible()) await start.click();
 
+  // Dictado y radiografía viven en pestañas: la de radiografía se abre primero.
+  await page.getByRole('tab', { name: 'Radiografía' }).click();
   const panel = page.getByRole('region', { name: 'Radiografía con IA' });
   await expect(panel.getByText(/sugerencia, no un diagnóstico/)).toBeVisible();
   await panel.getByRole('button', { name: 'Usar una radiografía de ejemplo' }).click();

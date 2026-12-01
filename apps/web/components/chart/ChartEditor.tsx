@@ -27,6 +27,7 @@ import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
+import { AiTools } from '../dictation/AiTools';
 import { DictationPanel } from '../dictation/DictationPanel';
 import { NotePanel } from '../dictation/NotePanel';
 import { RadiographPanel } from '../dictation/RadiographPanel';
@@ -82,6 +83,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
   const o = useTranslations('Odontogram');
   const m = useTranslations('Mouth');
   const pr = useTranslations('Presentation');
+  const ai = useTranslations('AiTools');
   const format = useFormatter();
   const locale = useLocale();
   const router = useRouter();
@@ -310,30 +312,6 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           )}
         </div>
 
-        {visit ? (
-          <DictationPanel
-            patientId={patientId}
-            onApply={(ops) =>
-              save(ops, { undoing: false, source: 'dictation', message: t('dictationApplied', { count: ops.length }) })
-            }
-            onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
-          />
-        ) : null}
-
-        {visit ? (
-          <RadiographPanel
-            patientId={patientId}
-            onApply={(ops) =>
-              save(ops, {
-                undoing: false,
-                source: 'radiograph',
-                message: t('radiographApplied', { count: ops.length }),
-              })
-            }
-            onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
-          />
-        ) : null}
-
         <div
           className={styles.editor}
           tabIndex={0}
@@ -397,6 +375,47 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           <summary>{t('shortcutsTitle')}</summary>
           <p id="chart-shortcuts">{t('shortcuts')}</p>
         </details>
+
+        {visit ? (
+          <AiTools
+            tabs={[
+              {
+                key: 'dictation',
+                label: ai('dictation'),
+                panel: (
+                  <DictationPanel
+                    patientId={patientId}
+                    onApply={(ops) =>
+                      save(ops, {
+                        undoing: false,
+                        source: 'dictation',
+                        message: t('dictationApplied', { count: ops.length }),
+                      })
+                    }
+                    onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
+                  />
+                ),
+              },
+              {
+                key: 'radiograph',
+                label: ai('radiograph'),
+                panel: (
+                  <RadiographPanel
+                    patientId={patientId}
+                    onApply={(ops) =>
+                      save(ops, {
+                        undoing: false,
+                        source: 'radiograph',
+                        message: t('radiographApplied', { count: ops.length }),
+                      })
+                    }
+                    onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
+                  />
+                ),
+              },
+            ]}
+          />
+        ) : null}
 
         {presenting ? (
           <Presentation items={quote.items} findings={findings} onClose={() => setPresenting(false)} />
