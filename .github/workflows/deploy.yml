@@ -97,6 +97,8 @@ jobs:
           echo "API: ${STATUS}"
           [ "${STATUS}" = "ok ${TAG}" ]
           curl -sf --max-time 30 -o /dev/null "${WEB_URL}/es"
+          # Lo de public/ (la radiografía de la portada) viaja en la imagen.
+          curl -sf --max-time 30 -o /dev/null "${WEB_URL}/landing/panoramic.webp"
           # La web reenvía a la API: sin sesión, /api/v1/auth/me responde 401.
           [ "$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' "${WEB_URL}/api/v1/auth/me")" = "401" ]
           echo "Web: ${WEB_URL}"

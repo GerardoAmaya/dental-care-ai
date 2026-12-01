@@ -42,9 +42,10 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 # La salida standalone replica la estructura del monorepo (apps/web/server.js).
-# Los estáticos no vienen incluidos: se copian al lado.
+# Ni los estáticos ni public/ vienen incluidos: se copian al lado.
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
 USER node
 EXPOSE 8080
 CMD ["node", "apps/web/server.js"]
