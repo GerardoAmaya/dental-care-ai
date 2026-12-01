@@ -12,3 +12,4 @@ export * from './dictation.js';
 export * from './plan.js';
 export * from './money.js';
 export * from './insights.js';
+export * from './radiograph.js';

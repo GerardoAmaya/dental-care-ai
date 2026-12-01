@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { MAX_AUDIO_BYTES, type ApiError } from '@dental/shared';
-import { raw } from 'express';
+import { json, raw } from 'express';
 import helmet, { type HelmetOptions } from 'helmet';
 import type { AppConfig } from './config/config.module.js';
 import { AUDIO_TYPES } from './dictation/speech.service.js';
@@ -23,6 +23,7 @@ export const HELMET_OPTIONS: HelmetOptions = {
 // dictado tiene su propio límite (MAX_AUDIO_BYTES) y solo se acepta como
 // audio/webm o audio/ogg.
 export const JSON_BODY_LIMIT = '100kb';
+export const RADIOGRAPH_BODY_LIMIT = '4.2mb';
 
 // Configuración HTTP compartida por main.ts y las pruebas, para que las
 // pruebas corran contra la misma app que producción. Llamar antes de init().
@@ -33,6 +34,9 @@ export function configureApp(app: INestApplication, config: Pick<AppConfig, 'web
   // El webhook de Stripe se verifica sobre el cuerpo crudo: va antes del
   // parser JSON, que deja pasar lo que ya se leyó.
   express.use('/v1/webhooks/stripe', raw({ type: 'application/json', limit: '256kb' }));
+  // La radiografía va en JSON como data URL (hasta 3 MB de imagen): solo esa
+  // ruta acepta un cuerpo grande.
+  express.use(/^\/v1\/patients\/[^/]+\/radiograph\/analyze$/, json({ limit: RADIOGRAPH_BODY_LIMIT }));
   express.useBodyParser('json', { limit: JSON_BODY_LIMIT });
   // El audio se lee solo en la ruta que lo transcribe: en cualquier otra, un
   // Content-Type de audio no hace que la API guarde 1 MB antes de autenticar.

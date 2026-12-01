@@ -15,6 +15,10 @@ export interface ModelRequest {
   system: string;
   message: string;
   signal: AbortSignal;
+  // Radiografía (fase 7): va antes del texto, como recomienda la API.
+  image?: { data: string; mediaType: 'image/png' | 'image/jpeg' };
+  // Esfuerzo; por defecto bajo (extracción contra un catálogo cerrado).
+  effort?: 'low' | 'medium' | 'high';
 }
 
 // Lo que el dictado necesita de un modelo: texto que llega por partes. Para
@@ -22,6 +26,8 @@ export interface ModelRequest {
 export interface LanguageModel {
   interpret(request: ModelRequest): AsyncIterable<string>;
   draftNote(request: ModelRequest): AsyncIterable<string>;
+  // Radiografía a hallazgos: el mismo JSON que interpret.
+  inspect(request: ModelRequest): AsyncIterable<string>;
 }
 
 export const LANGUAGE_MODEL = Symbol('LANGUAGE_MODEL');
@@ -49,7 +55,14 @@ export class ClaudeModel implements LanguageModel {
     return this.stream(request, false);
   }
 
-  private async *stream({ system, message, signal }: ModelRequest, structured: boolean): AsyncGenerator<string> {
+  inspect(request: ModelRequest): AsyncIterable<string> {
+    return this.stream(request, true);
+  }
+
+  private async *stream(
+    { system, message, signal, image, effort = 'low' }: ModelRequest,
+    structured: boolean,
+  ): AsyncGenerator<string> {
     try {
       const stream = this.client.beta.messages.stream(
         {
@@ -57,11 +70,19 @@ export class ClaudeModel implements LanguageModel {
           max_tokens: 16_000,
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
-          output_config: structured
-            ? { effort: 'low', format: betaZodOutputFormat(modelOutputSchema) }
-            : { effort: 'low' },
+          output_config: structured ? { effort, format: betaZodOutputFormat(modelOutputSchema) } : { effort },
           system,
-          messages: [{ role: 'user', content: message }],
+          messages: [
+            {
+              role: 'user',
+              content: image
+                ? [
+                    { type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } },
+                    { type: 'text', text: message },
+                  ]
+                : message,
+            },
+          ],
         },
         { signal },
       );

@@ -147,6 +147,12 @@ encontraron sólidos. Lo encontrado y cómo quedó:
   Neon limitada al proyecto y contraseñas propias en cada rama. Solo PRs del
   dueño; ni forks ni Dependabot.
 
+- **Radiografía con IA (ADR 0018).** La imagen se valida por sus bytes (PNG o
+  JPEG, hasta 3 MB; en PNG, dimensiones desde la cabecera antes de nada), se
+  manda al modelo y no se guarda. Solo la ruta de lectura acepta un cuerpo
+  grande. Usa la misma cuota de IA por persona y por clínica, y lo que propone
+  pasa por la revisión del doctor como el dictado.
+
 - **Token del link en el fragmento.** `/es/p#token`: el navegador no manda el
   fragmento al servidor, así el token no queda en los logs de Cloud Run ni en
   el `Referer`. La página del paciente además pide `no-referrer` y no se indexa.

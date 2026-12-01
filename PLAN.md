@@ -394,6 +394,16 @@ Martínez (tres consultas y tres etapas).
 | Previews por PR          | Hecho y verificado con el PR #2: proyecto de GCP aparte, rama de Neon con contraseñas propias, link en el PR y limpieza al cerrar (ADR 0017) |
 | 3D en la línea de tiempo | Hecho: el visor 3D muestra la boca de la consulta elegida en el deslizador                                                                   |
 
+### Fase 7 en detalle (extra)
+
+**Estado:** banco de pruebas hecho (ADR 0018): panorámicas sintéticas desde el
+odontograma con caries ocultas al azar, en nivel fácil y difícil, y lectura con
+Claude como sugerencia dentro de la ficha (radiografía de ejemplo con su
+calificación, o una subida por el doctor; la imagen no se guarda). En el caso
+más realista encuentra 19 de 24 caries ocultas, con la superficie correcta en
+todas y cero falsas alarmas. Queda como siguiente paso medir sobre un dataset
+público de panorámicas reales y, si conviene, entrenar un modelo propio.
+
 ## Herramientas para Claude Code
 
 - Skill de diseño: frontend-design (oficial de Anthropic). Impeccable queda fuera porque se solapa con ella.

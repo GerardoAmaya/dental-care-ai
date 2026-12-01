@@ -1,4 +1,5 @@
 import {
+  analyzeRadiographSchema,
   apiErrorSchema,
   checkoutRequestSchema,
   checkoutSchema,
@@ -22,6 +23,8 @@ import {
   patientViewSchema,
   priceListSchema,
   quoteSchema,
+  radiographResultSchema,
+  radiographSampleSchema,
   recordFindingsSchema,
   saveNoteSchema,
   sessionUserSchema,
@@ -407,6 +410,23 @@ export const ROUTES: Route[] = [
     response: dashboardSchema,
   },
 
+  {
+    method: 'post',
+    path: '/patients/:id/radiograph/sample',
+    summary: 'Panorámica sintética del paciente con caries ocultas (demo)',
+    tag: 'radiograph',
+    access: 'session',
+    response: radiographSampleSchema,
+  },
+  {
+    method: 'post',
+    path: '/patients/:id/radiograph/analyze',
+    summary: 'Lectura de una radiografía con IA (sugerencia; no registra ni guarda la imagen)',
+    tag: 'radiograph',
+    access: 'session',
+    body: analyzeRadiographSchema,
+    response: radiographResultSchema,
+  },
   { method: 'get', path: '/openapi.json', summary: 'Esta especificación', tag: 'meta', access: 'public' },
 ];
 

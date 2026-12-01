@@ -181,7 +181,9 @@
     "noPrice": "Sin precio",
     "dictationApplied": "{count, plural, one {Se agregó # hallazgo del dictado.} other {Se agregaron # hallazgos del dictado.}}",
     "historyDictation": "(por dictado)",
-    "toothHistory": "Historial de la pieza"
+    "toothHistory": "Historial de la pieza",
+    "radiographApplied": "{count, plural, one {Se agregó # hallazgo de la radiografía.} other {Se agregaron # hallazgos de la radiografía.}}",
+    "historyRadiograph": "(por radiografía)"
   },
   "Prices": {
     "title": "Precios",
@@ -425,5 +427,32 @@
     "reminderDetail": "Última consulta el {date}, hace {days} días. {count, plural, one {# tratamiento pendiente} other {# tratamientos pendientes}}.",
     "remind": "Recordar por WhatsApp",
     "whatsappText": "Hola {name}, te escribimos de {clinic}. Tienes tratamientos pendientes en tu plan. ¿Te agendamos la próxima cita?"
+  },
+  "Radiograph": {
+    "title": "Radiografía con IA",
+    "lead": "La IA lee una panorámica y sugiere hallazgos. Es una sugerencia, no un diagnóstico: revisa cada uno antes de agregarlo. La imagen no se guarda.",
+    "notConfigured": "La lectura con IA no está configurada en este entorno.",
+    "sample": "Usar una radiografía de ejemplo",
+    "upload": "Subir una radiografía",
+    "altSample": "Radiografía panorámica sintética del paciente",
+    "altUpload": "Radiografía panorámica subida",
+    "captionSample": "Panorámica sintética generada desde el odontograma, con caries ocultas al azar para ver qué encuentra la IA.",
+    "captionUpload": "Radiografía subida. Se envía a la IA para leerla y no se guarda.",
+    "analyze": "Leer con IA",
+    "analyzing": "Leyendo la radiografía",
+    "none": "La IA no encontró nada nuevo en la radiografía.",
+    "score": "La IA encontró {found} de {hidden} caries ocultas ({surface} en la superficie correcta) y dio {falseAlarms, plural, =0 {ninguna falsa alarma} one {# falsa alarma} other {# falsas alarmas}}.",
+    "answers": "Las caries ocultas eran: {list}.",
+    "reviewTitle": "Sugerencias de la IA",
+    "reviewLead": "Desmarca lo que no veas en la imagen. Solo se agrega lo marcado.",
+    "unrecognizedTitle": "Notado, sin hallazgo del catálogo",
+    "apply": "{count, plural, =0 {Agregar al odontograma} one {Agregar # hallazgo} other {Agregar # hallazgos}}",
+    "discard": "Descartar las sugerencias",
+    "errors": {
+      "sample": "No se pudo generar la radiografía de ejemplo.",
+      "file": "Sube una imagen PNG o JPEG de hasta 3 MB.",
+      "failed": "No se pudo leer la radiografía. Inténtalo de nuevo.",
+      "rateLimited": "Demasiadas lecturas seguidas. Espera un momento."
+    }
   }
 }

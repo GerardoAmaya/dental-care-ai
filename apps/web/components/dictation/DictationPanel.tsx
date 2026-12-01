@@ -7,21 +7,20 @@ import {
   keyString,
   MAX_TRANSCRIPT_CHARS,
   readNdjson,
-  surfaceName,
   transcriptSchema,
   type DictationCapabilities,
   type FindingOp,
-  type Proposal,
 } from '@dental/shared';
-import { Button, DURATION, EASE_OUT, Icon } from '@dental/ui';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Button, Icon } from '@dental/ui';
+import { MotionConfig } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ApiRequestError, apiFetch, apiStream, apiUpload } from '@/lib/api';
+import { ProposalList, rowOf, type ProposalRow } from './ProposalList';
 import styles from './dictation.module.css';
 
 type Phase = 'idle' | 'recording' | 'transcribing' | 'interpreting' | 'review' | 'applying';
-type Row = Proposal & { key: string; checked: boolean };
+type Row = ProposalRow;
 
 // Tope de grabación: Speech-to-Text síncrono acepta hasta 60 s.
 const MAX_RECORDING_SECONDS = 55;
@@ -32,10 +31,6 @@ function recordingType(): string | null {
   return (
     ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type)) ?? null
   );
-}
-
-function rowOf(proposal: Proposal, checked = true): Row {
-  return { ...proposal, key: keyString(keyOf(proposal.finding)), checked };
 }
 
 // Dictado con IA (fase 3). El doctor dicta o escribe, la IA propone hallazgos
@@ -52,8 +47,6 @@ export function DictationPanel({
   onFocusTooth: (tooth: number) => void;
 }) {
   const t = useTranslations('Dictation');
-  const c = useTranslations('Chart');
-  const o = useTranslations('Odontogram');
   const locale = useLocale();
   const id = useId();
   const [caps, setCaps] = useState<DictationCapabilities | null>(null);
@@ -210,12 +203,6 @@ export function DictationPanel({
     setRows((current) => current.map((row) => (row.key === key ? { ...row, checked: !row.checked } : row)));
   }
 
-  const describe = (row: Row) => {
-    const { finding } = row;
-    const where = finding.scope === 'surface' ? o(`surfaces.${surfaceName(finding.tooth, finding.surface)}`) : null;
-    return { what: o(`conditions.${finding.condition}`), where };
-  };
-
   if (!caps) return null;
   if (!caps.interpret) {
     return (
@@ -299,60 +286,7 @@ export function DictationPanel({
           <div className={styles.review} aria-busy={phase === 'interpreting'}>
             <h4 className={styles.subtitle}>{t('reviewTitle')}</h4>
             <p className={styles.hint}>{t('reviewLead')}</p>
-            <ul className={styles.proposals}>
-              <AnimatePresence initial={false}>
-                {rows.map((row) => {
-                  const { what, where } = describe(row);
-                  const status = c(`status.${row.finding.status}`);
-                  return (
-                    <motion.li
-                      key={row.key}
-                      layout="position"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: DURATION.base, ease: EASE_OUT }}
-                      className={styles.proposal}
-                      data-checked={row.checked}
-                    >
-                      <input
-                        id={`${id}-${row.key}`}
-                        type="checkbox"
-                        checked={row.checked}
-                        onChange={() => toggle(row.key)}
-                        disabled={phase === 'applying'}
-                      />
-                      <label htmlFor={`${id}-${row.key}`} className={styles.proposalBody}>
-                        <span className={styles.proposalLine}>
-                          <span className={styles.tooth}>{row.finding.tooth}</span>
-                          <span>{where ? t('itemSurface', { what, where }) : what}</span>
-                          <span
-                            className={styles.badge}
-                            data-pending={row.finding.status === 'diagnosis' || row.finding.status === 'planned'}
-                          >
-                            {row.kind === 'change' && row.previous
-                              ? t('changes', {
-                                  from: c(`status.${row.previous}`).toLocaleLowerCase(locale),
-                                  to: status.toLocaleLowerCase(locale),
-                                })
-                              : status}
-                          </span>
-                        </span>
-                        <q className={styles.quote}>{row.quote}</q>
-                      </label>
-                      <button
-                        type="button"
-                        className={styles.locate}
-                        onClick={() => onFocusTooth(row.finding.tooth)}
-                        aria-label={t('locate', { tooth: row.finding.tooth })}
-                      >
-                        <Icon name="tooth" size={18} />
-                      </button>
-                    </motion.li>
-                  );
-                })}
-              </AnimatePresence>
-            </ul>
+            <ProposalList rows={rows} disabled={phase === 'applying'} onToggle={toggle} onFocusTooth={onFocusTooth} />
             {phase === 'interpreting' ? <p className={styles.waiting}>{t('waiting')}</p> : null}
 
             {unrecognized.length > 0 ? (

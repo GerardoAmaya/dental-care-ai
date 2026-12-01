@@ -66,7 +66,7 @@ export function inverseOf(op: FindingOp, before: readonly Finding[]): FindingOp 
 export const MAX_OPS_PER_BATCH = 64;
 // De dónde salió el lote: a mano en el odontograma o confirmado desde un
 // dictado. El autor es siempre quien confirmó (la IA propone, no registra).
-export const FINDING_SOURCES = ['manual', 'dictation'] as const;
+export const FINDING_SOURCES = ['manual', 'dictation', 'radiograph'] as const;
 export const findingSourceSchema = z.enum(FINDING_SOURCES);
 export type FindingSource = z.infer<typeof findingSourceSchema>;
 export const recordFindingsSchema = z.object({

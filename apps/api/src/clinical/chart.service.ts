@@ -134,7 +134,7 @@ export class ChartService {
           data: {
             clinicId: session.clinicId,
             actorId: session.userId,
-            action: input.source === 'dictation' ? 'chart.record.dictation' : 'chart.record',
+            action: input.source === 'manual' ? 'chart.record' : `chart.record.${input.source}`,
             entityType: 'patient',
             entityId: patientId,
           },

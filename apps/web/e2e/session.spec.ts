@@ -379,3 +379,26 @@ test('el panel muestra a quién recordar y la línea de tiempo compara consultas
   await expect(page.getByRole('heading', { name: /Qué cambió del/ })).toBeVisible();
   await expect(page.getByText('En 36, endodoncia pasó de plan a realizado')).toBeVisible();
 });
+
+test('la radiografía de ejemplo se lee con IA y muestra la calificación y las respuestas', async ({
+  page,
+}, testInfo) => {
+  const patient = testInfo.project.name === 'mobile' ? /Gabriela Portillo/ : /Luis Fernando Cruz/;
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.getByRole('link', { name: patient }).click();
+  await page.getByText(/Consulta de hoy, atiende|empieza la consulta de hoy/).waitFor();
+  const start = page.getByRole('button', { name: 'Empezar la consulta de hoy' });
+  if (await start.isVisible()) await start.click();
+
+  const panel = page.getByRole('region', { name: 'Radiografía con IA' });
+  await expect(panel.getByText(/sugerencia, no un diagnóstico/)).toBeVisible();
+  await panel.getByRole('button', { name: 'Usar una radiografía de ejemplo' }).click();
+  await expect(panel.getByRole('img', { name: 'Radiografía panorámica sintética del paciente' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Leer con IA' }).click();
+  // El modelo de pruebas no ve imágenes: no encuentra nada y lo dice, con las
+  // respuestas a la vista.
+  await expect(panel.getByText(/La IA encontró 0 de \d+ caries ocultas/)).toBeVisible();
+  await expect(panel.getByText(/Las caries ocultas eran:/)).toBeVisible();
+  await expect(panel.getByRole('status').filter({ hasText: 'La IA no encontró nada nuevo' })).toBeVisible();
+});

@@ -295,3 +295,37 @@
   overflow-wrap: anywhere;
   line-height: var(--leading-normal);
 }
+
+/* Radiografía con IA */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radiograph {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.radiograph img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.score {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-brand) 10%, transparent);
+}
+
+.score p {
+  margin: 0;
+}

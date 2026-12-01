@@ -74,6 +74,11 @@ export class FakeModel implements LanguageModel {
     yield* inPieces(JSON.stringify(interpretByRules(transcript)));
   }
 
+  // No ve imágenes: en las pruebas, una radiografía no produce hallazgos.
+  async *inspect(): AsyncGenerator<string> {
+    yield JSON.stringify({ findings: [], unrecognized: [] });
+  }
+
   async *draftNote({ system }: ModelRequest): AsyncGenerator<string> {
     const english = system.includes('Write in English');
     yield* inPieces(

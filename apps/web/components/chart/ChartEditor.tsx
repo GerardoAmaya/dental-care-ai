@@ -29,6 +29,7 @@ import { formatCents } from '@/lib/format';
 import { Odontogram, WIDE, type ChartSelection } from '@dental/odontogram';
 import { DictationPanel } from '../dictation/DictationPanel';
 import { NotePanel } from '../dictation/NotePanel';
+import { RadiographPanel } from '../dictation/RadiographPanel';
 import { MouthViewer } from '../mouth/MouthViewer';
 import { PlanStages } from '../plan/PlanStages';
 import { Presentation } from '../mouth/Presentation';
@@ -319,6 +320,20 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           />
         ) : null}
 
+        {visit ? (
+          <RadiographPanel
+            patientId={patientId}
+            onApply={(ops) =>
+              save(ops, {
+                undoing: false,
+                source: 'radiograph',
+                message: t('radiographApplied', { count: ops.length }),
+              })
+            }
+            onFocusTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
+          />
+        ) : null}
+
         <div
           className={styles.editor}
           tabIndex={0}
@@ -509,6 +524,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
                     <span>
                       {event.op.op === 'record' ? t('historyRecord', values) : t('historyRemove', values)}
                       {event.source === 'dictation' ? ` ${t('historyDictation')}` : ''}
+                      {event.source === 'radiograph' ? ` ${t('historyRadiograph')}` : ''}
                     </span>
                     <time className={styles.time} dateTime={event.at}>
                       {format.dateTime(new Date(event.at), { dateStyle: 'short', timeStyle: 'short' })}

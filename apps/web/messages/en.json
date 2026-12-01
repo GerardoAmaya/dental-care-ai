@@ -181,7 +181,9 @@
     "noPrice": "No price",
     "dictationApplied": "{count, plural, one {Added # finding from the dictation.} other {Added # findings from the dictation.}}",
     "historyDictation": "(from dictation)",
-    "toothHistory": "Tooth history"
+    "toothHistory": "Tooth history",
+    "radiographApplied": "{count, plural, one {Added # finding from the radiograph.} other {Added # findings from the radiograph.}}",
+    "historyRadiograph": "(from radiograph)"
   },
   "Prices": {
     "title": "Prices",
@@ -425,5 +427,32 @@
     "reminderDetail": "Last visit on {date}, {days} days ago. {count, plural, one {# pending treatment} other {# pending treatments}}.",
     "remind": "Remind on WhatsApp",
     "whatsappText": "Hi {name}, this is {clinic}. You have pending treatments in your plan. Shall we book your next visit?"
+  },
+  "Radiograph": {
+    "title": "AI radiograph reading",
+    "lead": "The AI reads a panoramic and suggests findings. It is a suggestion, not a diagnosis: review each one before adding it. The image is not stored.",
+    "notConfigured": "AI reading is not set up in this environment.",
+    "sample": "Use a sample radiograph",
+    "upload": "Upload a radiograph",
+    "altSample": "Synthetic panoramic radiograph of the patient",
+    "altUpload": "Uploaded panoramic radiograph",
+    "captionSample": "Synthetic panoramic generated from the chart, with randomly hidden caries to see what the AI finds.",
+    "captionUpload": "Uploaded radiograph. It is sent to the AI to be read and is not stored.",
+    "analyze": "Read with AI",
+    "analyzing": "Reading the radiograph",
+    "none": "The AI found nothing new in the radiograph.",
+    "score": "The AI found {found} of {hidden} hidden caries ({surface} on the right surface) with {falseAlarms, plural, =0 {no false alarms} one {# false alarm} other {# false alarms}}.",
+    "answers": "The hidden caries were: {list}.",
+    "reviewTitle": "AI suggestions",
+    "reviewLead": "Uncheck anything you do not see in the image. Only checked items are added.",
+    "unrecognizedTitle": "Noticed, with no catalog finding",
+    "apply": "{count, plural, =0 {Add to the chart} one {Add # finding} other {Add # findings}}",
+    "discard": "Discard the suggestions",
+    "errors": {
+      "sample": "The sample radiograph could not be generated.",
+      "file": "Upload a PNG or JPEG image up to 3 MB.",
+      "failed": "The radiograph could not be read. Try again.",
+      "rateLimited": "Too many readings in a row. Wait a moment."
+    }
   }
 }
