@@ -1,4 +1,4 @@
-# 0020. Despertar la API antes de entrar y arrancar con más CPU, sin instancias fijas
+# 0020. Arranque en frío de la API: despertarla antes de entrar y empaquetarla, sin instancias fijas
 
 - Estado: aceptada
 - Fecha: 2026-12-01
@@ -33,6 +33,32 @@ Opciones 2 y 3 juntas. La web llama a `GET /v1/wake` (pública, sin respuesta,
 con límite por IP) al abrir la portada y el login: enciende la API y despierta
 Neon con un `SELECT 1`. Terraform activa `startup_cpu_boost` en la API y la
 web.
+
+## Revisión (2026-12-01): la API se empaqueta
+
+Motivo nuevo, medido después de desplegar las opciones 2 y 3: el arranque con
+más CPU no mostró mejora (dos arranques de despliegue de 19,5 y 23,1 s), y el
+registro de arranque dice que Node tardó 19,2 s en quedar listo de los 20 s de
+la instancia. El tiempo se iba dentro de Node, no en encender el contenedor.
+La misma imagen con un CPU en local quedaba lista en 1,7 s: la diferencia es
+que en Cloud Run cada archivo que se lee al arrancar una instancia nueva cuesta
+mucho más, y la API leía unos 2,300 de una imagen con 31,819 (la web, con
+1,589 archivos, arranca en unos 2,5 s).
+
+Se adopta la opción 4: `apps/api/scripts/bundle.mjs` junta la salida de tsc
+con esbuild en `main.mjs` e `instrumentation.mjs` (tsc conserva la metadata de
+decoradores que Nest necesita) y copia con `@vercel/nft` solo lo que queda
+fuera del paquete: `express` y `pg` (OpenTelemetry los parchea al cargarse) y
+los módulos nativos. Las pruebas del navegador corren contra la API
+empaquetada, igual que producción.
+
+| Imagen de la API     | Archivos | Tamaño | Lista con 1 CPU en local |
+| -------------------- | -------- | ------ | ------------------------ |
+| Antes (node_modules) | 31,819   | 499 MB | 2,4 s                    |
+| Empaquetada          | 275      | 187 MB | 1,1 s (Node: 0,7 s)      |
+
+El resultado en Cloud Run se agrega aquí al medirlo. Las trazas de Express no
+salían ni antes ni ahora (solo HTTP y PostgreSQL): queda pendiente aparte.
 
 ## Consecuencias
 

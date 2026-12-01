@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-// Flujo completo en un navegador real: web (next start) + API (dist) contra
+// Flujo completo en un navegador real: web (next start) + API (empaquetada) contra
 // la base dental_test, sembrada antes de arrancar la API. Puerto propio (3100) para no
 // chocar con otro servidor en el 3000.
 const rootEnv = path.resolve(import.meta.dirname, '../../.env');
@@ -39,7 +39,8 @@ export default defineConfig({
       // La base se prepara aquí y no en globalSetup: Playwright levanta los
       // servidores antes del globalSetup, y con la API ya conectada a
       // dental_test el dueño no puede borrarla.
-      command: 'pnpm run test:db:prepare && node dist/main.js',
+      // La API empaquetada, igual que en producción (ADR 0020).
+      command: 'pnpm run test:db:prepare && node scripts/bundle.mjs && node bundle/main.mjs',
       cwd: '../api',
       url: `http://127.0.0.1:${API_PORT}/health`,
       reuseExistingServer: false,

@@ -1,6 +1,8 @@
 # Dependencias y builds
 node_modules/
 dist/
+apps/api/bundle/
+apps/api/bundle-meta.json
 .next/
 out/
 .turbo/

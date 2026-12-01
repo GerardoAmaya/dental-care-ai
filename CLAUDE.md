@@ -126,7 +126,8 @@ help-files/          material de origen del plan (no se versiona)
 ## Observabilidad
 
 - API: `apps/api/src/instrumentation.ts` se carga con `node --import` antes que
-  la app. Sentry solo con `SENTRY_DSN`; trazas solo con `TRACING_EXPORTER`
+  la app. En la imagen la API va empaquetada (`scripts/bundle.mjs`, ADR 0020):
+  un módulo que OpenTelemetry deba parchear va en `EXTERNAL`. Sentry solo con `SENTRY_DSN`; trazas solo con `TRACING_EXPORTER`
   (`gcp` en Cloud Run, `console` en local). Web: `apps/web/instrumentation.ts`
   (errores del servidor a Sentry, solo con DSN).
 - Nunca datos clínicos ni credenciales en logs, trazas o Sentry: sin PII, sin

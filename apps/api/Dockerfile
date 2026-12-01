@@ -36,29 +36,18 @@ RUN pnpm --filter @dental/shared build && pnpm --filter @dental/api build
 FROM build AS deploy
 RUN --mount=type=cache,id=dental-pnpm,target=/pnpm-store \
     pnpm --filter @dental/api deploy --prod --legacy --store-dir /pnpm-store /out
+# La API empaquetada en dos archivos, más los pocos módulos que quedan fuera
+# del paquete (ADR 0020): en Cloud Run, leer miles de archivos al arrancar
+# costaba ~19 s.
+RUN node apps/api/scripts/bundle.mjs /out
 
 # ---------- Runtime ----------
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=deploy --chown=node:node /out/package.json ./package.json
-# @prisma/client enlaza el CLI de Prisma como peer opcional con todo su árbol
-# (Studio, PGlite, TypeScript, React): unos 200 MB que la API nunca carga. El
-# cliente generado solo usa @prisma/client/runtime y el adaptador pg.
-COPY --from=deploy --chown=node:node \
-  --exclude=.pnpm/prisma@* \
-  --exclude=.pnpm/@prisma+studio-core@* \
-  --exclude=.pnpm/@prisma+engines@* \
-  --exclude=.pnpm/@prisma+dev@* \
-  --exclude=.pnpm/@prisma+config@* \
-  --exclude=.pnpm/effect@* \
-  --exclude=.pnpm/typescript@* \
-  --exclude=.pnpm/@electric-sql+pglite@* \
-  --exclude=.pnpm/react-dom@* \
-  /out/node_modules ./node_modules
-COPY --from=deploy --chown=node:node /out/dist ./dist
+COPY --from=deploy --chown=node:node /out/bundle ./
 USER node
 # Cloud Run asigna PORT (8080); la API escucha en 0.0.0.0 cuando lo recibe.
 ENV PORT=8080
 EXPOSE 8080
-CMD ["node", "--import", "./dist/instrumentation.js", "dist/main.js"]
+CMD ["node", "--import", "./instrumentation.mjs", "main.mjs"]
