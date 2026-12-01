@@ -14,6 +14,7 @@
 // Escribe <raíz>/bundle: el paquete debe quedar dentro de la raíz para que los
 // módulos externos se resuelvan desde ahí.
 import { cpSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { nodeFileTrace } from '@vercel/nft';
 import { build } from 'esbuild';
@@ -44,6 +45,31 @@ const EXTERNAL = [
   '@fastify/*',
 ];
 
+// OpenTelemetry solo parchea lo que se carga con require: un `import` de ESM no
+// pasa por sus ganchos, y Nest importa express así. Este plugin cambia ese
+// import por un require (que sí pasa por los ganchos) con las mismas
+// exportaciones; sin él no hay trazas de rutas ni de middleware.
+const REQUIRED_AT_RUNTIME = ['express'];
+const requireFromRoot = createRequire(path.join(root, 'package.json'));
+const loadThroughRequire = {
+  name: 'load-through-require',
+  setup(build) {
+    const filter = new RegExp(`^(${REQUIRED_AT_RUNTIME.join('|')})$`);
+    build.onResolve({ filter }, (args) =>
+      args.kind === 'require-call'
+        ? { path: args.path, external: true }
+        : { path: args.path, namespace: 'load-through-require' },
+    );
+    build.onLoad({ filter: /.*/, namespace: 'load-through-require' }, (args) => {
+      const names = Object.keys(requireFromRoot(args.path)).filter((name) => /^[A-Za-z_$][\w$]*$/.test(name));
+      const lines = [`const loaded = require(${JSON.stringify(args.path)});`, 'export default loaded;'];
+      for (const name of names) lines.push(`const _${name} = loaded[${JSON.stringify(name)}];`);
+      lines.push(`export { ${names.map((name) => `_${name} as ${name}`).join(', ')} };`);
+      return { contents: lines.join('\n'), loader: 'js', resolveDir: root };
+    });
+  },
+};
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
@@ -61,7 +87,8 @@ const result = await build({
   // Nest y los logs usan los nombres de las clases.
   keepNames: true,
   sourcemap: false,
-  external: EXTERNAL,
+  external: EXTERNAL.filter((name) => !REQUIRED_AT_RUNTIME.includes(name)),
+  plugins: [loadThroughRequire],
   absWorkingDir: root,
   nodePaths: [path.join(root, 'node_modules')],
   metafile: true,
@@ -83,10 +110,15 @@ writeFileSync(path.join(root, 'bundle-meta.json'), JSON.stringify(result.metafil
 
 // Copia solo los archivos de node_modules que los externos necesitan,
 // respetando los enlaces simbólicos de pnpm.
-const { fileList } = await nodeFileTrace([path.join(out, 'main.mjs'), path.join(out, 'instrumentation.mjs')], {
-  base: root,
-  processCwd: root,
-});
+// Lo que carga el plugin de arriba no lo ve nft: se le pasa directo.
+const runtimeEntries = REQUIRED_AT_RUNTIME.map((name) => requireFromRoot.resolve(name));
+const { fileList } = await nodeFileTrace(
+  [path.join(out, 'main.mjs'), path.join(out, 'instrumentation.mjs'), ...runtimeEntries],
+  {
+    base: root,
+    processCwd: root,
+  },
+);
 let copied = 0;
 for (const file of [...fileList].sort()) {
   if (!file.startsWith('node_modules/')) continue;
@@ -100,6 +132,17 @@ for (const file of [...fileList].sort()) {
   } else if (stat.isFile()) {
     cpSync(from, to);
     copied += 1;
+  }
+}
+// El enlace de pnpm (node_modules/<nombre>) de lo que carga el plugin: nft
+// copió los archivos reales, no el enlace por el que Node los encuentra.
+for (const name of REQUIRED_AT_RUNTIME) {
+  const link = path.join('node_modules', name);
+  const to = path.join(out, link);
+  if (lstatSync(path.join(root, link)).isSymbolicLink()) {
+    mkdirSync(path.dirname(to), { recursive: true });
+    rmSync(to, { force: true });
+    symlinkSync(readlinkSync(path.join(root, link)), to);
   }
 }
 console.log(

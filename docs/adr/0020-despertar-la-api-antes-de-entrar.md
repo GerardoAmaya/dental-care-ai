@@ -57,8 +57,14 @@ empaquetada, igual que producción.
 | Antes (node_modules) | 31,819   | 499 MB | 2,4 s                    |
 | Empaquetada          | 275      | 187 MB | 1,1 s (Node: 0,7 s)      |
 
-El resultado en Cloud Run se agrega aquí al medirlo. Las trazas de Express no
-salían ni antes ni ahora (solo HTTP y PostgreSQL): queda pendiente aparte.
+El resultado en Cloud Run se agrega aquí al medirlo.
+
+Las trazas de Express no salían ni antes del paquete: OpenTelemetry solo
+parchea lo que se carga con `require`, y Nest importa `express` con `import` de
+ESM, que no pasa por esos ganchos (`pg` sí se carga con `require`). El script
+del paquete cambia ese import por un `require` con las mismas exportaciones.
+Ahora salen las de middleware y rutas, y la traza de entrada lleva la ruta en
+su nombre (`GET /v1/patients`).
 
 ## Consecuencias
 
