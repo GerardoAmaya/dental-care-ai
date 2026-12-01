@@ -18,7 +18,17 @@ export interface CheckoutResult {
   paid: boolean;
 }
 
-export type WebhookOutcome = { kind: 'paid' | 'expired'; ref: string } | { kind: 'ignored' };
+// Lo cobrado según el proveedor: se compara con el monto del pago antes de
+// darlo por pagado.
+export interface Charged {
+  amountCents: number;
+  currency: string;
+}
+
+export type WebhookOutcome =
+  { kind: 'paid'; ref: string; charged: Charged } | { kind: 'expired'; ref: string } | { kind: 'ignored' };
+
+export type ProviderStatus = { kind: 'paid'; charged: Charged } | { kind: 'open' } | { kind: 'expired' };
 
 export class InvalidWebhookError extends Error {}
 
@@ -30,13 +40,17 @@ export interface PaymentProvider {
   expire(ref: string): Promise<void>;
   // Estado del intento consultado al proveedor: respaldo del webhook cuando el
   // paciente vuelve de pagar (el webhook puede tardar o, en local, no llegar).
-  status(ref: string): Promise<'paid' | 'open' | 'expired'>;
+  status(ref: string): Promise<ProviderStatus>;
   // Verifica la firma y traduce el evento. Lanza InvalidWebhookError si la
   // firma no es válida.
   parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome>;
 }
 
 export const PAYMENT_PROVIDER = Symbol('PAYMENT_PROVIDER');
+
+function charged(session: Stripe.Checkout.Session): Charged {
+  return { amountCents: session.amount_total ?? -1, currency: (session.currency ?? '').toLowerCase() };
+}
 
 // Stripe Checkout en modo prueba: la página de pago es de Stripe, así que la
 // tarjeta nunca toca esta app. La configuración rechaza llaves que no sean de
@@ -88,10 +102,10 @@ export class StripeProvider implements PaymentProvider {
     }
   }
 
-  async status(ref: string): Promise<'paid' | 'open' | 'expired'> {
+  async status(ref: string): Promise<ProviderStatus> {
     const session = await this.stripe.checkout.sessions.retrieve(ref);
-    if (session.payment_status === 'paid') return 'paid';
-    return session.status === 'expired' ? 'expired' : 'open';
+    if (session.payment_status === 'paid') return { kind: 'paid', charged: charged(session) };
+    return session.status === 'expired' ? { kind: 'expired' } : { kind: 'open' };
   }
 
   async parseWebhook(raw: Buffer, signature: string | undefined): Promise<WebhookOutcome> {
@@ -104,7 +118,9 @@ export class StripeProvider implements PaymentProvider {
     }
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const session = event.data.object;
-      return session.payment_status === 'paid' ? { kind: 'paid', ref: session.id } : { kind: 'ignored' };
+      return session.payment_status === 'paid'
+        ? { kind: 'paid', ref: session.id, charged: charged(session) }
+        : { kind: 'ignored' };
     }
     if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
       return { kind: 'expired', ref: event.data.object.id };
@@ -124,8 +140,8 @@ export class FakeProvider implements PaymentProvider {
 
   async expire(): Promise<void> {}
 
-  async status(): Promise<'paid'> {
-    return 'paid';
+  async status(): Promise<ProviderStatus> {
+    return { kind: 'open' };
   }
 
   async parseWebhook(): Promise<WebhookOutcome> {

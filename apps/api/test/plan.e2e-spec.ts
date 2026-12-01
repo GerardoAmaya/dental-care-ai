@@ -326,12 +326,20 @@ describe('webhook de Stripe', () => {
     await app.close();
   });
 
-  function event(type: string, sessionId: string): string {
+  function event(type: string, sessionId: string, amount = 4500): string {
     return JSON.stringify({
       id: `evt_${randomUUID()}`,
       object: 'event',
       type,
-      data: { object: { id: sessionId, object: 'checkout.session', payment_status: 'paid' } },
+      data: {
+        object: {
+          id: sessionId,
+          object: 'checkout.session',
+          payment_status: 'paid',
+          amount_total: amount,
+          currency: 'usd',
+        },
+      },
     });
   }
 
@@ -380,6 +388,14 @@ describe('webhook de Stripe', () => {
     await send(forged).expect(400);
     // Cuerpo cambiado con la firma del original.
     await send(signed, payload.replace('paid', 'unpaid')).expect(400);
+
+    // Firmado pero con otro monto: se acepta el aviso y la etapa no se paga.
+    const short = event('checkout.session.completed', sessionId, 100);
+    await send(stripe.webhooks.generateTestHeaderString({ payload: short, secret: WEBHOOK_SECRET }), short).expect(200);
+    const unpaid = treatmentPlanSchema.parse(
+      (await http().get(`/v1/patients/${patientId}/plan`).set('Cookie', dentist)).body,
+    );
+    expect(unpaid.stages[0]!.status).toBe('accepted');
 
     await send(signed).expect(200);
     await send(signed).expect(200);

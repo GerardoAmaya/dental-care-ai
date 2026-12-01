@@ -32,7 +32,13 @@ import { ClinicDb, type ClinicTx } from '../common/clinic-db.service.js';
 import type { SessionContext } from '../common/session.js';
 import { APP_CONFIG, type AppConfig } from '../config/config.module.js';
 import { buildSignedConsent, developmentCertificate } from './consent-pdf.js';
-import { InvalidWebhookError, PAYMENT_PROVIDER, type PaymentProvider } from './payments.js';
+import {
+  InvalidWebhookError,
+  PAYMENT_PROVIDER,
+  type Charged,
+  type PaymentProvider,
+  type ProviderStatus,
+} from './payments.js';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -326,7 +332,10 @@ export class PlanService {
         where: { id: prepared.payment.id },
         data: { providerRef: result.ref, updatedAt: new Date() },
       });
-      if (result.paid) await this.markPaid(tx, prepared.payment.id);
+      // El proveedor de pruebas cobra en el acto exactamente el monto pedido.
+      if (result.paid) {
+        await this.markPaid(tx, prepared.payment.id, { amountCents: prepared.payment.amountCents, currency: 'usd' });
+      }
     });
     return { url: result.url };
   }
@@ -350,16 +359,16 @@ export class PlanService {
       }),
     );
     for (const payment of pending) {
-      let status: 'paid' | 'open' | 'expired';
+      let status: ProviderStatus;
       try {
         status = await provider.status(payment.providerRef!);
       } catch {
         // El proveedor no respondió: queda el webhook.
         continue;
       }
-      if (status === 'open') continue;
+      if (status.kind === 'open') continue;
       await this.asPatient(claims, async (tx) => {
-        if (status === 'paid') await this.markPaid(tx, payment.id);
+        if (status.kind === 'paid') await this.markPaid(tx, payment.id, status.charged);
         else
           await tx.payment.updateMany({
             where: { id: payment.id, status: 'pending' },
@@ -388,7 +397,7 @@ export class PlanService {
       // Un evento de otro intento o de otro sistema: se acepta y se ignora.
       if (!payment) return;
       await ClinicDb.setClinic(tx, payment.clinicId);
-      if (outcome.kind === 'paid') await this.markPaid(tx, payment.id);
+      if (outcome.kind === 'paid') await this.markPaid(tx, payment.id, outcome.charged);
       else if (payment.status === 'pending') {
         await tx.payment.update({ where: { id: payment.id }, data: { status: 'expired', updatedAt: new Date() } });
       }
@@ -397,9 +406,14 @@ export class PlanService {
 
   // Idempotente: un webhook repetido no cambia nada. Si la etapa ya estaba
   // pagada por otro intento, se deja constancia: hay que devolver ese cobro.
-  private async markPaid(tx: ClinicTx, paymentId: string): Promise<void> {
+  // Lo cobrado tiene que ser exactamente el monto del pago, en dólares.
+  private async markPaid(tx: ClinicTx, paymentId: string, charged: Charged): Promise<void> {
     const payment = await tx.payment.findFirstOrThrow({ where: { id: paymentId } });
     if (payment.status === 'succeeded') return;
+    if (charged.amountCents !== payment.amountCents || charged.currency !== 'usd') {
+      this.logger.error(`Lo cobrado no coincide con el pago ${payment.id}: no se marca como pagado`);
+      return;
+    }
     const stage = await tx.planStage.findFirstOrThrow({ where: { id: payment.stageId } });
     if (stage.status === 'paid') {
       this.logger.warn(`Cobro duplicado en una etapa ya pagada (pago ${payment.id}): requiere devolución`);
