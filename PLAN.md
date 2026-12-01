@@ -384,13 +384,15 @@ Martínez (tres consultas y tres etapas).
 
 ### Fase 6 en detalle
 
-| Bloque                  | Estado                                                                                                                           |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Auditoría de seguridad  | Hecha: revisión independiente de las fases 3 a 5, una alta y seis bajas o medias corregidas y probadas (SECURITY.md)             |
-| Rendimiento             | Medido en producción: 3D visible en unos 2 s en celular simulado (CPU ×4, red lenta), 241 KB del 3D, LCP de la portada 0,5 s     |
-| Caso de estudio         | Hecho: [docs/case-study.md](docs/case-study.md), en inglés                                                                       |
-| Video de 90 segundos    | Pendiente (lo graba el dueño): dictar, ver el odontograma llenarse, abrir el link en el celular, firmar y pagar la primera etapa |
-| Verificación en celular | Pendiente (el dueño): fases 0 a 5 y la grabación de audio en un teléfono real                                                    |
+| Bloque                   | Estado                                                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Auditoría de seguridad   | Hecha: revisión independiente de las fases 3 a 5, una alta y seis bajas o medias corregidas y probadas (SECURITY.md)             |
+| Rendimiento              | Medido en producción: 3D visible en unos 2 s en celular simulado (CPU ×4, red lenta), 241 KB del 3D, LCP de la portada 0,5 s     |
+| Caso de estudio          | Hecho: [docs/case-study.md](docs/case-study.md), en inglés                                                                       |
+| Video de 90 segundos     | Pendiente (lo graba el dueño): dictar, ver el odontograma llenarse, abrir el link en el celular, firmar y pagar la primera etapa |
+| Verificación en celular  | Pendiente (el dueño): fases 0 a 5 y la grabación de audio en un teléfono real                                                    |
+| Previews por PR          | Infraestructura y workflow listos (ADR 0017); se activan cuando exista el secreto NEON_PREVIEW_API_KEY                           |
+| 3D en la línea de tiempo | Hecho: el visor 3D muestra la boca de la consulta elegida en el deslizador                                                       |
 
 ## Herramientas para Claude Code
 

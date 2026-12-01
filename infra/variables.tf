@@ -84,3 +84,9 @@ variable "stripe_webhook_secret" {
   default     = ""
   sensitive   = true
 }
+
+variable "preview_actor" {
+  description = "Usuario de GitHub cuyos PRs pueden desplegar un preview."
+  type        = string
+  default     = "GerardoAmaya"
+}

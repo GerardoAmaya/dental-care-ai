@@ -1,0 +1,194 @@
+name: preview
+
+# Un preview por PR (docs/adr/0017): rama propia de Neon y dos servicios de
+# Cloud Run (pr-N-api y pr-N-web) con identidad aparte de producción. Al cerrar
+# el PR se borran. Se salta sin fallar si faltan las variables o la llave de
+# Neon, y nunca corre para forks ni para Dependabot.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+env:
+  REGION: us-east1
+  PROJECT_NUMBER: '548809583346'
+  REPOSITORY: us-east1-docker.pkg.dev/dental-care-ai/dental
+  PR: ${{ github.event.pull_request.number }}
+  NEON_API: https://console.neon.tech/api/v2/projects/${{ vars.NEON_PROJECT_ID }}
+
+jobs:
+  deploy:
+    if: >-
+      github.event.action != 'closed' &&
+      vars.GCP_PREVIEW_SA != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: ¿Hay llave de Neon?
+        id: gate
+        env:
+          NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+        run: |
+          if [ -z "${NEON_KEY}" ]; then
+            echo "::notice::Sin NEON_PREVIEW_API_KEY: no se despliega el preview."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.ready == 'true'
+
+      - name: Rama de Neon con contraseñas propias
+        if: steps.gate.outputs.ready == 'true'
+        id: neon
+        env:
+          NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+        run: |
+          neon() { curl -sf -H "Authorization: Bearer ${NEON_KEY}" -H 'Accept: application/json' -H 'Content-Type: application/json' "$@"; }
+          NAME="preview/pr-${PR}"
+          BRANCH_ID="$(neon "${NEON_API}/branches" | python3 -c "import json,sys; print(next((b['id'] for b in json.load(sys.stdin)['branches'] if b['name']=='${NAME}'), ''))")"
+          if [ -z "${BRANCH_ID}" ]; then
+            # Copia de producción: solo datos ficticios de la demo.
+            BRANCH_ID="$(neon -X POST "${NEON_API}/branches" -d "{\"branch\":{\"name\":\"${NAME}\"},\"endpoints\":[{\"type\":\"read_write\"}]}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["branch"]["id"])')"
+          fi
+          for i in $(seq 1 30); do
+            HOST="$(neon "${NEON_API}/branches/${BRANCH_ID}/endpoints" | python3 -c "import json,sys; e=[x for x in json.load(sys.stdin)['endpoints'] if x['type']=='read_write']; print(e[0]['host'] if e and e[0].get('current_state') in ('idle','active') else '')")"
+            [ -n "${HOST}" ] && break
+            sleep 5
+          done
+          [ -n "${HOST}" ]
+          # El dueño de la rama recibe una contraseña nueva, solo de la rama: el
+          # preview nunca conoce la de producción.
+          OWNER_PASSWORD=""
+          for i in $(seq 1 12); do
+            OWNER_PASSWORD="$(neon -X POST "${NEON_API}/branches/${BRANCH_ID}/roles/dental_owner/reset_password" | python3 -c 'import json,sys; print(json.load(sys.stdin)["role"]["password"])' || true)"
+            [ -n "${OWNER_PASSWORD}" ] && break
+            sleep 5
+          done
+          [ -n "${OWNER_PASSWORD}" ]
+          APP_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::${OWNER_PASSWORD}"
+          echo "::add-mask::${APP_PASSWORD}"
+          POOLER="${HOST/./-pooler.}"
+          {
+            echo "owner_url=postgresql://dental_owner:${OWNER_PASSWORD}@${HOST}/dental?sslmode=verify-full&connect_timeout=30"
+            echo "app_url=postgresql://dental_app:${APP_PASSWORD}@${POOLER}/dental?sslmode=verify-full"
+            echo "app_password=${APP_PASSWORD}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6
+        if: steps.gate.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Migraciones en la rama y login de dental_app
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          DATABASE_OWNER_URL: ${{ steps.neon.outputs.owner_url }}
+          DATABASE_APP_PASSWORD: ${{ steps.neon.outputs.app_password }}
+        run: |
+          pnpm install --frozen-lockfile --filter @dental/api...
+          pnpm --filter @dental/shared build
+          for attempt in 1 2 3; do
+            pnpm --filter @dental/api db:migrate && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 10
+          done
+          pnpm --filter @dental/api db:app-role
+
+      - uses: google-github-actions/auth@v3
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          workload_identity_provider: ${{ vars.GCP_PREVIEW_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_PREVIEW_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+        if: steps.gate.outputs.ready == 'true'
+
+      - name: Imágenes
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          TAG="pr-${PR}-$(git rev-parse --short=12 HEAD)"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          docker build -f apps/api/Dockerfile -t "${REPOSITORY}/api:${TAG}" .
+          docker build -f apps/web/Dockerfile -t "${REPOSITORY}/web:${TAG}" .
+          docker push "${REPOSITORY}/api:${TAG}"
+          docker push "${REPOSITORY}/web:${TAG}"
+
+      - name: Desplegar pr-N-api y pr-N-web
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ steps.neon.outputs.app_url }}
+        run: |
+          API_URL="https://pr-${PR}-api-${PROJECT_NUMBER}.${REGION}.run.app"
+          WEB_URL="https://pr-${PR}-web-${PROJECT_NUMBER}.${REGION}.run.app"
+          # Sin IA, sin pagos ni voz a texto; certificado y JWT desechables.
+          JWT="$(openssl rand -hex 32)"
+          echo "::add-mask::${JWT}"
+          openssl req -x509 -newkey rsa:2048 -nodes -subj "/CN=preview" -days 7 -keyout p.key -out p.crt 2>/dev/null
+          openssl pkcs12 -export -inkey p.key -in p.crt -passout pass:preview -out p.p12
+          CERT="$(base64 -w0 p.p12)"
+          rm p.key p.crt p.p12
+          COMMON="--region=${REGION} --service-account=${{ vars.GCP_PREVIEW_RUNTIME_SA }} --allow-unauthenticated --min-instances=0 --max-instances=1 --quiet"
+          gcloud run deploy "pr-${PR}-api" ${COMMON} --image "${REPOSITORY}/api:${TAG}" \
+            --set-env-vars "^@^NODE_ENV=production@TRUST_PROXY=1@DEMO_ENABLED=true@AI_PROVIDER=none@PAYMENT_PROVIDER=none@APP_VERSION=${TAG}@WEB_ORIGIN=${WEB_URL}@DATABASE_URL=${APP_URL}@JWT_SECRET=${JWT}@CLINIC_CERT_P12=${CERT}@CLINIC_CERT_PASSWORD=preview"
+          gcloud run deploy "pr-${PR}-web" ${COMMON} --image "${REPOSITORY}/web:${TAG}" \
+            --set-env-vars "^@^API_URL=${API_URL}@APP_VERSION=${TAG}"
+          for i in 1 2 3 4 5 6; do
+            curl -sf --max-time 30 "${API_URL}/health" >/dev/null && break
+            sleep 10
+          done
+          curl -sf --max-time 30 -o /dev/null "${WEB_URL}/es"
+          echo "WEB_URL=${WEB_URL}" >> "$GITHUB_ENV"
+
+      - name: Link en el PR
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BODY="Preview: ${WEB_URL}/es (demo con datos ficticios, sin IA ni pagos; rama de Neon preview/pr-${PR}). Se borra al cerrar el PR."
+          gh pr comment "${PR}" --repo "${{ github.repository }}" --edit-last --body "${BODY}" 2>/dev/null \
+            || gh pr comment "${PR}" --repo "${{ github.repository }}" --body "${BODY}"
+
+  cleanup:
+    if: >-
+      github.event.action == 'closed' &&
+      vars.GCP_PREVIEW_SA != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_PREVIEW_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_PREVIEW_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Borrar servicios y rama
+        env:
+          NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+        run: |
+          for svc in "pr-${PR}-api" "pr-${PR}-web"; do
+            gcloud run services delete "${svc}" --region "${REGION}" --quiet || true
+          done
+          if [ -n "${NEON_KEY}" ]; then
+            neon() { curl -sf -H "Authorization: Bearer ${NEON_KEY}" -H 'Accept: application/json' "$@"; }
+            BRANCH_ID="$(neon "${NEON_API}/branches" | python3 -c "import json,sys; print(next((b['id'] for b in json.load(sys.stdin)['branches'] if b['name']=='preview/pr-${PR}'), ''))")"
+            [ -n "${BRANCH_ID}" ] && neon -X DELETE "${NEON_API}/branches/${BRANCH_ID}" >/dev/null && echo "Rama preview/pr-${PR} borrada."
+          fi
