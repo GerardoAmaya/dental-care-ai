@@ -46,9 +46,11 @@ opción 1 queda como siguiente paso.
   | Difícil, odontograma solo con trabajo previo, esfuerzo medio | 22 de 24 (92 %)     | 22 de 22            | 0              | 5,9 s   |
   | Difícil, con caries ya registradas y tratamientos planeados  | 19 de 24 (79 %)     | 19 de 19            | 0              | 5,8 s   |
 
-  La última es la más parecida a un paciente real. Los fallos se concentran
-  en caries muy pequeñas y de poco contraste. En ningún caso el burnout
-  cervical produjo una falsa alarma.
+| Fácil, con caries ya registradas y tratamientos planeados | 24 de 24 (100 %) | 24 de 24 | 0 | 5,6 s |
+
+Las dos últimas son las más parecidas a un paciente real. Los fallos se concentran
+en caries muy pequeñas y de poco contraste. En ningún caso el burnout
+cervical produjo una falsa alarma.
 
 - Dos correcciones salieron de probar con un paciente real de la demo: el
   generador dibujaba como existentes los tratamientos planeados (una
