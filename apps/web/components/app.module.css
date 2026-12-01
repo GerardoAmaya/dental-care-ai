@@ -8,6 +8,11 @@
   max-width: 44rem;
 }
 
+/* Secciones que necesitan todo el ancho (precios con su nota al lado). */
+.page > .wide {
+  max-width: none;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;

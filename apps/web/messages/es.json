@@ -92,7 +92,16 @@
       "generic": "No se pudo entrar. Vuelve a intentarlo."
     },
     "demoTitle": "Probar sin cuenta",
-    "formTitle": "Entrar con tu cuenta"
+    "formTitle": "Entrar con tu cuenta",
+    "showcase": {
+      "alt": "Radiografía panorámica sintética con una caries marcada por la IA en la pieza 26",
+      "caption": "La IA marcó una caries en la 26 que no se dictó. La dentista decide si entra al expediente.",
+      "tries": {
+        "dictate": "Dicta una consulta y mira cómo se marca la boca en 3D.",
+        "read": "Sube una radiografía y revisa lo que sugiere la IA.",
+        "share": "Arma el plan y mándalo al celular del paciente para firmar y pagar."
+      }
+    }
   },
   "App": {
     "title": "Mi clínica",
@@ -251,7 +260,14 @@
     "invalid": "Revisa los precios: deben ser números de 0 a 100,000, con hasta dos decimales.",
     "error": "No se guardaron los precios. Vuelve a intentarlo.",
     "loadError": "No se pudo cargar la lista de precios.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "noPrice": "Sin precio",
+    "how": {
+      "title": "Cómo se usan",
+      "quote": "El presupuesto de cada paciente se calcula con esta lista.",
+      "stage": "Cada etapa guarda el precio del día en que se armó: cambiar la lista no altera lo que el paciente ya firmó.",
+      "patient": "El paciente ve cada tratamiento con la misma explicación de esta lista."
+    }
   },
   "Share": {
     "title": "Enviar al paciente",
@@ -347,7 +363,9 @@
     "prev": "Anterior",
     "next": "Siguiente",
     "keys": "También puedes usar las flechas del teclado.",
-    "empty": "No hay tratamientos pendientes que mostrar."
+    "empty": "No hay tratamientos pendientes que mostrar.",
+    "goTo": "Ir al paso {step}: {treatment}",
+    "mouthLabel": "Boca en 3D con la pieza {tooth} destacada"
   },
   "Dictation": {
     "title": "Dictado",

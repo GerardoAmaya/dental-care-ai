@@ -11,11 +11,88 @@
   max-width: 28rem;
 }
 
+/* Escritorio: a la izquierda la presentación y la muestra; a la derecha, el
+   panel de entrada a todo lo alto. En el celular el panel va antes. */
 @media (min-width: 56rem) {
   .page {
     grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-    gap: var(--space-16);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
   }
+
+  .panelColumn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .showcase {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.showcase {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  max-width: 36rem;
+}
+
+.film {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-film);
+  box-shadow: var(--shadow-stage);
+}
+
+.filmImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hit {
+  position: absolute;
+  border: 2px solid var(--color-film-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-film-accent) 30%, transparent);
+}
+
+.caption {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tries {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tries li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tryIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-brand) 12%, var(--color-background));
+  color: var(--color-brand);
 }
 
 .panel {

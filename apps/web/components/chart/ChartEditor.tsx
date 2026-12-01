@@ -421,22 +421,24 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
           />
         ) : null}
 
+        {/* La presentación se abre encima, a pantalla completa; mientras tanto
+            no se monta un segundo visor 3D. El botón queda para que el foco
+            vuelva a él al cerrar. */}
+        {presenting ? null : (
+          <MouthViewer
+            findings={findings}
+            title={m('staffTitle')}
+            chartLabel={t('editorLabel', { name: patientName })}
+          />
+        )}
+        <div>
+          <Button variant="secondary" disabled={quote.items.length === 0} onClick={() => setPresenting(true)}>
+            {pr('startStaff')}
+          </Button>
+        </div>
         {presenting ? (
           <Presentation items={quote.items} findings={findings} onClose={() => setPresenting(false)} />
-        ) : (
-          <>
-            <MouthViewer
-              findings={findings}
-              title={m('staffTitle')}
-              chartLabel={t('editorLabel', { name: patientName })}
-            />
-            <div>
-              <Button variant="secondary" disabled={quote.items.length === 0} onClick={() => setPresenting(true)}>
-                {pr('startStaff')}
-              </Button>
-            </div>
-          </>
-        )}
+        ) : null}
 
         {visit ? <NotePanel patientId={patientId} visitId={visit.id} /> : null}
       </div>

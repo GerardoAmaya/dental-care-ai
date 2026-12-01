@@ -92,7 +92,16 @@
       "generic": "Could not sign in. Please try again."
     },
     "demoTitle": "Try it without an account",
-    "formTitle": "Sign in with your account"
+    "formTitle": "Sign in with your account",
+    "showcase": {
+      "alt": "Synthetic panoramic X-ray with a caries on tooth 26 marked by the AI",
+      "caption": "The AI marked a caries on 26 that was not dictated. The dentist decides if it goes in the record.",
+      "tries": {
+        "dictate": "Dictate a visit and watch the mouth get marked in 3D.",
+        "read": "Upload an X-ray and review what the AI suggests.",
+        "share": "Build the plan and send it to the patient's phone to sign and pay."
+      }
+    }
   },
   "App": {
     "title": "My clinic",
@@ -251,7 +260,14 @@
     "invalid": "Check the prices: they must be numbers from 0 to 100,000, with up to two decimals.",
     "error": "The prices were not saved. Try again.",
     "loadError": "The price list could not be loaded.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "noPrice": "No price",
+    "how": {
+      "title": "How they are used",
+      "quote": "Each patient's quote is built from this list.",
+      "stage": "Each stage keeps the price of the day it was built: changing the list does not alter what the patient already signed.",
+      "patient": "The patient sees each treatment with the same explanation as this list."
+    }
   },
   "Share": {
     "title": "Send to the patient",
@@ -347,7 +363,9 @@
     "prev": "Previous",
     "next": "Next",
     "keys": "You can also use the arrow keys.",
-    "empty": "There are no pending treatments to show."
+    "empty": "There are no pending treatments to show.",
+    "goTo": "Go to step {step}: {treatment}",
+    "mouthLabel": "3D mouth with tooth {tooth} highlighted"
   },
   "Dictation": {
     "title": "Dictation",

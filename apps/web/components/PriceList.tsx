@@ -9,11 +9,11 @@ import {
   type Treatment,
 } from '@dental/shared';
 import { Button, buttonClass, Icon } from '@dental/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
-import { parseDollars } from '@/lib/format';
+import { formatCents, parseDollars } from '@/lib/format';
 import styles from './app.module.css';
 import prices from './prices.module.css';
 
@@ -28,7 +28,9 @@ export function PriceList() {
   const t = useTranslations('Prices');
   const o = useTranslations('Odontogram');
   const a = useTranslations('Patient');
+  const explain = useTranslations('PatientLink');
   const router = useRouter();
+  const locale = useLocale();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [values, setValues] = useState<Record<Treatment, string>>({} as Record<Treatment, string>);
   const [busy, setBusy] = useState(false);
@@ -111,6 +113,10 @@ export function PriceList() {
   }
 
   const canEdit = state.user.role === 'owner';
+  const money = (treatment: Treatment) => {
+    const item = state.list.items.find((candidate) => candidate.treatment === treatment);
+    return item ? formatCents(item.priceCents, locale) : t('noPrice');
+  };
   return (
     <div className={styles.page}>
       {back}
@@ -118,50 +124,63 @@ export function PriceList() {
         <h1 className={styles.recordName}>{t('title')}</h1>
         <p className={styles.who}>{t('lead')}</p>
       </header>
-      {!canEdit ? <p className={prices.note}>{t('readOnly')}</p> : null}
-      <form className={prices.form} onSubmit={(event) => void onSubmit(event)} noValidate>
-        <table className={prices.table}>
-          <thead>
-            <tr>
-              <th scope="col">{t('treatment')}</th>
-              <th scope="col">{t('price')}</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className={`${prices.layout} ${styles.wide}`}>
+        <form className={prices.card} onSubmit={(event) => void onSubmit(event)} noValidate>
+          {!canEdit ? <p className={prices.note}>{t('readOnly')}</p> : null}
+          <ul className={prices.list}>
             {TREATMENTS.map((treatment) => (
-              <tr key={treatment}>
-                <th scope="row">
-                  <label htmlFor={`price-${treatment}`}>{o(`treatments.${treatment}`)}</label>
-                </th>
-                <td>
+              <li key={treatment} className={prices.row}>
+                <div className={prices.what}>
+                  {canEdit ? (
+                    <label htmlFor={`price-${treatment}`} className={prices.name}>
+                      {o(`treatments.${treatment}`)}
+                    </label>
+                  ) : (
+                    <span className={prices.name}>{o(`treatments.${treatment}`)}</span>
+                  )}
+                  <span className={prices.explain}>{explain(`explain.${treatment}`)}</span>
+                </div>
+                {canEdit ? (
                   <div className={prices.money}>
                     <span aria-hidden="true">$</span>
                     <input
                       id={`price-${treatment}`}
                       inputMode="decimal"
                       autoComplete="off"
-                      readOnly={!canEdit}
                       value={values[treatment] ?? ''}
                       onChange={(event) => setValues((current) => ({ ...current, [treatment]: event.target.value }))}
                     />
                   </div>
-                </td>
-              </tr>
+                ) : (
+                  <span className={prices.amount}>{money(treatment)}</span>
+                )}
+              </li>
             ))}
-          </tbody>
-        </table>
-        <p
-          className={message?.tone === 'error' ? prices.error : prices.ok}
-          role={message?.tone === 'error' ? 'alert' : 'status'}
-        >
-          {message?.text}
-        </p>
-        {canEdit ? (
-          <Button type="submit" variant="primary" busy={busy}>
-            {t('save')}
-          </Button>
-        ) : null}
-      </form>
+          </ul>
+          <p
+            className={message?.tone === 'error' ? prices.error : prices.ok}
+            role={message?.tone === 'error' ? 'alert' : 'status'}
+          >
+            {message?.text}
+          </p>
+          {canEdit ? (
+            <Button type="submit" variant="primary" busy={busy}>
+              {t('save')}
+            </Button>
+          ) : null}
+        </form>
+
+        <aside className={prices.aside} aria-labelledby="prices-how">
+          <h2 id="prices-how" className={prices.asideTitle}>
+            {t('how.title')}
+          </h2>
+          <ul className={prices.how}>
+            {(['quote', 'stage', 'patient'] as const).map((key) => (
+              <li key={key}>{t(`how.${key}`)}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
     </div>
   );
 }

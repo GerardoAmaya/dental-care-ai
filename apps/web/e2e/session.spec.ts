@@ -195,7 +195,9 @@ test('la dentista ve los precios pero no los cambia', async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/app$/);
   await page.getByRole('link', { name: 'Precios' }).click();
   await expect(page.getByText('Solo la dueña o el dueño de la clínica puede cambiar los precios.')).toBeVisible();
-  await expect(page.getByLabel('Resina')).toHaveAttribute('readonly', '');
+  // Sin permiso de cambiarlos, los precios se muestran como texto, sin campos.
+  await expect(page.getByText('$45', { exact: true })).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Guardar precios' })).toHaveCount(0);
 });
 

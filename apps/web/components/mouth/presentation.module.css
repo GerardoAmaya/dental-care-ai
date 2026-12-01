@@ -1,74 +1,212 @@
-.panel {
-  display: grid;
-  gap: var(--space-4);
+/* Modo presentación a pantalla completa, sobre la placa oscura de la marca.
+   Dentro del diálogo los tokens de texto y superficie se cambian por los de la
+   placa: así los botones base (Button) toman los colores correctos sin estilos
+   aparte. */
+.dialog {
+  --color-text: var(--color-on-film);
+  --color-text-muted: var(--color-on-film-muted);
+  --color-border: var(--color-film-line);
+  --color-border-strong: var(--color-on-film-muted);
+  --color-surface: var(--color-film-raised);
+  --color-background: var(--color-film);
+
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-film);
+  color: var(--color-on-film);
+  overflow: hidden;
 }
 
-.head {
+.dialog::backdrop {
+  background: var(--color-film);
+}
+
+.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.bar {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-film-line);
 }
 
 .title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+}
+
+/* La boca: luz suave al centro para que las piezas se despeguen del fondo. */
+.stage {
+  position: relative;
+  min-height: 0;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 50%,
+    color-mix(in srgb, var(--color-film-accent) 14%, transparent),
+    transparent 70%
+  );
+}
+
+.stage canvas {
+  display: block;
+}
+
+.flat {
+  position: absolute;
+  inset: var(--space-6);
+  display: grid;
+  align-content: center;
+  container: odontogram / inline-size;
+}
+
+.info {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-film-line);
+  overflow-y: auto;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Área de toque grande; el punto visible, chico. */
+.dot {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-film-line);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.dot[aria-current='step'] span {
+  background: var(--color-film-accent);
+  transform: scale(1.4);
+}
+
+.dot:focus-visible {
+  outline: var(--focus-width) solid var(--color-film-accent);
+  outline-offset: -6px;
+  border-radius: var(--radius-full);
 }
 
 .step {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5, var(--space-4));
-  border-left: 3px solid var(--color-brand);
-  background: color-mix(in srgb, var(--color-brand) 5%, var(--color-background));
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  gap: var(--space-2);
 }
 
 .counter {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.stepHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-4);
+  color: var(--color-on-film-muted);
 }
 
 .treatment {
   margin: 0;
-  font-size: var(--text-2xl);
+  font-size: clamp(var(--text-2xl), 1.4rem + 1.6vw, var(--text-4xl));
   font-weight: var(--weight-bold);
-}
-
-.price {
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 .where {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-film-accent);
+  font-weight: var(--weight-medium);
 }
 
 .explain {
-  margin: var(--space-2) 0 0;
-  max-width: 60ch;
+  margin: 0;
+  max-width: 44ch;
   font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.price {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
 
-.muted {
+.keys {
   margin: 0;
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
+  color: var(--color-on-film-muted);
+}
+
+/* Escritorio: la boca grande a la izquierda y el paso a la derecha. */
+@media (min-width: 56rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1.6fr) minmax(22rem, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    padding: var(--space-4) var(--space-8);
+  }
+
+  .info {
+    align-content: center;
+    padding: var(--space-8);
+    border-top: 0;
+    border-left: 1px solid var(--color-film-line);
+  }
+
+  .controls {
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .stage {
+    height: 42dvh;
+  }
+
+  .shell {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot span {
+    transition: none;
+  }
 }
