@@ -141,6 +141,7 @@ jobs:
           API_URL="https://pr-${PR}-api-${PREVIEW_PROJECT_NUMBER}.${REGION}.run.app"
           WEB_URL="https://pr-${PR}-web-${PREVIEW_PROJECT_NUMBER}.${REGION}.run.app"
           # Sin IA, sin pagos ni voz a texto; certificado y JWT desechables.
+          # Separador "|" en --set-env-vars: la URL de la base lleva "@" y ",".
           JWT="$(openssl rand -hex 32)"
           echo "::add-mask::${JWT}"
           openssl req -x509 -newkey rsa:2048 -nodes -subj "/CN=preview" -days 7 -keyout p.key -out p.crt 2>/dev/null
@@ -149,13 +150,17 @@ jobs:
           rm p.key p.crt p.p12
           COMMON="--project=${PREVIEW_PROJECT} --region=${REGION} --service-account=${{ vars.GCP_PREVIEW_RUNTIME_SA }} --allow-unauthenticated --min-instances=0 --max-instances=1 --quiet"
           gcloud run deploy "pr-${PR}-api" ${COMMON} --image "${REPOSITORY}/api:${TAG}" \
-            --set-env-vars "^@^NODE_ENV=production@TRUST_PROXY=1@DEMO_ENABLED=true@AI_PROVIDER=none@PAYMENT_PROVIDER=none@APP_VERSION=${TAG}@WEB_ORIGIN=${WEB_URL}@DATABASE_URL=${APP_URL}@JWT_SECRET=${JWT}@CLINIC_CERT_P12=${CERT}@CLINIC_CERT_PASSWORD=preview"
+            --set-env-vars "^|^NODE_ENV=production|TRUST_PROXY=1|DEMO_ENABLED=true|AI_PROVIDER=none|PAYMENT_PROVIDER=none|APP_VERSION=${TAG}|WEB_ORIGIN=${WEB_URL}|DATABASE_URL=${APP_URL}|JWT_SECRET=${JWT}|CLINIC_CERT_P12=${CERT}|CLINIC_CERT_PASSWORD=preview"
           gcloud run deploy "pr-${PR}-web" ${COMMON} --image "${REPOSITORY}/web:${TAG}" \
-            --set-env-vars "^@^API_URL=${API_URL}@APP_VERSION=${TAG}"
+            --set-env-vars "^|^API_URL=${API_URL}|APP_VERSION=${TAG}"
+          # Salud con la base arriba, no solo el proceso.
           for i in 1 2 3 4 5 6; do
-            curl -sf --max-time 30 "${API_URL}/health" >/dev/null && break
+            curl -sf --max-time 30 "${API_URL}/health" | grep -q '"database":"up"' && break
             sleep 10
           done
+          curl -sf --max-time 30 "${API_URL}/health" | grep -q '"database":"up"'
+          # La demo entra a través de la web (proxy hacia la API).
+          [ "$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST -H "Origin: ${WEB_URL}" "${WEB_URL}/api/v1/auth/demo")" = "200" ]
           curl -sf --max-time 30 -o /dev/null "${WEB_URL}/es"
           echo "WEB_URL=${WEB_URL}" >> "$GITHUB_ENV"
 
