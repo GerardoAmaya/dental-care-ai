@@ -187,6 +187,25 @@
     "final": {
       "title": "Pruébala con la clínica de ejemplo",
       "lead": "Entra con un clic. Pacientes ficticios, el dictado y la radiografía con IA de verdad, y pagos en modo de prueba."
+    },
+    "phones": {
+      "title": "El plan, en el celular del paciente",
+      "lead": "Le llega un link, confirma su fecha de nacimiento y ve lo mismo que la dentista, explicado para él. Sin instalar nada.",
+      "label": "Tres pantallas del link del paciente en un celular",
+      "items": {
+        "mouth": {
+          "caption": "Su boca en 3D, con lo que tiene cada pieza",
+          "alt": "La boca en 3D en el celular, con la leyenda de colores y la lista de piezas con hallazgos"
+        },
+        "plan": {
+          "caption": "El plan con el total y sus etapas",
+          "alt": "El plan en el celular de la paciente, con el total y los botones para verlo paso a paso o firmar y pagar"
+        },
+        "sign": {
+          "caption": "La firma con el dedo, etapa por etapa",
+          "alt": "El consentimiento de una etapa con la firma hecha con el dedo, lista para enviarse"
+        }
+      }
     }
   },
   "NotFound": {

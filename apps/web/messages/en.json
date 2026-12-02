@@ -187,6 +187,25 @@
     "final": {
       "title": "Try it with the sample clinic",
       "lead": "Get in with one click. Fictional patients, real AI dictation and radiograph reading, and payments in test mode."
+    },
+    "phones": {
+      "title": "The plan, on the patient's phone",
+      "lead": "They get a link, confirm their date of birth and see what the dentist sees, explained for them. Nothing to install.",
+      "label": "Three screens of the patient link on a phone",
+      "items": {
+        "mouth": {
+          "caption": "Their mouth in 3D, with what each tooth has",
+          "alt": "The 3D mouth on a phone, with the color key and the list of teeth with findings"
+        },
+        "plan": {
+          "caption": "The plan with its total and stages",
+          "alt": "The plan on the patient's phone, with the total and the buttons to go through it step by step or sign and pay"
+        },
+        "sign": {
+          "caption": "Signing with a finger, stage by stage",
+          "alt": "A stage's consent form with a finger-drawn signature, ready to send"
+        }
+      }
     }
   },
   "NotFound": {

@@ -89,6 +89,16 @@ async function patientLink() {
   const page = await context.newPage();
   await page.goto('/es/app');
   await page.getByRole('link', { name: PATIENT }).first().click();
+  // Una etapa propuesta, para que el paciente tenga algo que firmar.
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  await page.waitForTimeout(1000);
+  if ((await page.getByText('Propuesta', { exact: true }).count()) === 0) {
+    const builder = page.getByRole('group', { name: 'Tratamientos para la nueva etapa' });
+    await builder.getByRole('checkbox').first().check();
+    await page.getByRole('combobox', { name: 'Nombre de la etapa' }).fill('Primera etapa');
+    await page.getByRole('button', { name: /^Crear etapa con/ }).click();
+    await page.getByText('Propuesta', { exact: true }).first().waitFor();
+  }
   await page.getByRole('button', { name: 'Crear link' }).click();
   const field = page.getByRole('textbox', { name: 'Copiar link' });
   await field.waitFor();
@@ -236,6 +246,10 @@ await shot('dashboard', { viewport: DESKTOP, scheme: 'dark' }, async (page) => {
 });
 
 const needsLink = [
+  'phone-mouth-light',
+  'phone-mouth-dark',
+  'phone-sign-light',
+  'phone-sign-dark',
   'patient-phone',
   'patient-phone-dark',
   'presentation',
@@ -277,6 +291,70 @@ for (const scheme of ['light', 'dark']) {
   await shot(`record-${scheme}`, { viewport: LAPTOP, scheme, dir: LANDING }, openRecord);
   await shot(`patient-${scheme}`, { viewport: PHONE, scheme, session: false, phone: true, dir: LANDING }, (page) =>
     openPatientPlan(page, link),
+  );
+  // Los teléfonos del paciente: su boca en 3D con las piezas y la firma.
+  await shot(
+    `phone-mouth-${scheme}`,
+    { viewport: PHONE, scheme, session: false, phone: true, dir: LANDING },
+    async (page) => {
+      await openPatientPlan(page, link);
+      await page.getByRole('heading', { name: 'Tu boca en 3D' }).evaluate((element) => {
+        window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 84);
+      });
+      await page.waitForTimeout(2500);
+    },
+  );
+  await shot(
+    `phone-sign-${scheme}`,
+    { viewport: PHONE, scheme, session: false, phone: true, dir: LANDING },
+    async (page) => {
+      await openPatientPlan(page, link);
+      // La etapa se ubica por su título: al abrirla, el botón cambia de nombre.
+      const title = await page
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('button', { name: 'Leer y firmar' }) })
+        .first()
+        .getByRole('heading')
+        .first()
+        .innerText();
+      const stage = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title }) });
+      await stage.getByRole('button', { name: 'Leer y firmar' }).click();
+      await stage.getByRole('textbox', { name: 'Tu nombre completo' }).fill('Sofía Hernández Alvarado');
+      // Una firma a mano alzada sobre el recuadro.
+      const pad = stage.locator('canvas').first();
+      await pad.scrollIntoViewIfNeeded();
+      const box = await pad.boundingBox();
+      if (box) {
+        const at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
+        // Bucles de letra cursiva y un trazo final, como una firma de verdad.
+        const loops = Array.from({ length: 60 }, (_, index) => {
+          const t = index / 59;
+          return [0.1 + 0.62 * t + 0.035 * Math.cos(t * 26), 0.56 - 0.2 * Math.sin(t * 26) * (0.6 + 0.4 * t)];
+        });
+        const strokes = [
+          loops,
+          [
+            [0.66, 0.74],
+            [0.78, 0.7],
+            [0.9, 0.6],
+          ],
+        ];
+        for (const stroke of strokes) {
+          await page.mouse.move(...at(...stroke[0]));
+          await page.mouse.down();
+          for (const point of stroke.slice(1)) await page.mouse.move(...at(...point), { steps: 2 });
+          await page.mouse.up();
+        }
+      }
+      await stage.getByRole('checkbox', { name: 'Leí el consentimiento y lo acepto' }).check();
+      // Es el final de la página: sin el pie, la firma queda abajo y se ve el
+      // consentimiento arriba.
+      await page.addStyleTag({ content: 'body > footer { display: none; }' });
+      await pad.evaluate((element) => {
+        window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 260);
+      });
+      await page.waitForTimeout(800);
+    },
   );
   await shot(`dictation-${scheme}`, { viewport: WINDOW, scheme, dir: LANDING }, async (page) => {
     await openRecord(page);

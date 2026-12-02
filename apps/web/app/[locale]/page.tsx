@@ -20,6 +20,13 @@ export default function HomePage({ params }: PageProps<'/[locale]'>) {
 const POINTS = ['record', 'link', 'sign'] as const;
 const MEASURES = ['easy', 'hard', 'alarms'] as const;
 const FIGURES = ['dictation', 'caries', 'login', 'models'] as const;
+// El link del paciente en tres teléfonos: su boca, el plan y la firma. El
+// del centro va al frente; los de los lados, girados hacia él.
+const PHONES = [
+  { key: 'mouth', image: 'phone-mouth' },
+  { key: 'plan', image: 'patient' },
+  { key: 'sign', image: 'phone-sign' },
+] as const;
 const STACK = ['web', 'api', 'db', 'ai', 'three', 'cloud', 'obs', 'tests'] as const;
 const REPO = 'https://github.com/GerardoAmaya/dental-care-ai';
 
@@ -226,6 +233,42 @@ function Home() {
 
         {feature('dashboard')}
         {feature('presentation', true)}
+      </section>
+
+      <section className={styles.phones} aria-labelledby="phones-title">
+        <div className={styles.phonesHead}>
+          <h2 id="phones-title" className={styles.sectionTitle}>
+            {t('phones.title')}
+          </h2>
+          <p className={styles.sectionLead}>{t('phones.lead')}</p>
+        </div>
+        <ul className={styles.handsets} aria-label={t('phones.label')}>
+          {PHONES.map((phone) => (
+            <li key={phone.key} className={styles.handsetItem} data-position={phone.key}>
+              <figure className={styles.handsetFigure}>
+                <div className={styles.handset}>
+                  <Image
+                    src={`/landing/${phone.image}-light.png`}
+                    width={390}
+                    height={844}
+                    alt={t(`phones.items.${phone.key}.alt`)}
+                    className={styles.lightOnly}
+                    sizes="(min-width: 64rem) 16rem, 70vw"
+                  />
+                  <Image
+                    src={`/landing/${phone.image}-dark.png`}
+                    width={390}
+                    height={844}
+                    alt={t(`phones.items.${phone.key}.alt`)}
+                    className={styles.darkOnly}
+                    sizes="(min-width: 64rem) 16rem, 70vw"
+                  />
+                </div>
+                <figcaption className={styles.handsetCaption}>{t(`phones.items.${phone.key}.caption`)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="built" className={styles.measured} aria-labelledby="measured-title">

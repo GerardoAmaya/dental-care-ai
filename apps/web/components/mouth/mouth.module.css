@@ -162,9 +162,13 @@
   padding: 0;
 }
 
-.preset:hover,
-.iconButton:hover {
-  background: var(--color-background);
+/* Solo con puntero: en pantallas táctiles el hover se queda pegado al
+   botón que se tocó. */
+@media (hover: hover) {
+  .preset:hover,
+  .iconButton:hover {
+    background: var(--color-background);
+  }
 }
 
 .preset:focus-visible,
