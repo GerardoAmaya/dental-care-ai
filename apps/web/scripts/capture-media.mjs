@@ -235,9 +235,15 @@ await shot('dashboard', { viewport: DESKTOP, scheme: 'dark' }, async (page) => {
   await page.waitForTimeout(1500);
 });
 
-const needsLink = ['patient-phone', 'patient-phone-dark', 'presentation', 'patient-light', 'patient-dark'].some(
-  (name) => !ONLY || ONLY.includes(name),
-);
+const needsLink = [
+  'patient-phone',
+  'patient-phone-dark',
+  'presentation',
+  'patient-light',
+  'patient-dark',
+  'presentation-light',
+  'presentation-dark',
+].some((name) => !ONLY || ONLY.includes(name));
 const link = needsLink ? await patientLink() : '';
 
 await shot('patient-phone', { viewport: PHONE, session: false, phone: true }, (page) => openPatientPlan(page, link));
@@ -261,15 +267,45 @@ await shot('presentation', { viewport: DESKTOP, session: false }, async (page) =
   await page.waitForTimeout(3000);
 });
 
-// 6. Las capturas de la portada (public/landing): la ficha en una laptop y el
-// plan en un celular, en los dos temas.
+// 6. Las capturas de la portada (public/landing), en los dos temas: la ficha
+// en una laptop y el plan en un celular; después, una ventana por función
+// (la propuesta del dictado, el panel y la presentación).
 const LANDING = path.resolve(import.meta.dirname, '../public/landing');
 const LAPTOP = { width: 1280, height: 800 };
+const WINDOW = { width: 1280, height: 760 };
 for (const scheme of ['light', 'dark']) {
   await shot(`record-${scheme}`, { viewport: LAPTOP, scheme, dir: LANDING }, openRecord);
   await shot(`patient-${scheme}`, { viewport: PHONE, scheme, session: false, phone: true, dir: LANDING }, (page) =>
     openPatientPlan(page, link),
   );
+  await shot(`dictation-${scheme}`, { viewport: WINDOW, scheme, dir: LANDING }, async (page) => {
+    await openRecord(page);
+    await startVisit(page);
+    const box = page.getByLabel('Texto del dictado');
+    await box.fill(
+      'Caries distal en la 25 y caries oclusal en la 47. Se planifica sellante en la 37 y extracción de la 38.',
+    );
+    await page.getByRole('button', { name: 'Proponer hallazgos' }).click();
+    await page.getByRole('button', { name: /^Agregar \d+ hallazgo/ }).waitFor({ timeout: 30_000 });
+    await glideTo(page, page.getByRole('heading', { name: 'Propuesta de la IA' }));
+    await page.evaluate(() => window.scrollBy(0, -140));
+    await page.waitForTimeout(800);
+  });
+  await shot(`dashboard-${scheme}`, { viewport: WINDOW, scheme, dir: LANDING }, async (page) => {
+    await page.goto('/es/app');
+    await page.getByRole('link', { name: 'Panel' }).click();
+    await page.getByRole('img', { name: /% aceptado/ }).waitFor();
+    // Sin el encabezado del sitio: la ventana empieza en el panel.
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await page.waitForTimeout(1500);
+  });
+  await shot(`presentation-${scheme}`, { viewport: WINDOW, scheme, session: false, dir: LANDING }, async (page) => {
+    await openPatientPlan(page, link);
+    await page.getByRole('button', { name: 'Ver el plan paso a paso' }).click();
+    await page.getByText(/Paso 1 de/).waitFor();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await page.waitForTimeout(3000);
+  });
 }
 
 await browser.close();

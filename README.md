@@ -147,7 +147,7 @@ numbers.
 | Home page LCP       | 0.5 to 0.6 s                                                            |
 | 3D on a phone       | about 2.0 s to visible, with CPU slowed 4x and a slow network           |
 | 3D weight           | 0 bytes of models, 241 KB gzipped of three.js, loaded only where needed |
-| Tests on every push | 111 unit, 87 API tests against PostgreSQL with RLS, 46 browser runs     |
+| Tests on every push | 117 unit, 87 API tests against PostgreSQL with RLS, 48 browser runs     |
 
 ## Run it locally
 

@@ -47,11 +47,80 @@
 }
 
 .footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
   max-width: var(--layout-max);
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.footerNote,
+.footerLinks {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Anclas de la portada: entre la marca y los controles, solo con espacio. */
+.homeNav {
+  display: none;
+}
+
+.homeNavLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.homeNavLink:hover {
+  color: var(--color-text);
+}
+
+.homeNavLink:focus-visible,
+.footerLink:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 56rem) {
+  .homeNav {
+    display: flex;
+    gap: var(--space-1);
+    margin-right: auto;
+    margin-left: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeNavLink {
+    transition: none;
+  }
 }
 
 /* Páginas de lectura (login, 404): ancho de texto cómodo. */

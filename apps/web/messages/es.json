@@ -6,7 +6,9 @@
   },
   "Layout": {
     "skipToContent": "Saltar al contenido",
-    "disclaimer": "Proyecto de portafolio. Todos los datos de pacientes son ficticios."
+    "disclaimer": "Proyecto de portafolio. Todos los datos de pacientes son ficticios.",
+    "by": "Hecho por Gerardo Amaya",
+    "repo": "Código en GitHub"
   },
   "Header": {
     "home": "Dental Care AI, inicio",
@@ -62,7 +64,6 @@
         "26": "Caries distal, de la IA"
       }
     },
-    "filmNote": "Datos ficticios. Pagos en modo de prueba.",
     "chair": {
       "title": "Del sillón al celular",
       "lead": "La dentista arma el plan en la ficha. El paciente lo abre en su celular con un link y ve lo mismo: su boca, cada tratamiento explicado y el precio.",
@@ -105,21 +106,87 @@
       "figures": {
         "dictation": {
           "value": "12/12",
-          "label": "dictados interpretados sin error, con 2,1 s de mediana"
+          "label": "dictados interpretados sin error, con 2,1 s de mediana",
+          "how": "Evaluación con dictados de referencia, que corre antes de cambiar el prompt."
         },
         "caries": {
           "value": "24/24",
-          "label": "caries ocultas encontradas en radiografías del nivel fácil"
+          "label": "caries ocultas encontradas en radiografías del nivel fácil",
+          "how": "Panorámicas sintéticas con su respuesta: la IA no sabe dónde están."
         },
         "login": {
           "value": "1,9 s",
-          "label": "del clic en Probar la demo a la lista de pacientes"
+          "label": "del clic en Probar la demo a la lista de pacientes",
+          "how": "Medido en producción con todo dormido: abrir la portada, leer 6 s y entrar."
         },
         "models": {
           "value": "0 KB",
-          "label": "de modelos 3D: las piezas se generan con código"
+          "label": "de modelos 3D: las piezas se generan con código",
+          "how": "La forma de cada pieza sale de código, sin archivos que descargar."
         }
+      },
+      "stack": {
+        "title": "Con qué está hecho",
+        "items": {
+          "web": "Next.js 16 y React 19",
+          "api": "NestJS 12 y Prisma 7",
+          "db": "PostgreSQL 17 con RLS",
+          "ai": "Claude con salida estructurada",
+          "three": "three.js, sin modelos descargados",
+          "cloud": "Cloud Run, Neon y Terraform",
+          "obs": "OpenTelemetry y Sentry",
+          "tests": "Playwright y Vitest"
+        },
+        "adr": "Lee las decisiones de arquitectura",
+        "repo": "Código en GitHub"
       }
+    },
+    "nav": {
+      "label": "Secciones de la portada",
+      "how": "Cómo funciona",
+      "features": "Qué hace",
+      "built": "Cómo está hecho"
+    },
+    "features": {
+      "title": "Lo que hace, en la app de verdad",
+      "lead": "Capturas de la app con la clínica de ejemplo. En todo, la IA propone y la dentista confirma.",
+      "dictation": {
+        "title": "Dicta y la IA llena la ficha",
+        "lead": "La dentista dice lo que ve, como lo diría en voz alta. La IA lo convierte en hallazgos con su pieza y su cara, y nada entra al expediente hasta que ella lo marca.",
+        "points": {
+          "fdi": "Cada pieza se valida contra la numeración FDI",
+          "cite": "Cada propuesta cita la frase de donde salió",
+          "private": "Al modelo no va nada que identifique al paciente"
+        },
+        "bar": "Ficha de la paciente, propuesta de la IA",
+        "alt": "Propuesta de la IA con cuatro hallazgos marcados para agregar, cada uno con la frase del dictado de donde salió"
+      },
+      "dashboard": {
+        "title": "El panel de la clínica",
+        "lead": "Consultas, tratamientos, lo firmado y lo cobrado del mes frente al anterior, y cuánto aceptan los pacientes los planes que se les proponen.",
+        "points": {
+          "month": "Cada indicador se abre por mes, de 6 a 12 meses",
+          "accept": "La aceptación sale de los tratamientos ya firmados",
+          "rls": "Cada clínica ve solo lo suyo: lo asegura Postgres con RLS"
+        },
+        "bar": "Panel de la clínica",
+        "alt": "Panel con las consultas, los tratamientos, lo firmado y lo cobrado del mes, y la aceptación de planes"
+      },
+      "presentation": {
+        "title": "El plan, explicado en la silla",
+        "lead": "En la pantalla del consultorio el plan avanza tratamiento por tratamiento: la pieza se ilumina en 3D y cada paso se explica en palabras simples, con su precio.",
+        "points": {
+          "step": "Un paso por tratamiento, con la pieza resaltada",
+          "same": "El mismo plan llega después al celular del paciente",
+          "keys": "Se maneja con el dedo o con las flechas del teclado"
+        },
+        "bar": "Presentación al paciente",
+        "alt": "Paso 2 de 5 de la presentación: la resina de la pieza 24 resaltada en la boca 3D, con su explicación y su precio"
+      }
+    },
+    "final": {
+      "title": "Pruébala con la clínica de ejemplo",
+      "lead": "Entra con un clic. Pacientes ficticios, el dictado y la radiografía con IA de verdad, y pagos en modo de prueba."
     }
   },
   "NotFound": {
@@ -403,6 +470,17 @@
         "left": "Ver desde el lado izquierdo del paciente",
         "top": "Ver desde arriba"
       }
+    },
+    "callouts": {
+      "toggle": "Etiquetas",
+      "legend": "Qué significa cada color",
+      "status": {
+        "pending": "Pendiente",
+        "done": "Realizado",
+        "missing": "Ausente"
+      },
+      "list": "Piezas con hallazgos",
+      "more": "{count, plural, one {# pieza más con hallazgos} other {# piezas más con hallazgos}}"
     }
   },
   "Presentation": {

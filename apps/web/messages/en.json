@@ -6,7 +6,9 @@
   },
   "Layout": {
     "skipToContent": "Skip to content",
-    "disclaimer": "Portfolio project. All patient data is fictitious."
+    "disclaimer": "Portfolio project. All patient data is fictitious.",
+    "by": "Made by Gerardo Amaya",
+    "repo": "Code on GitHub"
   },
   "Header": {
     "home": "Dental Care AI, home",
@@ -62,7 +64,6 @@
         "26": "Distal caries, from the AI"
       }
     },
-    "filmNote": "Fictitious data. Payments in test mode.",
     "chair": {
       "title": "From the chair to the phone",
       "lead": "The dentist builds the plan in the record. The patient opens it on their phone from a link and sees the same thing: their mouth, each treatment explained and the price.",
@@ -105,21 +106,87 @@
       "figures": {
         "dictation": {
           "value": "12/12",
-          "label": "dictations read without a mistake, 2.1 s median"
+          "label": "dictations read without a mistake, 2.1 s median",
+          "how": "An evaluation with reference dictations, run before any prompt change."
         },
         "caries": {
           "value": "24/24",
-          "label": "hidden caries found in easy tier radiographs"
+          "label": "hidden caries found in easy tier radiographs",
+          "how": "Synthetic panoramics with their answer key: the AI doesn't know where they are."
         },
         "login": {
           "value": "1.9 s",
-          "label": "from clicking Try the demo to the patient list"
+          "label": "from clicking Try the demo to the patient list",
+          "how": "Measured in production with everything asleep: open the home page, read for 6 s, sign in."
         },
         "models": {
           "value": "0 KB",
-          "label": "of 3D models: the teeth are generated in code"
+          "label": "of 3D models: the teeth are generated in code",
+          "how": "Each tooth's shape comes from code, with no files to download."
         }
+      },
+      "stack": {
+        "title": "What it's built with",
+        "items": {
+          "web": "Next.js 16 and React 19",
+          "api": "NestJS 12 and Prisma 7",
+          "db": "PostgreSQL 17 with RLS",
+          "ai": "Claude with structured output",
+          "three": "three.js, no downloaded models",
+          "cloud": "Cloud Run, Neon and Terraform",
+          "obs": "OpenTelemetry and Sentry",
+          "tests": "Playwright and Vitest"
+        },
+        "adr": "Read the architecture decisions",
+        "repo": "Code on GitHub"
       }
+    },
+    "nav": {
+      "label": "Home page sections",
+      "how": "How it works",
+      "features": "What it does",
+      "built": "How it's built"
+    },
+    "features": {
+      "title": "What it does, in the real app",
+      "lead": "Screenshots of the app with the sample clinic. Everywhere, the AI proposes and the dentist confirms.",
+      "dictation": {
+        "title": "Dictate and the AI fills in the chart",
+        "lead": "The dentist says what she sees, the way she would say it out loud. The AI turns it into findings with their tooth and surface, and nothing enters the record until she checks it.",
+        "points": {
+          "fdi": "Every tooth is validated against FDI numbering",
+          "cite": "Every proposal quotes the sentence it came from",
+          "private": "Nothing that identifies the patient goes to the model"
+        },
+        "bar": "Patient record, AI proposal",
+        "alt": "AI proposal with four findings checked to add, each with the dictated sentence it came from"
+      },
+      "dashboard": {
+        "title": "The clinic dashboard",
+        "lead": "Visits, treatments, what was signed and what was collected this month against the last one, and how often patients accept the plans they are offered.",
+        "points": {
+          "month": "Every figure opens by month, over 6 or 12 months",
+          "accept": "Acceptance comes from treatments already signed",
+          "rls": "Each clinic sees only its own data, enforced by Postgres RLS"
+        },
+        "bar": "Clinic dashboard",
+        "alt": "Dashboard with this month's visits, treatments, signed and collected amounts, and plan acceptance"
+      },
+      "presentation": {
+        "title": "The plan, explained in the chair",
+        "lead": "On the office screen the plan moves one treatment at a time: the tooth lights up in 3D and each step is explained in plain words, with its price.",
+        "points": {
+          "step": "One step per treatment, with the tooth highlighted",
+          "same": "The same plan later reaches the patient's phone",
+          "keys": "Works with a finger or the arrow keys"
+        },
+        "bar": "Patient presentation",
+        "alt": "Step 2 of 5 of the presentation: the filling on tooth 24 highlighted in the 3D mouth, with its explanation and price"
+      }
+    },
+    "final": {
+      "title": "Try it with the sample clinic",
+      "lead": "Get in with one click. Fictional patients, real AI dictation and radiograph reading, and payments in test mode."
     }
   },
   "NotFound": {
@@ -403,6 +470,17 @@
         "left": "View from the patient's left side",
         "top": "View from above"
       }
+    },
+    "callouts": {
+      "toggle": "Labels",
+      "legend": "What each color means",
+      "status": {
+        "pending": "Pending",
+        "done": "Done",
+        "missing": "Missing"
+      },
+      "list": "Teeth with findings",
+      "more": "{count, plural, one {# more tooth with findings} other {# more teeth with findings}}"
     }
   },
   "Presentation": {

@@ -66,7 +66,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             {children}
           </main>
           <footer className={styles.footer}>
-            <div className={styles.footerInner}>{t('disclaimer')}</div>
+            <div className={styles.footerInner}>
+              <p className={styles.footerNote}>{t('disclaimer')}</p>
+              <p className={styles.footerLinks}>
+                <span>{t('by')}</span>
+                <a href="https://github.com/GerardoAmaya/dental-care-ai" className={styles.footerLink}>
+                  {t('repo')}
+                </a>
+              </p>
+            </div>
           </footer>
         </NextIntlClientProvider>
       </body>
