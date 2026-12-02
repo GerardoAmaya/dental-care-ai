@@ -52,7 +52,7 @@ labeled a suggestion, never a diagnosis, and the image is not stored. The
 sample radiograph hides caries at random, so the app grades the AI on the
 spot.
 
-<img src="docs/media/radiograph.gif" alt="A synthetic panoramic is read by the AI, which finds 3 of 3 hidden caries with no false alarms and lists each suggestion" width="860">
+<img src="docs/media/radiograph.gif" alt="A synthetic panoramic is read by the AI, which finds 2 of 3 hidden caries with no false alarms and lists each suggestion to confirm" width="860">
 
 | Synthetic panoramics, 12 cases per run | Hidden caries found | False alarms | Median |
 | -------------------------------------- | ------------------- | ------------ | ------ |
@@ -65,10 +65,14 @@ Synthetic images, not real X-rays: the method and its limits are in
 ### 3. The mouth in 3D, generated in code
 
 The same events drive a 2D odontogram and a 3D mouth. Teeth are built in
-code, so there are no models to download. Red is pending, blue is done. The
-camera bar shows the angle and has zoom and quick views.
+code, so there are no models to download. Red is pending, blue is done. Each
+tooth with findings gets a label with what it has, joined to the tooth by a
+line that follows it as the mouth turns; hovering a label highlights the tooth,
+and clicking it fades the rest, turns the camera to face it and selects it in
+the record. The camera bar shows the angle and
+has zoom and quick views.
 
-<img src="docs/media/mouth-3d.gif" alt="The 3D mouth turns to the right side, the top view, the left side and back to the front" width="860">
+<img src="docs/media/mouth-3d.gif" alt="The 3D mouth with a label per tooth: hovering each label highlights its tooth, clicking tooth 36 fades the rest and turns the camera to face it, then the mouth turns to the right side, the top view, the left side and back to the front while labels of teeth facing away fade" width="860">
 
 <img src="docs/media/record.png" alt="Patient record: the 2D odontogram with the selected tooth, its history, the status and treatment palette and the running quote" width="860">
 
@@ -81,7 +85,7 @@ signs each stage (PDF sealed with PAdES) and pays it with Stripe Checkout.
 <table>
   <tr>
     <td width="50%"><img src="docs/media/patient-phone.png" alt="Patient link on a phone: greeting, plan total of $1,540 and buttons to see the plan step by step or sign and pay"></td>
-    <td width="50%"><img src="docs/media/patient-phone-dark.png" alt="Patient link on a phone in dark mode: the 3D camera bar and the list of recommended treatments with prices"></td>
+    <td width="50%"><img src="docs/media/patient-phone-dark.png" alt="Patient link on a phone in dark mode: the last treatment, the plan total of $1,540 and the first stage ready to read and sign"></td>
   </tr>
 </table>
 

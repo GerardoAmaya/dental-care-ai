@@ -214,9 +214,33 @@ await clip('radiograph', { viewport: { width: 1280, height: 800 } }, async (page
 await clip('mouth-3d', { viewport: { width: 1280, height: 800 }, gifWidth: 900 }, async (page, mark) => {
   await openRecord(page);
   const viewer = page.getByRole('region', { name: 'Vista 3D' });
-  await viewer.scrollIntoViewIfNeeded();
+  // La vista entera bajo el encabezado fijo: la boca, sus etiquetas y la leyenda.
+  await viewer.evaluate((element) => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 84);
+  });
   await page.waitForTimeout(800);
   mark();
+  // Las etiquetas: pasar el puntero por una resalta su pieza en la boca.
+  for (const label of await viewer.locator('button[data-status]:visible').all()) {
+    await label.hover();
+    await page.waitForTimeout(700);
+  }
+  // Un clic fija una muela: las demás se desvanecen y la cámara la pone de
+  // frente; otro clic la suelta.
+  const molar = viewer
+    .locator('button[data-status]:visible')
+    .filter({ hasText: /^\s*3[5-8]/ })
+    .first();
+  const pinned = (await molar.count()) ? molar : viewer.locator('button[data-status]:visible').last();
+  await pinned.click();
+  await viewer.getByRole('heading', { name: 'Vista 3D' }).hover();
+  await page.waitForTimeout(2600);
+  await pinned.click();
+  await viewer.getByRole('heading', { name: 'Vista 3D' }).hover();
+  await page.waitForTimeout(1200);
+  await viewer.getByRole('button', { name: 'Ver de frente' }).click();
+  await page.waitForTimeout(1500);
   for (const view of [
     'Ver desde el lado derecho del paciente',
     'Ver desde arriba',
