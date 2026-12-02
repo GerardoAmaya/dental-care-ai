@@ -1,7 +1,7 @@
 'use client';
 
 import { loginRequestSchema, sessionUserSchema } from '@dental/shared';
-import { Button, Field } from '@dental/ui';
+import { Button, Field, Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -92,6 +92,7 @@ export function LoginForm() {
             {error}
           </p>
           <Button type="submit" variant="secondary" busy={busy}>
+            <Icon name="logIn" size={18} />
             {t('submit')}
           </Button>
         </form>

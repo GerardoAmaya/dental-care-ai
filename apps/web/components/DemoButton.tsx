@@ -1,7 +1,7 @@
 'use client';
 
 import { sessionUserSchema } from '@dental/shared';
-import { Button } from '@dental/ui';
+import { Button, Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -50,7 +50,9 @@ export function DemoButton({
   return (
     <>
       <Button variant="primary" size={size} busy={busy} onClick={() => void start()}>
+        <Icon name="play" size={18} />
         {t('demo')}
+        <Icon name="arrowRight" size={18} className={styles.demoArrow} />
       </Button>
       {onError ? null : (
         <p className={styles.inlineError} role="alert">

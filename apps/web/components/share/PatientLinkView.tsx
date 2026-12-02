@@ -150,6 +150,7 @@ export function PatientLinkView() {
             <p className={styles.sumCount}>{t('count', { count: view.quote.items.length })}</p>
             <div className={styles.sumActions}>
               <Button variant="primary" onClick={() => setPresenting(true)}>
+                <Icon name="play" size={18} />
                 {pr('start')}
               </Button>
               <Button

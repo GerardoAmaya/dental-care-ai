@@ -156,3 +156,20 @@
 .inlineError:empty {
   display: none;
 }
+
+/* La flecha de Probar la demo se adelanta un poco al pasar el puntero. */
+.demoArrow {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  button:hover > .demoArrow {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demoArrow {
+    transition: none;
+  }
+}

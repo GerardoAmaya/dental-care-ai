@@ -101,6 +101,7 @@ function Home() {
             <div className={styles.actions}>
               <DemoButton />
               <Link href="/login" className={buttonClass({ variant: 'secondary', size: 'large' })}>
+                <Icon name="logIn" size={18} />
                 {t('ctaSignIn')}
               </Link>
             </div>
@@ -317,6 +318,7 @@ function Home() {
         <div className={styles.finalActions}>
           <DemoButton />
           <Link href="/login" className={buttonClass({ variant: 'secondary', size: 'large' })}>
+            <Icon name="logIn" size={18} />
             {t('ctaSignIn')}
           </Link>
         </div>

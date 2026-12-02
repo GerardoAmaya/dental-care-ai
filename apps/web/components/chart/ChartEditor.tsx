@@ -436,6 +436,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
         )}
         <div>
           <Button variant="secondary" disabled={quote.items.length === 0} onClick={() => setPresenting(true)}>
+            <Icon name="play" size={18} />
             {pr('startStaff')}
           </Button>
         </div>
