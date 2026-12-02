@@ -1,7 +1,7 @@
 import { Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
-import { Link } from '@/i18n/navigation';
+import { BrandLink } from './BrandLink';
 import { HomeNav } from './HomeNav';
 import { LocaleSwitcher, LocaleSwitcherFallback } from './LocaleSwitcher';
 import { ThemeToggle } from './ThemeToggle';
@@ -12,10 +12,10 @@ export function SiteHeader() {
   return (
     <div className={styles.headerBand}>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label={t('home')}>
+        <BrandLink className={styles.brand} label={t('home')}>
           <Icon name="tooth" size={22} className={styles.brandMark} />
           Dental Care AI
-        </Link>
+        </BrandLink>
         <Suspense fallback={null}>
           <HomeNav />
         </Suspense>
