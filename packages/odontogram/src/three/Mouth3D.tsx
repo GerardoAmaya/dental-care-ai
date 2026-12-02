@@ -15,6 +15,7 @@ import {
 } from 'react';
 import {
   type Group,
+  type MeshStandardMaterial,
   BoxGeometry,
   Color,
   ConeGeometry,
@@ -191,6 +192,36 @@ function Tooth({
     () => new CylinderGeometry(size.width * 0.2, size.width * 0.16, rootLength * 0.8, 14),
     [size, rootLength],
   );
+  // La opacidad no se fija al dibujar: se acerca cuadro a cuadro a la que
+  // toca, así resaltar o soltar una pieza se ve como un fundido (inmediato con
+  // movimiento reducido). Los materiales son siempre transparentes: cambiar
+  // `transparent` en uno ya creado no surte efecto en three.js.
+  const materials = useRef<(MeshStandardMaterial | null)[]>([]);
+  const invalidate = useThree((state) => state.invalidate);
+  const reduced = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
+  useEffect(() => invalidate(), [look.opacity, invalidate]);
+  useFrame(() => {
+    let moving = false;
+    for (const material of materials.current) {
+      if (!material) continue;
+      const delta = look.opacity - material.opacity;
+      if (Math.abs(delta) < 0.01) {
+        material.opacity = look.opacity;
+        continue;
+      }
+      material.opacity += reduced ? delta : delta * 0.18;
+      moving = true;
+    }
+    if (moving) invalidate();
+  });
+  const keep = (slot: number) => (material: MeshStandardMaterial | null) => {
+    // Al crearse arranca con la opacidad que toca, sin fundido.
+    if (material && materials.current[slot] !== material) material.opacity = look.opacity;
+    materials.current[slot] = material;
+  };
   if (look.hidden) return null;
   const crownCenter = offset(placement.position, placement.occlusal, size.height / 2);
   const rootCenter = offset(placement.position, placement.occlusal, -rootLength / 2);
@@ -199,20 +230,24 @@ function Tooth({
       <mesh geometry={crown} position={crownCenter} quaternion={quaternion}>
         {look.faces.map((color, index) => (
           <meshStandardMaterial
-            // three.js no recompila el material si cambia `transparent`: al
-            // resaltar otra pieza después de montar, se crea uno nuevo.
-            key={`${index}-${look.opacity < 1}`}
+            key={index}
+            ref={keep(index)}
             attach={`material-${index}`}
             color={new Color(color)}
             roughness={0.45}
-            transparent={look.opacity < 1}
-            opacity={look.opacity}
+            transparent
           />
         ))}
       </mesh>
       {look.implant ? (
         <mesh geometry={screw} position={rootCenter} quaternion={quaternion}>
-          <meshStandardMaterial color={new Color(look.implant)} metalness={0.6} roughness={0.35} />
+          <meshStandardMaterial
+            ref={keep(BOX_FACES.length)}
+            color={new Color(look.implant)}
+            metalness={0.6}
+            roughness={0.35}
+            transparent
+          />
         </mesh>
       ) : look.root ? (
         // El cono apunta hacia afuera de la mordida (rotado 180° respecto a +y).
@@ -221,7 +256,7 @@ function Tooth({
           position={rootCenter}
           quaternion={quaternion.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI))}
         >
-          <meshStandardMaterial color={new Color(look.root)} roughness={0.7} />
+          <meshStandardMaterial ref={keep(BOX_FACES.length)} color={new Color(look.root)} roughness={0.7} transparent />
         </mesh>
       ) : null}
     </group>
@@ -239,6 +274,9 @@ const MAX_DISTANCE = 220;
 // Inclinación de la vista de frente (ángulo polar de la cámara inicial).
 const FRONT_PHI = new Spherical().setFromVector3(new Vector3(...CAMERA).sub(TARGET)).phi;
 
+// Dónde mira cada pieza, para girar la cámara hacia ella.
+const FACING = new Map(placeTeeth().map((placement) => [placement.tooth, placement]));
+
 // Ángulos rápidos: de frente, de cada lado (del paciente) y desde arriba.
 export type CameraPreset = 'front' | 'right' | 'left' | 'top';
 const PRESETS: Record<CameraPreset, { theta: number; phi: number }> = {
@@ -254,6 +292,8 @@ export interface MouthCamera {
   zoom: (factor: number) => void;
   reset: () => void;
   preset: (preset: CameraPreset) => void;
+  // Gira hasta dejar de frente la cara vestibular de esa pieza.
+  face: (tooth: number) => void;
 }
 
 // Lectura para mostrar: giro e inclinación en grados respecto del frente, y
@@ -338,6 +378,15 @@ function CameraRig({
     },
     reset: () => go(new Spherical(base.current, PRESETS.front.phi, PRESETS.front.theta)),
     preset: (preset) => go(new Spherical(current().radius, PRESETS[preset].phi, PRESETS[preset].theta)),
+    face: (tooth) => {
+      const placement = FACING.get(tooth);
+      if (!placement) return;
+      // Ángulo de la cara vestibular alrededor del eje vertical, con el mismo
+      // tope que las vistas de lado: las muelas se ven de costado.
+      const limit = Math.abs(PRESETS.left.theta);
+      const theta = MathUtils.clamp(Math.atan2(placement.buccal[0], placement.buccal[2]), -limit, limit);
+      go(new Spherical(current().radius, FRONT_PHI, theta));
+    },
   }));
 
   useFrame(() => {

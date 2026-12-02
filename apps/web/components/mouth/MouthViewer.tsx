@@ -73,16 +73,23 @@ export function MouthViewer({
   const [labelsOn, setLabelsOn] = useState(true);
   const [hovered, setHovered] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  // Una pieza fijada con clic: se ve ella y las demás quedan transparentes.
+  // En la ficha se suelta sola si se elige otra pieza desde el odontograma.
+  const pinned = picked !== null && (!onSelectTooth || selectedTooth === picked) ? picked : null;
   const selected = onSelectTooth ? (selectedTooth ?? null) : picked;
-  const active = hovered ?? selected;
+  const active = hovered ?? pinned ?? selected;
   const items = useMemo(
     () => (callouts ? buildCallouts(findingsForView(findings, view)) : []),
     [callouts, findings, view],
   );
   const shown = useMemo(() => pickShown(items, selected), [items, selected]);
+  // Un clic fija la pieza y gira la cámara hasta dejarla de frente; otro clic
+  // sobre la misma la suelta.
   const select = (tooth: number) => {
-    if (onSelectTooth) onSelectTooth(tooth);
-    else setPicked((current) => (current === tooth ? null : tooth));
+    const release = pinned === tooth;
+    setPicked(release ? null : tooth);
+    if (!release) camera.current?.face(tooth);
+    onSelectTooth?.(tooth);
   };
   const describe = (callout: Callout) => {
     const list = new Intl.ListFormat(locale, { type: 'conjunction' });
@@ -146,7 +153,7 @@ export function MouthViewer({
               className={styles.callout}
               data-status={callout.status}
               data-active={active === callout.tooth || undefined}
-              aria-pressed={selected === callout.tooth}
+              aria-pressed={pinned === callout.tooth}
               onClick={() => select(callout.tooth)}
               onPointerEnter={() => setHovered(callout.tooth)}
               onPointerLeave={() => setHovered(null)}
@@ -200,7 +207,7 @@ export function MouthViewer({
             <Mouth3D
               findings={findings}
               view={view}
-              focusTooth={hovered ?? (onSelectTooth ? null : picked) ?? focusTooth}
+              focusTooth={hovered ?? pinned ?? focusTooth}
               label={t('label', { view: viewName(view) })}
               cameraRef={camera}
               onCamera={setReadout}
@@ -319,7 +326,7 @@ export function MouthViewer({
                         type="button"
                         className={styles.chip}
                         data-status={callout.status}
-                        aria-pressed={selected === callout.tooth}
+                        aria-pressed={pinned === callout.tooth}
                         onClick={() => select(callout.tooth)}
                       >
                         <span className={styles.calloutTooth}>{callout.tooth}</span>
