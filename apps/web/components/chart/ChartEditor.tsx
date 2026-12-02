@@ -22,7 +22,7 @@ import {
 } from '@dental/shared';
 import { Button, Icon } from '@dental/ui';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { formatCents } from '@/lib/format';
@@ -82,7 +82,18 @@ type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; chart: Ch
 // línea de tiempo, debajo del editor.
 const HISTORY_SHOWN = 5;
 
-export function ChartEditor({ patientId, patientName }: { patientId: string; patientName: string }) {
+// `after` va al final de la columna principal (la línea de tiempo): así sube
+// junto a las etapas y el historial en vez de esperar a que termine la columna
+// lateral, que en un plan largo deja un hueco.
+export function ChartEditor({
+  patientId,
+  patientName,
+  after,
+}: {
+  patientId: string;
+  patientName: string;
+  after?: ReactNode;
+}) {
   const t = useTranslations('Chart');
   const o = useTranslations('Odontogram');
   const m = useTranslations('Mouth');
@@ -445,6 +456,7 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
         ) : null}
 
         {visit ? <NotePanel patientId={patientId} visitId={visit.id} /> : null}
+        {after ? <div className={styles.after}>{after}</div> : null}
       </div>
 
       <aside className={styles.side}>

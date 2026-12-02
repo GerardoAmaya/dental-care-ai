@@ -115,10 +115,12 @@ function RecordView({ patient, back }: { patient: PatientSummary; back: ReactNod
         <h2 id="chart-title" className={styles.sectionTitle}>
           {t('chartTitle')}
         </h2>
-        <ChartEditor patientId={patient.id} patientName={patient.fullName} />
+        <ChartEditor
+          patientId={patient.id}
+          patientName={patient.fullName}
+          after={<Timeline patientId={patient.id} />}
+        />
       </section>
-
-      <Timeline patientId={patient.id} />
 
       <ShareLinks patientId={patient.id} />
     </div>

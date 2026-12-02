@@ -12,6 +12,12 @@
   min-width: 0;
 }
 
+/* Lo que sigue a la ficha (la línea de tiempo), separado como sección. */
+.after {
+  margin-top: var(--space-8);
+  min-width: 0;
+}
+
 .visitBar {
   display: flex;
   flex-wrap: wrap;
