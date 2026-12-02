@@ -29,3 +29,26 @@ overrides:
   # días de publicado: se fija la 7.5.21, anterior al fallo, hasta que tar 8
   # cumpla dos semanas.
   '@mapbox/node-pre-gyp>tar': 7.5.21
+
+# Avisos de tar 7.x aceptados con fecha de vencimiento (docs/adr/0021). Solo
+# llegan por @vercel/nft > @mapbox/node-pre-gyp, que corre al construir la
+# imagen de la API sobre archivos del repo y nunca descomprime un .tar; tar no
+# entra en la imagen. Todos se corrigen en tar 8, que cumple dos semanas el
+# 2026-12-16: ese día se fija tar 8 arriba y se borra esta lista. Se ignoran por
+# aviso, no por paquete: uno nuevo vuelve a fallar el CI.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-p96f-8xj2-g85p
+    - GHSA-ph3c-p786-j4rp
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
