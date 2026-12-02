@@ -3,7 +3,7 @@
 import { sessionUserSchema } from '@dental/shared';
 import { Button } from '@dental/ui';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import styles from './login.module.css';
@@ -22,6 +22,12 @@ export function DemoButton({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // La app se descarga mientras se lee la portada: al entrar solo falta el
+  // login y los datos, no la página ni su código.
+  useEffect(() => {
+    router.prefetch('/app');
+  }, [router]);
 
   async function start() {
     setBusy(true);

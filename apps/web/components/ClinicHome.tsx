@@ -14,7 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useDeferredValue, useEffect, useMemo, useState, ViewTransition } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch, apiSend } from '@/lib/api';
-import { ageOn, forgetPatients, rememberPatients } from '@/lib/patients-cache';
+import { ageOn, cachedHome, forgetPatients, rememberHome } from '@/lib/patients-cache';
 import styles from './app.module.css';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; user: SessionUser; patients: PatientList };
@@ -54,7 +54,12 @@ const MATCHES: Record<(typeof FILTERS)[number], (patient: PatientListItem) => bo
 export function ClinicHome() {
   const t = useTranslations('App');
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  // Lo último que se vio, si hay (por ejemplo, al cambiar de idioma). En una
+  // carga completa la memoria está vacía, así que no difiere del HTML.
+  const [state, setState] = useState<State>(() => {
+    const cached = cachedHome();
+    return cached ? { kind: 'ready', ...cached } : { kind: 'loading' };
+  });
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -64,13 +69,15 @@ export function ClinicHome() {
     Promise.all([apiFetch('/auth/me', sessionUserSchema), apiFetch('/patients', patientListSchema)])
       .then(([user, patients]) => {
         if (!active) return;
-        rememberPatients(patients.items);
+        rememberHome(user, patients);
         setState({ kind: 'ready', user, patients });
       })
       .catch((caught: unknown) => {
         if (!active) return;
-        if (caught instanceof ApiRequestError && caught.status === 401) router.replace('/login');
-        else setState({ kind: 'error' });
+        if (caught instanceof ApiRequestError && caught.status === 401) {
+          forgetPatients();
+          router.replace('/login');
+        } else setState({ kind: 'error' });
       });
     return () => {
       active = false;

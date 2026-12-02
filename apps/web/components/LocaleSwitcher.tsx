@@ -7,7 +7,15 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 
 // Botón de ícono, igual al del tema: el ícono de traducir lleva al otro
 // idioma. El nombre accesible es ese idioma en su propia lengua.
-function Switch({ href, onClick }: { href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+function Switch({
+  href,
+  onClick,
+  onIntent,
+}: {
+  href: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onIntent?: () => void;
+}) {
   const t = useTranslations('Header');
   const locale = useLocale();
   const other = locale === 'es' ? 'en' : 'es';
@@ -22,6 +30,9 @@ function Switch({ href, onClick }: { href: string; onClick?: (event: MouseEvent<
       aria-label={label}
       title={label}
       onClick={onClick}
+      onPointerEnter={onIntent}
+      onFocus={onIntent}
+      onTouchStart={onIntent}
     >
       <Icon name="translate" />
     </Link>
@@ -44,7 +55,13 @@ export function LocaleSwitcher() {
     router.push(`${pathname}${hash}`, { locale: other });
   }
 
-  return <Switch href={pathname} onClick={keepFragment} />;
+  // El link no precarga la página del otro idioma: se pide apenas el cursor o
+  // el foco llegan al botón, así el clic ya la encuentra descargada.
+  function prefetch() {
+    router.prefetch(pathname, { locale: other });
+  }
+
+  return <Switch href={pathname} onClick={keepFragment} onIntent={prefetch} />;
 }
 
 // Mientras se conoce la ruta: el mismo control, que lleva al inicio del otro idioma.
