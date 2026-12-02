@@ -3,7 +3,7 @@
 import { sessionUserSchema } from '@dental/shared';
 import { Button, Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import styles from './login.module.css';
@@ -28,6 +28,17 @@ export function DemoButton({
   useEffect(() => {
     router.prefetch('/app');
   }, [router]);
+
+  // Next 16 oculta la página al salir en vez de desmontarla (Activity) y la
+  // restaura tal cual: sin esto, al volver después de cerrar sesión el botón
+  // seguiría en "cargando" y no se podría pulsar. La limpieza corre al ocultarse.
+  useLayoutEffect(
+    () => () => {
+      setBusy(false);
+      setError(null);
+    },
+    [],
+  );
 
   async function start() {
     setBusy(true);

@@ -483,3 +483,19 @@ test('las etiquetas de la vista 3D dicen qué tiene cada pieza y la seleccionan'
   await panel.getByRole('button', { name: 'Etiquetas' }).click();
   await expect(panel.locator('button[data-status]')).toHaveCount(0);
 });
+
+test('después de salir, Probar la demo vuelve a entrar', async ({ page }) => {
+  await page.goto('/es');
+  const demo = page.getByRole('main').getByRole('button', { name: 'Probar la demo' }).first();
+  await demo.click();
+  await expect(page.getByRole('link', { name: /Sofía Hernández/ })).toBeVisible();
+  await page.getByRole('button', { name: /Salir/ }).click();
+  await expect(page).toHaveURL(/\/es\/login$/);
+  // La portada vuelve como se dejó (Next la conserva oculta): el botón no puede
+  // quedar en "cargando".
+  await page.getByRole('link', { name: 'Dental Care AI, inicio' }).click();
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(demo).toBeEnabled();
+  await demo.click();
+  await expect(page.getByRole('link', { name: /Sofía Hernández/ })).toBeVisible();
+});

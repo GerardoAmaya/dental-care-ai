@@ -3,7 +3,7 @@
 import { loginRequestSchema, sessionUserSchema } from '@dental/shared';
 import { Button, Field, Icon } from '@dental/ui';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { ApiRequestError, apiFetch } from '@/lib/api';
 import { DemoButton } from './DemoButton';
@@ -15,6 +15,20 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [badCredentials, setBadCredentials] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+
+  // Al ocultarse la página (Activity de Next 16, por ejemplo al entrar a la
+  // app), el formulario vuelve a cero: sin "cargando" pegado al regresar tras
+  // cerrar sesión, sin errores viejos y sin la contraseña escrita en el DOM.
+  useLayoutEffect(() => {
+    const element = form.current;
+    return () => {
+      setBusy(false);
+      setError(null);
+      setBadCredentials(false);
+      element?.reset();
+    };
+  }, []);
 
   function messageFor(caught: unknown): string {
     if (caught instanceof ApiRequestError) {
@@ -69,7 +83,7 @@ export function LoginForm() {
         <h2 id="account-heading" className={styles.sectionTitle}>
           {t('formTitle')}
         </h2>
-        <form className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
+        <form ref={form} className={styles.form} onSubmit={(event) => void onSubmit(event)} noValidate>
           <Field
             label={t('email')}
             id="email"
