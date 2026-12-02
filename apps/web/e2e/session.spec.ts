@@ -113,10 +113,11 @@ test('con movimiento reducido la consulta aparece completa de inmediato', async 
 });
 
 test('repetir la consulta con el teclado no pierde el foco', async ({ page }) => {
-  test.setTimeout(60_000);
+  // La misma animación de unos 25 s; en CI, sin GPU, más del doble.
+  test.setTimeout(120_000);
   await page.goto('/es');
   const replay = page.getByRole('button', { name: 'Ver de nuevo' });
-  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText('$1,585')).toBeVisible({ timeout: 75_000 });
   await replay.focus();
   await page.keyboard.press('Enter');
   await expect(replay).toBeFocused();

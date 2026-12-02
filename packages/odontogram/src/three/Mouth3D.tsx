@@ -194,9 +194,17 @@ function Tooth({
   );
   // La opacidad no se fija al dibujar: se acerca cuadro a cuadro a la que
   // toca, así resaltar o soltar una pieza se ve como un fundido (inmediato con
-  // movimiento reducido). Los materiales son siempre transparentes: cambiar
-  // `transparent` en uno ya creado no surte efecto en three.js.
+  // movimiento reducido). Un material solo es transparente mientras le hace
+  // falta (resaltado o en pleno fundido): dibujar transparencias cuesta más, y
+  // sin GPU se nota. Al cambiarlo se marca needsUpdate para que three.js lo
+  // recompile.
   const materials = useRef<(MeshStandardMaterial | null)[]>([]);
+  const blend = (material: MeshStandardMaterial) => {
+    const transparent = material.opacity < 1;
+    if (material.transparent === transparent) return;
+    material.transparent = transparent;
+    material.needsUpdate = true;
+  };
   const invalidate = useThree((state) => state.invalidate);
   const reduced = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -208,18 +216,21 @@ function Tooth({
     for (const material of materials.current) {
       if (!material) continue;
       const delta = look.opacity - material.opacity;
-      if (Math.abs(delta) < 0.01) {
-        material.opacity = look.opacity;
-        continue;
+      if (Math.abs(delta) < 0.01) material.opacity = look.opacity;
+      else {
+        material.opacity += reduced ? delta : delta * 0.18;
+        moving = true;
       }
-      material.opacity += reduced ? delta : delta * 0.18;
-      moving = true;
+      blend(material);
     }
     if (moving) invalidate();
   });
   const keep = (slot: number) => (material: MeshStandardMaterial | null) => {
     // Al crearse arranca con la opacidad que toca, sin fundido.
-    if (material && materials.current[slot] !== material) material.opacity = look.opacity;
+    if (material && materials.current[slot] !== material) {
+      material.opacity = look.opacity;
+      blend(material);
+    }
     materials.current[slot] = material;
   };
   if (look.hidden) return null;
@@ -235,7 +246,6 @@ function Tooth({
             attach={`material-${index}`}
             color={new Color(color)}
             roughness={0.45}
-            transparent
           />
         ))}
       </mesh>
@@ -246,7 +256,6 @@ function Tooth({
             color={new Color(look.implant)}
             metalness={0.6}
             roughness={0.35}
-            transparent
           />
         </mesh>
       ) : look.root ? (
@@ -256,7 +265,7 @@ function Tooth({
           position={rootCenter}
           quaternion={quaternion.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI))}
         >
-          <meshStandardMaterial ref={keep(BOX_FACES.length)} color={new Color(look.root)} roughness={0.7} transparent />
+          <meshStandardMaterial ref={keep(BOX_FACES.length)} color={new Color(look.root)} roughness={0.7} />
         </mesh>
       ) : null}
     </group>
