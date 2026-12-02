@@ -1,6 +1,9 @@
 .panel {
   display: grid;
   gap: var(--space-3);
+  /* Las etiquetas dependen del ancho del visor, no de la pantalla: en la
+     ficha comparte fila con el panel lateral. */
+  container: mouth / inline-size;
 }
 
 .head {
@@ -26,6 +29,10 @@
   background: radial-gradient(circle at 50% 40%, var(--color-background), var(--color-surface));
   overflow: hidden;
   touch-action: none;
+}
+
+.stage {
+  position: relative;
 }
 
 .loading {
@@ -166,9 +173,273 @@
   outline-offset: 1px;
 }
 
+/* Etiquetas de las piezas: a los costados de la boca, con una línea guía
+   hasta la pieza. Solo con espacio a los lados; si no, la lista de abajo. */
+.leaders {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.leaders g {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.leaders line {
+  stroke: color-mix(in srgb, var(--color-brand) 55%, transparent);
+  stroke-width: 1;
+}
+
+.leaders circle {
+  fill: var(--color-background);
+  stroke: var(--color-brand);
+  stroke-width: 1.5;
+}
+
+.leaders g[data-active] line {
+  stroke: var(--color-brand);
+  stroke-width: 1.5;
+}
+
+.callouts {
+  display: none;
+}
+
+/* Botón de etiqueta: el número de pieza en mono, lo que tiene, y un punto
+   del color de su estado. */
+.callout,
+.chip {
+  --status: var(--color-text-muted);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.callout[data-status='pending'],
+.chip[data-status='pending'] {
+  --status: var(--color-odontogram-pending);
+}
+
+.callout[data-status='done'],
+.chip[data-status='done'] {
+  --status: var(--color-odontogram-done);
+}
+
+.callout[data-active],
+.callout[aria-pressed='true'],
+.chip[aria-pressed='true'],
+.callout:hover,
+.chip:hover {
+  border-color: var(--color-brand);
+  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+}
+
+.callout:focus-visible,
+.chip:focus-visible,
+.toggle:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* De espaldas a la cámara: la etiqueta se atenúa y su línea se oculta. */
+.callout[data-away='true'] {
+  opacity: 0.45;
+}
+
+.calloutTooth {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand);
+}
+
+.calloutTooth::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--status);
+}
+
+.calloutText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Leyenda de colores y el interruptor de etiquetas. */
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.legendList li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legendList li::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.legendList li[data-status='pending']::before {
+  background: var(--color-odontogram-pending);
+}
+
+.legendList li[data-status='done']::before {
+  background: var(--color-odontogram-done);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Interruptor: un riel con su punto, a la derecha cuando está encendido. */
+.toggle::before {
+  content: '';
+  width: 1.75rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  background:
+    radial-gradient(circle at 0.5rem 50%, var(--color-surface) 0.3rem, transparent 0.32rem), var(--color-border-strong);
+  transition: background-position var(--duration-fast) var(--ease-standard);
+}
+
+.toggle[aria-pressed='true']::before {
+  background:
+    radial-gradient(circle at 1.25rem 50%, var(--color-on-brand) 0.3rem, transparent 0.32rem), var(--color-brand);
+}
+
+/* Lista de piezas: en angosto, todas; en ancho, las que no caben junto a la
+   boca. */
+.chipsBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chipsMore {
+  display: none;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container mouth (min-width: 44rem) {
+  .leaders {
+    display: block;
+  }
+
+  .callouts {
+    position: absolute;
+    top: var(--space-4);
+    bottom: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 11rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Solo las etiquetas reciben el puntero: el resto sigue girando la boca. */
+    pointer-events: none;
+  }
+
+  .callouts button {
+    pointer-events: auto;
+  }
+
+  .callouts[data-side='left'] {
+    left: var(--space-3);
+  }
+
+  .callouts[data-side='right'] {
+    right: var(--space-3);
+  }
+
+  .chips li:not([data-overflow]) {
+    display: none;
+  }
+
+  .chipsBlock:not(:has([data-overflow])) {
+    display: none;
+  }
+
+  .chipsMore {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preset,
-  .iconButton {
+  .iconButton,
+  .callout,
+  .chip,
+  .leaders g,
+  .toggle::before {
     transition: none;
   }
 }

@@ -460,3 +460,25 @@ test('la vista 3D gira a un ángulo, acerca y vuelve al inicio con botones', asy
   await expect(panel.getByText('Giro 0°')).toBeVisible();
   await expect(panel.getByText('Zoom 100 %')).toBeVisible();
 });
+
+test('las etiquetas de la vista 3D dicen qué tiene cada pieza y la seleccionan', async ({ page }) => {
+  await page.goto('/es/login');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.getByRole('link', { name: /Daniela Rivas/ }).click();
+  const panel = page.getByRole('region', { name: 'Vista 3D' });
+  await expect(panel.locator('canvas').or(panel.getByText('Este dispositivo no muestra 3D.'))).toBeVisible();
+  if (!(await panel.locator('canvas').isVisible())) return;
+  // La leyenda explica los colores del odontograma.
+  const legend = panel.getByRole('list', { name: 'Qué significa cada color' });
+  await expect(legend).toContainText('Pendiente');
+  await expect(legend).toContainText('Realizado');
+  // Una etiqueta por pieza con hallazgos; tocarla la selecciona en la ficha.
+  const label = panel.locator('button[data-status]:visible').first();
+  const tooth = (await label.locator('span').first().innerText()).trim();
+  await label.click();
+  await expect(label).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: new RegExp(`pieza ${tooth}\\b`) })).toBeVisible();
+  // El interruptor las apaga.
+  await panel.getByRole('button', { name: 'Etiquetas' }).click();
+  await expect(panel.locator('button[data-status]')).toHaveCount(0);
+});

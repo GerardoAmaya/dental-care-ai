@@ -429,6 +429,9 @@ export function ChartEditor({ patientId, patientName }: { patientId: string; pat
             findings={findings}
             title={m('staffTitle')}
             chartLabel={t('editorLabel', { name: patientName })}
+            callouts
+            selectedTooth={selection.tooth}
+            onSelectTooth={(tooth) => setSelection((current) => ({ ...current, tooth }))}
           />
         )}
         <div>

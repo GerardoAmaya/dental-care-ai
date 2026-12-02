@@ -199,7 +199,9 @@ function Tooth({
       <mesh geometry={crown} position={crownCenter} quaternion={quaternion}>
         {look.faces.map((color, index) => (
           <meshStandardMaterial
-            key={index}
+            // three.js no recompila el material si cambia `transparent`: al
+            // resaltar otra pieza después de montar, se crea uno nuevo.
+            key={`${index}-${look.opacity < 1}`}
             attach={`material-${index}`}
             color={new Color(color)}
             roughness={0.45}
@@ -367,6 +369,9 @@ function CameraRig({
 export interface ToothAnchor {
   x: number;
   y: number;
+  // La cara vestibular mira hacia la cámara. Si no (vista desde atrás), quien
+  // dibuja la etiqueta oculta su línea: apuntaría a algo que no se ve.
+  facing: boolean;
 }
 
 export interface MouthAnchors {
@@ -380,25 +385,39 @@ export interface MouthAnchors {
 // grupo de la boca: su matriz ya incluye el vaivén.
 function Anchors({ anchors, placements }: { anchors: MouthAnchors; placements: readonly ToothPlacement[] }) {
   const root = useRef<Group>(null);
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
+  // Con frameloop "demand": al cambiar las piezas pedidas hay que dibujar un
+  // cuadro para que quien escucha reciba sus posiciones.
+  useEffect(() => invalidate(), [anchors, invalidate]);
   const local = useMemo(() => {
-    const points = new Map<number, Vector3>();
+    const points = new Map<number, { point: Vector3; normal: Vector3 }>();
     for (const placement of placements) {
       const crown = CROWN_SIZE[placement.type];
       const center = offset(placement.position, placement.occlusal, crown.height / 2);
-      points.set(placement.tooth, new Vector3(...offset(center, placement.buccal, crown.depth / 2)));
+      points.set(placement.tooth, {
+        point: new Vector3(...offset(center, placement.buccal, crown.depth / 2)),
+        normal: new Vector3(...placement.buccal),
+      });
     }
     return points;
   }, [placements]);
   const scratch = useMemo(() => new Vector3(), []);
+  const normal = useMemo(() => new Vector3(), []);
+  const toCamera = useMemo(() => new Vector3(), []);
   useFrame(() => {
     if (!root.current) return;
     const out = new Map<number, ToothAnchor>();
     for (const tooth of anchors.teeth) {
-      const point = local.get(tooth);
-      if (!point) continue;
-      scratch.copy(point).applyMatrix4(root.current.matrixWorld).project(camera);
-      out.set(tooth, { x: ((scratch.x + 1) / 2) * size.width, y: ((1 - scratch.y) / 2) * size.height });
+      const entry = local.get(tooth);
+      if (!entry) continue;
+      scratch.copy(entry.point).applyMatrix4(root.current.matrixWorld);
+      normal.copy(entry.normal).transformDirection(root.current.matrixWorld);
+      toCamera.copy(camera.position).sub(scratch).normalize();
+      // Con un margen: desde arriba la cara vestibular queda casi de canto y
+      // la pieza se sigue viendo.
+      const facing = normal.dot(toCamera) > -0.2;
+      scratch.project(camera);
+      out.set(tooth, { x: ((scratch.x + 1) / 2) * size.width, y: ((1 - scratch.y) / 2) * size.height, facing });
     }
     anchors.onFrame(out);
   });
@@ -445,7 +464,7 @@ export function Mouth3D({
   // Botones de la pantalla (zoom, ángulos) y lectura del ángulo actual.
   cameraRef?: Ref<MouthCamera | null>;
   onCamera?: (readout: CameraReadout) => void;
-  // Dónde queda cada pieza en la pantalla, cuadro a cuadro (portada).
+  // Dónde queda cada pieza en la pantalla, cuadro a cuadro (etiquetas).
   anchors?: MouthAnchors;
   // Más cerca que el encuadre por defecto (1): la portada llena su escena.
   closeness?: number;

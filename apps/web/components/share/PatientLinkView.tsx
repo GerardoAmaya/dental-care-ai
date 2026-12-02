@@ -170,7 +170,7 @@ export function PatientLinkView() {
       {presenting ? (
         <Presentation items={view.quote.items} findings={view.findings} onClose={() => setPresenting(false)} />
       ) : (
-        <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} />
+        <MouthViewer findings={view.findings} title={m('title')} chartLabel={t('chartLabel')} callouts />
       )}
 
       <section aria-labelledby="treatments-title" className={styles.treatments}>
