@@ -52,7 +52,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     // data-theme lo fija el script antes de pintar; por eso el aviso de
     // hidratación se silencia solo en <html>.
-    <html lang={locale} className={`${instrument.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={`${instrument.variable} ${plexMono.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>

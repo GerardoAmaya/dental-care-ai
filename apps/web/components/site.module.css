@@ -11,8 +11,23 @@
   padding: var(--space-3) var(--space-4);
 }
 
+/* Encabezado fijo arriba y translúcido: el contenido pasa por debajo,
+   desenfocado, sin perder la marca ni los controles. */
 .headerBand {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-background) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Sin desenfoque disponible, el fondo va casi opaco para que se lea. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .headerBand {
+    background: color-mix(in srgb, var(--color-background) 96%, transparent);
+  }
 }
 
 .brand {

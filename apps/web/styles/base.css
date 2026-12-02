@@ -8,6 +8,16 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Las anclas dejan el título debajo del encabezado fijo, no tapado. */
+  scroll-padding-top: calc(var(--touch-target) + var(--space-6));
+}
+
+/* Desplazamiento suave al saltar a una sección. Next lo quita al cambiar de
+   página (data-scroll-behavior en <html>), así navegar no se siente lento. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
