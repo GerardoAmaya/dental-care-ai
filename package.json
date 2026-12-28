@@ -23,7 +23,7 @@
     "db:seed": "pnpm --filter @dental/api db:seed"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
-    "turbo": "^2.11.13"
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17"
   }
 }
